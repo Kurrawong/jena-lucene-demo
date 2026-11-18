@@ -1,0 +1,183 @@
+# check-definition: one row for each breach of a rule that the Kurrawong/jena
+# SHACL index assembler enforces when Fuseki loads the index. No rows means
+# none of these rules is broken. ?rule names the rule, ?focus is the node that
+# breaks it. With no index argument, every index in the graph is checked.
+# Every value is a parameter.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  {
+    ?index a text:TextIndexShacl .
+    FILTER NOT EXISTS { ?index text:directory ?directory }
+    BIND("directoryMissing" AS ?rule) BIND(?index AS ?focus)
+    BIND("The index has no text:directory." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:directory ?directory1, ?directory2 .
+    FILTER(STR(?directory1) < STR(?directory2))
+    BIND("directoryRepeated" AS ?rule) BIND(?index AS ?focus)
+    BIND("The index has more than one text:directory." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl .
+    FILTER NOT EXISTS { ?index text:shapes ?list . ?list rdf:first ?anyShape }
+    BIND("shapesEmpty" AS ?rule) BIND(?index AS ?focus)
+    BIND("text:shapes is missing or an empty list." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:indexId ?indexId .
+    ?otherIndex text:indexId ?indexId .
+    FILTER(?otherIndex != ?index)
+    BIND("indexIdRepeated" AS ?rule) BIND(?otherIndex AS ?focus)
+    BIND("Another index has the same text:indexId; one dataset cannot hold both." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?shape .
+    FILTER(isLiteral(?shape))
+    BIND("shapeNotResource" AS ?rule) BIND(?shape AS ?focus)
+    BIND("A text:shapes item is a literal." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?shape .
+    FILTER(!isLiteral(?shape))
+    FILTER NOT EXISTS { ?shape sh:targetClass ?class FILTER(!isLiteral(?class)) }
+    BIND("targetClassMissing" AS ?rule) BIND(?shape AS ?focus)
+    BIND("The shape has no sh:targetClass." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?shape .
+    FILTER(!isLiteral(?shape))
+    FILTER NOT EXISTS { ?shape sh:property|idx:nested ?member }
+    BIND("shapeEmpty" AS ?rule) BIND(?shape AS ?focus)
+    BIND("The shape has no sh:property or idx:nested." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?shape .
+    ?shape idx:field ?legacy .
+    BIND("legacyShapeField" AS ?rule) BIND(?shape AS ?focus)
+    BIND("idx:field on a shape is the old form; bind the field with sh:property." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first ?shape1, ?shape2 .
+    FILTER(STR(?shape1) < STR(?shape2))
+    OPTIONAL { ?shape1 idx:docIdField ?docId1 }
+    OPTIONAL { ?shape2 idx:docIdField ?docId2 }
+    FILTER(COALESCE(STR(?docId1), "uri") != COALESCE(STR(?docId2), "uri"))
+    BIND("docIdFieldDiffers" AS ?rule) BIND(?shape2 AS ?focus)
+    BIND("Every shape in one index needs the same idx:docIdField." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    FILTER(isLiteral(?occurrence))
+    BIND("occurrenceNotResource" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("sh:property or idx:property is a literal." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    FILTER(!isLiteral(?occurrence))
+    FILTER NOT EXISTS { ?occurrence idx:field ?field FILTER(!isLiteral(?field)) }
+    FILTER NOT EXISTS { ?occurrence sh:node ?step }
+    BIND("occurrenceFieldMissing" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("The occurrence has no idx:field and is not a step." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:field ?field ; sh:path ?path ; idx:self ?self .
+    BIND("pathAndSelf" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("The occurrence has both sh:path and idx:self." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:field ?field .
+    FILTER NOT EXISTS { ?occurrence sh:path ?path }
+    FILTER NOT EXISTS { ?occurrence idx:self ?self }
+    BIND("pathMissing" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("The occurrence has neither sh:path nor idx:self." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:self ?self .
+    FILTER(!COALESCE(isLiteral(?self) && ?self = true, false))
+    BIND("selfNotTrue" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("idx:self is written only as true." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:self true ; idx:field ?field .
+    ?field idx:fieldType ?fieldType .
+    FILTER(?fieldType NOT IN (idx:TextField, idx:KeywordField))
+    BIND("selfFieldType" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("A field fed by idx:self must be idx:TextField or idx:KeywordField." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:field ?field ; ?property ?value .
+    FILTER(?property IN (idx:fieldName, idx:fieldType, idx:analyzer, idx:queryAnalyzer, idx:stored,
+                         idx:indexed, idx:facetable, idx:sortable, idx:multiValued, idx:defaultSearch,
+                         idx:storeLiteralMetadata, idx:joinPath, idx:nested, idx:path))
+    BIND("occurrenceHasFieldData" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND(CONCAT("The occurrence carries ", STR(?property), ", which belongs on the field.") AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence idx:field ?field ; ?property ?value .
+    FILTER(?property IN (sh:hasValue, sh:minCount, sh:maxCount, sh:uniqueLang, sh:qualifiedValueShape,
+                         sh:equals, sh:disjoint, sh:lessThan, sh:lessThanOrEquals, sh:property,
+                         sh:sparql, sh:closed))
+    BIND("occurrenceConstraintRejected" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND(CONCAT(STR(?property), " is rejected on an occurrence.") AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+    ?occurrence sh:path ?path .
+    ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?pathNode .
+    ?pathNode sh:zeroOrMorePath|sh:oneOrMorePath|sh:zeroOrOnePath ?repeated .
+    BIND("pathUnsupported" AS ?rule) BIND(?occurrence AS ?focus)
+    BIND("sh:zeroOrMorePath, sh:oneOrMorePath and sh:zeroOrOnePath are rejected." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field .
+    FILTER(!isLiteral(?field))
+    FILTER NOT EXISTS { ?field idx:fieldName ?fieldName }
+    BIND("fieldNameMissing" AS ?rule) BIND(?field AS ?focus)
+    BIND("The field has no idx:fieldName." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field .
+    ?field idx:fieldType ?fieldType .
+    FILTER(?fieldType NOT IN (idx:TextField, idx:KeywordField, idx:IntField, idx:LongField,
+                              idx:DoubleField, idx:TemporalField, idx:LatLonField,
+                              idx:DateField, idx:DateTimeField))
+    BIND("fieldTypeUnknown" AS ?rule) BIND(?field AS ?focus)
+    BIND(CONCAT("Unknown idx:fieldType ", STR(?fieldType), ".") AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field .
+    ?field ?property ?value .
+    FILTER(?property IN (sh:path, idx:path, sh:class, sh:nodeKind, sh:datatype, idx:field))
+    BIND("fieldHasOccurrenceData" AS ?rule) BIND(?field AS ?focus)
+    BIND(CONCAT("The field carries ", STR(?property), ", which belongs on an occurrence.") AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field .
+    ?field idx:fieldType ?fieldType .
+    FILTER(?fieldType IN (idx:TemporalField, idx:DateField, idx:DateTimeField))
+    FILTER NOT EXISTS { ?field idx:storeLiteralMetadata true }
+    BIND("temporalMetadataMissing" AS ?rule) BIND(?field AS ?focus)
+    BIND("A temporal field needs idx:storeLiteralMetadata true." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field .
+    ?field idx:normalizer ?normalizer .
+    OPTIONAL { ?field idx:fieldType ?fieldType }
+    FILTER(COALESCE(?fieldType, idx:TextField) != idx:KeywordField)
+    BIND("normalizerNotKeyword" AS ?rule) BIND(?field AS ?focus)
+    BIND("idx:normalizer is valid only on idx:KeywordField." AS ?detail)
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property))/idx:field ?field1, ?field2 .
+    ?field1 idx:fieldName ?fieldName .
+    ?field2 idx:fieldName ?fieldName .
+    FILTER(STR(?field1) < STR(?field2))
+    BIND("fieldNameShared" AS ?rule) BIND(?field2 AS ?focus)
+    BIND(CONCAT("idx:fieldName \"", STR(?fieldName), "\" is claimed by two field IRIs.") AS ?detail)
+  }
+}
+ORDER BY ?index ?rule STR(?focus)

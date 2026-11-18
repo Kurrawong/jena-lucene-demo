@@ -1,0 +1,26 @@
+# Fuseki configuration head for the export test. The test script writes
+# the index IRI in place of INDEX_IRI and appends the exported definition.
+# The dataset is in memory, loaded from /data/sample.ttl, and
+# text:buildOnStartup indexes it before Fuseki answers a request.
+PREFIX fuseki: <http://jena.apache.org/fuseki#>
+PREFIX ja:     <http://jena.hpl.hp.com/2005/11/Assembler#>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text:   <http://jena.apache.org/text#>
+
+[] rdf:type fuseki:Server ;
+   fuseki:services ( <urn:example:fuseki:service> ) .
+
+<urn:example:fuseki:service> rdf:type fuseki:Service ;
+    fuseki:name "ds" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "query" ] ;
+    fuseki:dataset <urn:example:fuseki:dataset> .
+
+<urn:example:fuseki:dataset> rdf:type text:TextDataset ;
+    text:dataset <urn:example:fuseki:base> ;
+    text:indexes <INDEX_IRI> ;
+    text:buildOnStartup true .
+
+<urn:example:fuseki:base> rdf:type ja:MemoryDataset ;
+    ja:data <file:///data/sample.ttl> .
+
+# Exported definition follows.

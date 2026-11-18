@@ -1,0 +1,35 @@
+# put-index: create a SHACL-mode index, or replace its directory, indexId and
+# storeValues. A new index starts with an empty text:shapes list; add-shape
+# fills it. Every value is a parameter.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+DELETE {
+  ?index text:directory ?oldDirectory ;
+         text:indexId ?oldIndexId ;
+         text:storeValues ?oldStoreValues .
+}
+INSERT {
+  ?index a text:TextIndexShacl ;
+         text:directory ?directory ;
+         text:indexId ?indexId ;
+         text:storeValues ?storeValues ;
+         text:shapes ?emptyShapes .
+}
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?directory { UNDEF }
+  VALUES ?indexId { UNDEF }
+  VALUES ?storeValues { UNDEF }
+  OPTIONAL { ?index text:directory ?oldDirectory }
+  OPTIONAL { ?index text:indexId ?oldIndexId }
+  OPTIONAL { ?index text:storeValues ?oldStoreValues }
+  BIND(EXISTS { ?index text:shapes ?anyList } AS ?hasShapes)
+  BIND(IF(?hasShapes, ?unbound, rdf:nil) AS ?emptyShapes)
+  BIND(COALESCE(isIRI(?index), false)
+       && NOT EXISTS { ?index ?p ?o FILTER NOT EXISTS { ?index a text:TextIndexShacl } } AS ?ok_notOtherThing)
+  BIND(COALESCE(STRLEN(STR(?directory)) > 0, false) AS ?ok_directory)
+  BIND(!BOUND(?indexId)
+       || NOT EXISTS { ?other text:indexId ?indexId FILTER(?other != ?index) } AS ?ok_indexIdUnused)
+  BIND(?ok_notOtherThing && ?ok_directory && ?ok_indexIdUnused AS ?ok)
+  FILTER(?ok)
+}

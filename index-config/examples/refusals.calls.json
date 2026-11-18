@@ -1,0 +1,405 @@
+[
+ {
+  "tool": "put-index",
+  "arguments": {
+   "index": "urn:example:index:other",
+   "directory": ""
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-index",
+  "arguments": {
+   "index": "urn:example:shape:Book",
+   "directory": "mem"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-index",
+  "arguments": {
+   "index": "urn:example:index:other",
+   "directory": "mem",
+   "indexId": "books"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "add-shape",
+  "arguments": {
+   "index": "urn:example:index:missing",
+   "shape": "urn:example:shape:X",
+   "targetClass": "http://example.org/X"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "add-shape",
+  "arguments": {
+   "index": "urn:example:index:books",
+   "shape": "urn:example:shape:Book",
+   "targetClass": "http://example.org/Book"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "add-target-class",
+  "arguments": {
+   "shape": "urn:example:shape:missing",
+   "targetClass": "http://example.org/X"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#published",
+   "fieldName": "published",
+   "fieldType": "urn:jena:lucene:index#TemporalField"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#code",
+   "fieldName": "code",
+   "fieldType": "urn:jena:lucene:index#TextField",
+   "normalizer": "http://jena.apache.org/text#LowerCaseKeywordAnalyzer"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#heading",
+   "fieldName": "title"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#code",
+   "fieldName": "code",
+   "fieldType": "urn:jena:lucene:index#StringField"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#code",
+   "fieldName": "code",
+   "analyzer": "http://jena.apache.org/text#LocalizedAnalyzer"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#code",
+   "fieldName": ""
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#undefined",
+   "path1": "http://example.org/code"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:missing",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/code"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/code",
+   "self": true
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/a",
+   "path3": "http://example.org/c"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/a",
+   "inverse2": true
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/a",
+   "nodeKind": "http://www.w3.org/ns/shacl#Thing"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#year",
+   "fieldName": "year",
+   "fieldType": "urn:jena:lucene:index#IntField",
+   "sortable": true
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#year",
+   "self": true
+  },
+  "expectError": true
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#title"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#undefined"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "unbind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#year"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "remove-shape",
+  "arguments": {
+   "shape": "urn:example:shape:missing"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-index",
+  "arguments": {
+   "index": "urn:example:index:scratch",
+   "directory": "mem",
+   "indexId": "scratch"
+  }
+ },
+ {
+  "tool": "put-index",
+  "arguments": {
+   "index": "urn:example:index:scratch",
+   "directory": "/fuseki/databases/scratch",
+   "indexId": "scratch",
+   "storeValues": false
+  }
+ },
+ {
+  "tool": "add-shape",
+  "arguments": {
+   "index": "urn:example:index:scratch",
+   "shape": "urn:example:shape:Person",
+   "targetClass": "http://example.org/Person"
+  }
+ },
+ {
+  "tool": "add-target-class",
+  "arguments": {
+   "shape": "urn:example:shape:Person",
+   "targetClass": "http://example.org/Author"
+  }
+ },
+ {
+  "tool": "add-shape",
+  "arguments": {
+   "index": "urn:example:index:scratch",
+   "shape": "urn:example:shape:Publisher",
+   "targetClass": "http://example.org/Publisher"
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#publishedOn",
+   "fieldName": "publishedOn",
+   "fieldType": "urn:jena:lucene:index#TemporalField",
+   "storeLiteralMetadata": true,
+   "sortable": true
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#personIri",
+   "fieldName": "personIri",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "normalizer": "http://jena.apache.org/text#LowerCaseKeywordAnalyzer"
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#bookTitle",
+   "fieldName": "bookTitle",
+   "analyzer": "http://jena.apache.org/text#EdgeNGramAnalyzer",
+   "queryAnalyzer": "http://jena.apache.org/text#LowerCaseKeywordAnalyzer"
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Person",
+   "field": "urn:jena:lucene:field#publishedOn",
+   "path1": "http://example.org/author",
+   "inverse1": true,
+   "path2": "http://example.org/publisher",
+   "path3": "http://example.org/founded",
+   "datatype": "http://www.w3.org/2001/XMLSchema#date"
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Person",
+   "field": "urn:jena:lucene:field#bookTitle",
+   "path1": "http://example.org/author",
+   "inverse1": true,
+   "path2": "http://www.w3.org/2000/01/rdf-schema#label"
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Person",
+   "field": "urn:jena:lucene:field#personIri",
+   "self": true,
+   "nodeKind": "http://www.w3.org/ns/shacl#IRI"
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Publisher",
+   "field": "urn:jena:lucene:field#personIri",
+   "self": true
+  }
+ },
+ {
+  "tool": "check-definition",
+  "arguments": {
+   "index": "urn:example:index:scratch"
+  }
+ },
+ {
+  "tool": "export-definition",
+  "arguments": {
+   "index": "urn:example:index:scratch"
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#bookTitle",
+   "fieldName": "bookTitle",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "facetable": true
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#personIri",
+   "fieldName": "personIri",
+   "fieldType": "urn:jena:lucene:index#IntField"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "remove-shape",
+  "arguments": {
+   "shape": "urn:example:shape:Person"
+  }
+ },
+ {
+  "tool": "unbind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Publisher",
+   "field": "urn:jena:lucene:field#personIri"
+  }
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#personIri"
+  }
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#publishedOn"
+  }
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#bookTitle"
+  }
+ },
+ {
+  "tool": "remove-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#year"
+  }
+ },
+ {
+  "tool": "check-definition",
+  "arguments": {
+   "index": "urn:example:index:scratch"
+  }
+ },
+ {
+  "tool": "export-definition",
+  "arguments": {
+   "index": "urn:example:index:scratch"
+  }
+ }
+]

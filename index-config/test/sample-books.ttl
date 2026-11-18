@@ -1,0 +1,18 @@
+PREFIX ex:   <http://example.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+ex:dune a ex:Book ;
+    rdfs:label "Dune" ;
+    ex:author ex:herbert .
+
+ex:children-of-dune a ex:Book ;
+    rdfs:label "Children of Dune" ;
+    ex:author ex:herbert .
+
+ex:good-omens a ex:Book ;
+    rdfs:label "Good Omens" ;
+    ex:author ex:pratchett , ex:gaiman .
+
+ex:herbert ex:name "Frank Herbert" .
+ex:pratchett ex:name "Terry Pratchett" .
+ex:gaiman ex:name "Neil Gaiman" .

@@ -1,0 +1,21 @@
+# remove-field: delete a field definition that no occurrence uses.
+# Every value is a parameter.
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?field ?property ?value .
+  ?value ?analyzerProperty ?analyzerValue .
+}
+WHERE {
+  VALUES ?field { UNDEF }
+  OPTIONAL {
+    ?field ?property ?value .
+    OPTIONAL {
+      ?value ?analyzerProperty ?analyzerValue .
+      FILTER(?property IN (idx:analyzer, idx:queryAnalyzer, idx:normalizer) && isBlank(?value))
+    }
+  }
+  BIND(EXISTS { ?field idx:fieldName ?name } AS ?ok_defined)
+  BIND(NOT EXISTS { ?occurrence idx:field ?field } AS ?ok_unused)
+  BIND(?ok_defined && ?ok_unused AS ?ok)
+  FILTER(?ok)
+}
