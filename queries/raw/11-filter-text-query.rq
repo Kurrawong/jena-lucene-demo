@@ -1,0 +1,12 @@
+# CQL "text_query" runs its text through the field's analyzer, unlike "=", which
+# compares exact terms. Here it finds reports whose author name contains "Sarah Jones"
+# as a phrase.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"text_query","args":[{"property":"urn:jena:lucene:field#authorNameText"},"Sarah Jones"]}'
+               "" 10 0) .
+}

@@ -1,0 +1,12 @@
+# Sort by a sortable field instead of relevance: mining reports, newest year first.
+# Under a sort, ?score is 1/(1+rank) and carries no relevance; read ?rank for order.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?rank
+WHERE {
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query ("instance" "default" "*"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/MiningReport"]}'
+               '{"field":"urn:jena:lucene:field#year","order":"desc"}'
+               10 0) .
+}

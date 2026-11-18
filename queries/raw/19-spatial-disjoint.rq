@@ -1,0 +1,11 @@
+# s_disjoint: geometries sharing no point with the Pilbara box. Entities with no
+# geometry are in no spatial result, this one included.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"s_disjoint","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[118.0,-24.0,121.0,-20.0]}]}'
+               "" 30 0) .
+}

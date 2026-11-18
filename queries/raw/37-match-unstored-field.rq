@@ -1,0 +1,11 @@
+# luc:match on a field declared idx:stored false: the row says which field matched
+# the text query, here a French review note matched by "réserves", and ?value is
+# unbound because the index keeps no copy of the value.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?field ?value
+WHERE {
+  (?hit ?entity)
+    luc:query ("instance" '["urn:jena:lucene:field#reviewNote"]' "réserves" "" "" 10 0) .
+  (?hit ?field ?value) luc:match () .
+}

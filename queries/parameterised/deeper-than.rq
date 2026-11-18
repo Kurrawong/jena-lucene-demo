@@ -1,0 +1,20 @@
+# Entities of one type at least a given depth, shallowest first: a ">=" comparison on
+# an integer field combined with a sort on the same field.
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?entity ?totalHits ?rank
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?entityType { UNDEF }
+  VALUES ?minDepth { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"and","args":[',
+                '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]},',
+                '{"op":">=","args":[{"property":"urn:jena:lucene:field#depth"},', STR(xsd:integer(?minDepth)), ']}]}') AS ?filter)
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query (?index "default" "*" ?filter
+               '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
+               ?pageSize ?offset) .
+}

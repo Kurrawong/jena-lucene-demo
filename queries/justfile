@@ -1,0 +1,58 @@
+# Load queries/raw and queries/parameterised into sqlib and run every query against
+# the Kurrawong jena fork's demo image. Run from this directory, or with
+# `just -f queries/justfile <recipe>` from the repository root.
+#
+# The containers are limited to CPUs 0-9 and the test runs under nice, so a run
+# leaves the rest of the machine usable.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+fuseki_image := env("FUSEKI_IMAGE", "ghcr.io/kurrawong/fuseki-lucene-shacl-demo:latest")
+sqlib_image := env("SQLIB_IMAGE", "ghcr.io/recalcitrantsupplant/sqlib:latest")
+fuseki_port := env("FUSEKI_PORT", "3231")
+sqlib_port := env("SQLIB_PORT", "3232")
+network := "jld-queries"
+fuseki := "jld-queries-fuseki"
+sqlib := "jld-queries-sqlib"
+cpus := "0-9"
+
+# Start both containers, load the libraries, publish them and run the test.
+default: up load publish test
+
+# Start the demo Fuseki and a sqlib server with its state in a named volume.
+up:
+    docker network inspect {{network}} >/dev/null 2>&1 || docker network create {{network}} >/dev/null
+    docker rm -f {{fuseki}} {{sqlib}} >/dev/null 2>&1 || true
+    docker run -d --name {{fuseki}} --network {{network}} --cpuset-cpus {{cpus}} \
+        -p 127.0.0.1:{{fuseki_port}}:3030 {{fuseki_image}} >/dev/null
+    docker run -d --name {{sqlib}} --network {{network}} --cpuset-cpus {{cpus}} \
+        -v {{sqlib}}-data:/app/packages/api/storage \
+        -p 127.0.0.1:{{sqlib_port}}:3000 {{sqlib_image}} >/dev/null
+    just _wait http://127.0.0.1:{{fuseki_port}}/\$/ping
+    just _wait http://127.0.0.1:{{sqlib_port}}/health
+
+# Create or update both libraries, their queries and the backend in sqlib.
+load:
+    python3 scripts/sqlib_libraries.py load --sqlib http://127.0.0.1:{{sqlib_port}} \
+        --endpoint http://{{fuseki}}:3030/mining/query
+
+# Restart sqlib so that it serves the libraries' tools at /mcp/{slug} and /tools/{slug}/{name}.
+publish:
+    docker restart {{sqlib}} >/dev/null
+    just _wait http://127.0.0.1:{{sqlib_port}}/health
+    @echo "MCP: http://127.0.0.1:{{sqlib_port}}/mcp/luc-raw and http://127.0.0.1:{{sqlib_port}}/mcp/luc"
+
+# Run every query and print its rows and times. Fails on an error or on zero rows.
+test repeat="5":
+    taskset -c {{cpus}} nice -n 10 python3 scripts/sqlib_libraries.py test \
+        --sqlib http://127.0.0.1:{{sqlib_port}} \
+        --endpoint http://127.0.0.1:{{fuseki_port}}/mining/query --repeat {{repeat}}
+
+# Remove both containers, the network and sqlib's volume.
+down:
+    docker rm -f {{fuseki}} {{sqlib}} >/dev/null 2>&1 || true
+    docker network rm {{network}} >/dev/null 2>&1 || true
+    docker volume rm {{sqlib}}-data >/dev/null 2>&1 || true
+
+_wait url:
+    @for i in $(seq 1 90); do curl -sf -o /dev/null '{{url}}' && exit 0; sleep 2; done; echo "timed out waiting for {{url}}" >&2; exit 1

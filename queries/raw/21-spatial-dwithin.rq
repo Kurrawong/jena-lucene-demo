@@ -1,0 +1,11 @@
+# s_dwithin: geometries within a distance of a point. The third argument is metres,
+# here 60 km around Kalgoorlie. This operator is an extension to CQL2.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"s_dwithin","args":[{"property":"urn:jena:lucene:field#location"},{"type":"Point","coordinates":[121.60,-30.95]},60000]}'
+               "" 20 0) .
+}

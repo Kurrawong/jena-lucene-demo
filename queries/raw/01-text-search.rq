@@ -1,0 +1,10 @@
+# Full-text search over the index's default search fields (title, description,
+# review notes, author names). Returns each hit's entity, its BM25 relevance score,
+# the total number of matching entities whatever the page size, and its rank.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?rank
+WHERE {
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query ("instance" "default" "copper" "" "" 10 0) .
+}

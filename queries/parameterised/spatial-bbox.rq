@@ -1,0 +1,22 @@
+# Entities whose geometry relates to a bounding box in CRS84 degrees. ?relation is
+# one of s_intersects, s_within, s_contains or s_disjoint.
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?relation { UNDEF }
+  VALUES ?west { UNDEF }
+  VALUES ?south { UNDEF }
+  VALUES ?east { UNDEF }
+  VALUES ?north { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"', REPLACE(REPLACE(STR(?relation), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '",',
+              '"args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[',
+              STR(xsd:decimal(?west)), ',', STR(xsd:decimal(?south)), ',',
+              STR(xsd:decimal(?east)), ',', STR(xsd:decimal(?north)), ']}]}') AS ?filter)
+  (?hit ?entity ?score ?totalHits)
+    luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+}

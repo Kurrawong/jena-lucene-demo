@@ -1,0 +1,11 @@
+# CQL "like" pattern matching on a keyword field: authors whose name starts with
+# "Dr ". % matches any run of characters.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"like","args":[{"property":"urn:jena:lucene:field#authorName"},"Dr %"]}'
+               "" 10 0) .
+}

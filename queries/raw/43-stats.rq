@@ -1,0 +1,9 @@
+# luc:stats reports figures about the index contents: entity and document counts,
+# size on disk, and per field the documents, distinct terms, tokens or points.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?subject ?figure ?value
+WHERE {
+  (?subject ?figure ?value) luc:stats ("instance") .
+}
+ORDER BY ?subject ?figure

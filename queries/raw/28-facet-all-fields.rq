@@ -1,0 +1,11 @@
+# The wildcard facet request "*" counts every flat and hierarchical facetable field
+# over the whole index. Hierarchy dimensions appear under their dimension name, such
+# as state_commodity.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  (?field ?value ?low ?high ?count)
+    luc:facet ("instance" "default" "*" '["*"]' "" 0 1) .
+}
+ORDER BY ?field DESC(?count)

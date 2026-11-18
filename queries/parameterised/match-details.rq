@@ -1,0 +1,20 @@
+# A page of hits with, for each hit, the fields the text query matched and the
+# stored value matched in each. ?fields optionally restricts the search to fields
+# named by IRI.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?field ?value
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  {
+    SELECT (IF(COUNT(?searchField) = 0, "default",
+               CONCAT('["', GROUP_CONCAT(STR(?searchField); separator='","'), '"]')) AS ?fieldSpec)
+    WHERE { VALUES ?searchField { UNDEF } }
+  }
+  (?hit ?entity ?score) luc:query (?index ?fieldSpec ?text "" "" ?pageSize ?offset) .
+  (?hit ?field ?value) luc:match () .
+}
+ORDER BY DESC(?score) ?entity ?field

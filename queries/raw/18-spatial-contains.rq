@@ -1,0 +1,11 @@
+# s_contains: the indexed geometry encloses the query box. Only polygon geometries
+# can, so point sites are never returned.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"s_contains","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[121.25,-30.95,121.35,-30.85]}]}'
+               "" 20 0) .
+}

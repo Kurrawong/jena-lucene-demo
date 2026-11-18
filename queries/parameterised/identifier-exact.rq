@@ -1,0 +1,19 @@
+# Entities with one identifier record whose type and value both equal the given
+# strings. The two clauses are matched against the same nested record.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?identifierType { UNDEF }
+  VALUES ?identifierValue { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"and","args":[',
+                '{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierType"},"',
+                  REPLACE(REPLACE(STR(?identifierType), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]},',
+                '{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierValueExact"},"',
+                  REPLACE(REPLACE(STR(?identifierValue), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]}]}') AS ?filter)
+  (?hit ?entity ?score ?totalHits)
+    luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+}

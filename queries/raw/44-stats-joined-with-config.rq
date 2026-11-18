@@ -1,0 +1,11 @@
+# luc:stats and luc:config share subjects, so they join: the number of distinct
+# values in each keyword field.
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX idx: <urn:jena:lucene:index#>
+
+SELECT ?field ?distinctValues
+WHERE {
+  (?field idx:fieldType idx:KeywordField) luc:config ("instance") .
+  (?field luc:termCount ?distinctValues) luc:stats ("instance") .
+}
+ORDER BY DESC(?distinctValues)

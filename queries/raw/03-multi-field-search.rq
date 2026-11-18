@@ -1,0 +1,11 @@
+# Search two named fields at once. With more than one field the query string is
+# parsed by Lucene's MultiFieldQueryParser, so each word may match in either field.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance"
+               '["urn:jena:lucene:field#title","urn:jena:lucene:field#description"]'
+               "feasibility uranium" "" "" 10 0) .
+}

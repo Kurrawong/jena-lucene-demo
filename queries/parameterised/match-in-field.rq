@@ -1,0 +1,15 @@
+# A page of hits for a search over the default fields, each with the value it
+# matched in one field. Hits that matched only in other fields are dropped.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?value
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?matchField { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  (?hit ?entity ?score) luc:query (?index "default" ?text "" "" ?pageSize ?offset) .
+  (?hit ?matchField ?value) luc:match () .
+}
+ORDER BY DESC(?score)

@@ -1,0 +1,24 @@
+# Counts for one level of a hierarchical facet, requested by its dimension name.
+# With no ?parent, the top level is counted. With ?parent and ?parentField, the
+# children of that parent are counted: ?parentField is the hierarchy's first-level
+# field and ?parent a value of it, an IRI or a string.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?value ?count
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?dimension { UNDEF }
+  VALUES ?parentField { UNDEF }
+  VALUES ?parent { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  BIND(CONCAT('["', REPLACE(REPLACE(STR(?dimension), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]') AS ?facets)
+  BIND(IF(BOUND(?parent),
+          CONCAT('{"op":"=","args":[{"property":"', STR(?parentField), '"},"',
+                 REPLACE(REPLACE(STR(?parent), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]}'),
+          "") AS ?filter)
+  (?field ?value ?low ?high ?count)
+    luc:facet (?index "default" ?text ?facets ?filter ?maxValues ?minCount) .
+}
+ORDER BY DESC(?count) ?value
