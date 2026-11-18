@@ -1,0 +1,42 @@
+# Deploy and tear down the example VM (main.bicep). Nothing here runs unless you
+# call it; every recipe except `build` creates, changes or deletes Azure resources.
+#
+# Required in the environment:
+#   DEMO_SSH_PUBLIC_KEY   contents of an SSH public key, such as ~/.ssh/id_ed25519.pub
+#   DEMO_SSH_SOURCE_CIDR  address range allowed to SSH, such as 203.0.113.7/32
+#   DEMO_DNS_LABEL        DNS label, giving <label>.<location>.cloudapp.azure.com
+# Optional:
+#   DEMO_VM_SIZE          default Standard_B2s
+#   DEMO_GHCR_USER, DEMO_GHCR_TOKEN
+#                         credentials for ghcr.io/recalcitrantsupplant/sqlib while
+#                         that package does not pull anonymously
+
+resource_group := env("DEMO_RESOURCE_GROUP", "jena-lucene-demo")
+location := env("DEMO_LOCATION", "australiaeast")
+admin := "azureuser"
+
+# Compile main.bicep to ARM JSON, without contacting Azure.
+build:
+    az bicep build --file main.bicep --stdout > /dev/null
+
+# Show what a deployment would change, without changing it.
+what-if:
+    az deployment group what-if --resource-group {{resource_group}} --parameters main.bicepparam
+
+# Create the resource group and deploy the VM. The stack starts on first boot.
+deploy:
+    az group create --name {{resource_group}} --location {{location}}
+    az deployment group create --resource-group {{resource_group}} --name jena-lucene-demo --parameters main.bicepparam --query properties.outputs
+
+# cloud-init runs on the first boot only, so this is how a change to compose/,
+# or a wrybill build in compose/wrybill/, reaches an existing VM. The VM's
+# compose/.env is kept. Docker runs as root there because root holds the
+# registry credentials.
+# Copy compose/ to the running VM and restart the stack.
+push:
+    rsync -av --exclude .env ../compose/ {{admin}}@$DEMO_DNS_LABEL.{{location}}.cloudapp.azure.com:/opt/jena-lucene-demo/compose/
+    ssh {{admin}}@$DEMO_DNS_LABEL.{{location}}.cloudapp.azure.com 'sudo docker compose --project-directory /opt/jena-lucene-demo/compose pull && sudo docker compose --project-directory /opt/jena-lucene-demo/compose up -d'
+
+# Delete the resource group and everything in it.
+teardown:
+    az group delete --name {{resource_group}} --yes

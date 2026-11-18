@@ -1,0 +1,31 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# sqlib REST API, and MCP at /sqlib/mcp.
+	handle_path /sqlib/* {
+		reverse_proxy sqlib:3000
+	}
+
+	# Static wrybill build, mounted from compose/wrybill/.
+	redir /wrybill /wrybill/
+	handle_path /wrybill/* {
+		root * /srv/wrybill
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Everything else is the fork's demo image: Fuseki UI at /, search app at
+	# /demo, SPARQL at /mining/query.
+	handle {
+		# Second guard on writes to Fuseki. The demo image's config.ttl has no
+		# update, upload or graph-store endpoint, so Fuseki refuses these itself;
+		# this keeps them shut if a later image adds one. A form-encoded
+		# `update=` body cannot be matched here and is left to Fuseki.
+		@write path_regexp ^/[^/]+/(update|upload|data)(/.*)?$
+		@updateBody header Content-Type application/sparql-update*
+		respond @write 403
+		respond @updateBody 403
+
+		reverse_proxy fuseki:3030
+	}
+}
