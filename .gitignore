@@ -1,3 +1,7 @@
 .env
 *.local
 node_modules/
+# The wrybill build that `just up` writes; the slot itself is kept by .gitkeep.
+/compose/wrybill/*
+!/compose/wrybill/.gitkeep
+/.build/

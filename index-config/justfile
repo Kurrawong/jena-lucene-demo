@@ -14,10 +14,17 @@ up:
     @for i in $(seq 1 60); do curl -sf {{sqlib}}/health >/dev/null && exit 0; sleep 2; done; echo "sqlib did not start" >&2; exit 1
 
 # Load library.json into sqlib, then restart it so the tools are published at /mcp/index-config.
-load: up
-    {{run}} scripts/load_library.py --url {{sqlib}}
+load: up load-library
     docker compose restart sqlib
     @for i in $(seq 1 60); do curl -sf {{sqlib}}/health >/dev/null && exit 0; sleep 2; done; echo "sqlib did not restart" >&2; exit 1
+
+# Load library.json into the sqlib at `sqlib`, without starting or restarting anything.
+load-library:
+    {{run}} scripts/load_library.py --url {{sqlib}}
+
+# Delete every definition from the library's store, so that demo and refusals start from nothing.
+clear-definitions:
+    {{run}} scripts/clear_definitions.py --url {{sqlib}}
 
 # Build the books definition with MCP tool calls only, and write its export to test/out/books.ttl.
 demo:

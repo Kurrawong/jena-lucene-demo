@@ -1,0 +1,231 @@
+{
+  "@context": {
+    "sh": "http://www.w3.org/ns/shacl#",
+    "wb": "urn:wrybill:",
+    "property": {
+      "@id": "sh:property",
+      "@container": "@set"
+    },
+    "order": "sh:order",
+    "name": "sh:name",
+    "field": {
+      "@id": "wb:field",
+      "@type": "@id"
+    },
+    "hidden": "wb:hidden",
+    "control": "wb:control",
+    "source": "wb:source",
+    "index": "wb:index",
+    "refIndex": "wb:refIndex",
+    "scheme": {
+      "@id": "wb:scheme",
+      "@type": "@id",
+      "@container": "@set"
+    },
+    "query": "wb:query",
+    "refField": {
+      "@id": "wb:refField",
+      "@type": "@id"
+    },
+    "refValue": {
+      "@id": "wb:refValue",
+      "@container": "@set"
+    },
+    "prefixField": {
+      "@id": "wb:prefixField",
+      "@type": "@id"
+    },
+    "card": "wb:card",
+    "cardProperty": {
+      "@id": "wb:cardProperty",
+      "@type": "@id",
+      "@container": "@list"
+    },
+    "showMatches": "wb:showMatches",
+    "searchField": {
+      "@id": "wb:searchField",
+      "@type": "@id",
+      "@container": "@set"
+    },
+    "display": "wb:display",
+    "showZero": "wb:showZero",
+    "child": {
+      "@id": "wb:child",
+      "@type": "@id"
+    },
+    "searchAlternative": {
+      "@id": "wb:searchAlternative",
+      "@type": "@id",
+      "@container": "@list"
+    }
+  },
+  "@type": "sh:NodeShape",
+  "index": "instance",
+  "refIndex": "reference",
+  "property": [
+    {
+      "order": 1,
+      "field": "urn:jena:lucene:field#state",
+      "name": "State",
+      "control": "terms",
+      "source": {
+        "@type": "wb:DistinctValues"
+      },
+      "child": "urn:jena:lucene:field#commodity"
+    },
+    {
+      "order": 2,
+      "field": "urn:jena:lucene:field#commodity",
+      "name": "Commodity",
+      "control": "terms",
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 3,
+      "field": "urn:jena:lucene:field#entityType",
+      "name": "Type",
+      "control": "terms",
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 4,
+      "field": "urn:jena:lucene:field#status",
+      "name": "Status",
+      "control": "terms",
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 5,
+      "field": "urn:jena:lucene:field#operator",
+      "name": "Operator",
+      "control": "terms",
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 6,
+      "field": "urn:jena:lucene:field#year",
+      "name": "Year",
+      "control": "range"
+    },
+    {
+      "order": 7,
+      "field": "urn:jena:lucene:field#depth",
+      "name": "Depth",
+      "control": "range"
+    },
+    {
+      "order": 8,
+      "field": "urn:jena:lucene:field#identifier",
+      "name": "Identifier",
+      "control": "text"
+    },
+    {
+      "order": 9,
+      "field": "urn:jena:lucene:field#identifierValueText",
+      "control": "text",
+      "hidden": true
+    },
+    {
+      "order": 10,
+      "field": "urn:jena:lucene:field#identifierType",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      },
+      "child": "urn:jena:lucene:field#identifierValueExact"
+    },
+    {
+      "order": 11,
+      "field": "urn:jena:lucene:field#identifierValueExact",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 12,
+      "field": "urn:jena:lucene:field#attributionAgentExact",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 13,
+      "field": "urn:jena:lucene:field#attributionRole",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 14,
+      "field": "urn:jena:lucene:field#attributionAgentText",
+      "control": "text",
+      "hidden": true
+    },
+    {
+      "order": 15,
+      "field": "urn:jena:lucene:field#authorName",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 16,
+      "field": "urn:jena:lucene:field#qaPassed",
+      "control": "terms",
+      "hidden": true,
+      "source": {
+        "@type": "wb:DistinctValues"
+      }
+    },
+    {
+      "order": 17,
+      "field": "urn:jena:lucene:field#authoredByUri",
+      "control": "text",
+      "hidden": true
+    },
+    {
+      "order": 18,
+      "field": "urn:jena:lucene:field#confidenceScore",
+      "control": "range",
+      "hidden": true
+    },
+    {
+      "order": 19,
+      "field": "urn:jena:lucene:field#indexedAt",
+      "control": "range",
+      "hidden": true
+    },
+    {
+      "order": 20,
+      "field": "urn:jena:lucene:field#publishedOn",
+      "control": "range",
+      "hidden": true
+    }
+  ],
+  "card": {
+    "cardProperty": [
+      "http://example.org/mining/commodity",
+      "http://example.org/mining/state",
+      "http://example.org/mining/status",
+      "http://example.org/mining/operator"
+    ],
+    "showMatches": true
+  }
+}

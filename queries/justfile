@@ -15,6 +15,11 @@ network := "jld-queries"
 fuseki := "jld-queries-fuseki"
 sqlib := "jld-queries-sqlib"
 cpus := "0-9"
+# sqlib's API as the scripts reach it, the SPARQL endpoint as sqlib reaches it, and as the
+# test reaches it. The repository's root justfile overrides these to target the compose stack.
+sqlib_url := "http://127.0.0.1:" + sqlib_port
+backend_endpoint := "http://" + fuseki + ":3030/mining/query"
+endpoint := "http://127.0.0.1:" + fuseki_port + "/mining/query"
 
 # Start both containers, load the libraries, publish them and run the test.
 default: up load publish test
@@ -33,8 +38,7 @@ up:
 
 # Create or update both libraries, their queries and the backend in sqlib.
 load:
-    python3 scripts/sqlib_libraries.py load --sqlib http://127.0.0.1:{{sqlib_port}} \
-        --endpoint http://{{fuseki}}:3030/mining/query
+    python3 scripts/sqlib_libraries.py load --sqlib {{sqlib_url}} --endpoint {{backend_endpoint}}
 
 # Restart sqlib so that it serves the libraries' tools at /mcp/{slug} and /tools/{slug}/{name}.
 publish:
@@ -45,8 +49,7 @@ publish:
 # Run every query and print its rows and times. Fails on an error or on zero rows.
 test repeat="5":
     taskset -c {{cpus}} nice -n 10 python3 scripts/sqlib_libraries.py test \
-        --sqlib http://127.0.0.1:{{sqlib_port}} \
-        --endpoint http://127.0.0.1:{{fuseki_port}}/mining/query --repeat {{repeat}}
+        --sqlib {{sqlib_url}} --endpoint {{endpoint}} --repeat {{repeat}}
 
 # Remove both containers, the network and sqlib's volume.
 down:
