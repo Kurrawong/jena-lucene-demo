@@ -21,16 +21,19 @@
   a { color: var(--link); text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
   code { font: .85rem ui-monospace, "SF Mono", Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-  table { width: 100%; border-collapse: collapse; }
+  /* Every table shares one grid, so each column starts at the same x in every section. */
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  tr > :first-child { width: 34%; }
+  tr > :nth-child(3) { width: 22%; }
   th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-top: 1px solid var(--line); }
-  th { font-weight: 500; white-space: nowrap; }
+  th { font-weight: 500; }
   td a + a { margin-left: 12px; }
   .docs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
   thead th { border-top: 0; color: var(--muted); font-size: .8rem; font-weight: 600; }
   @media (max-width: 560px) {
     .features thead { display: none; }
     .features tr { display: block; padding: 6px 0; border-top: 1px solid var(--line); }
-    .features th, .features td { display: block; border: 0; padding: 2px 0; white-space: normal; }
+    .features th, .features td { display: block; width: auto; border: 0; padding: 2px 0; }
   }
 </style>
 </head>
@@ -42,6 +45,7 @@
   <h2>Search</h2>
   <table>
     <tr><th><a href="/wrybill/search?scope=lucene" title="Edit form opens the designer">wrybill</a></th><td>Search page and form designer</td></tr>
+    <tr><th><a href="/wrybill/browse">Reference data</a></th><td>The controlled terms, by scheme</td></tr>
     <tr><th><a href="/demo">Search Tester</a></th><td>The fork's demo app</td></tr>
   </table>
 
@@ -75,6 +79,8 @@
     <tr><th>Hierarchical facets</th><td>State ▸ Commodity</td><td><a href="/sqlib/tools/luc-raw/31-facet-hierarchy-top-level">31</a><a href="/sqlib/tools/luc-raw/32-facet-hierarchy-drill-down">32</a></td></tr>
     <tr><th>Sideways counts</th><td>Status, Type</td><td><a href="/sqlib/tools/luc-raw/46-facet-sideways">46</a></td></tr>
     <tr><th><code>luc:match</code></th><td>Matched fields on each card</td><td><a href="/sqlib/tools/luc-raw/35-match-details">35</a></td></tr>
+    <tr><th><code>luc:nestedMatch</code></th><td></td><td><a href="/sqlib/tools/luc-raw/38-nested-match-records">38</a></td></tr>
+    <tr><th>Reference-index search</th><td>Commodity, Operator</td><td><a href="/sqlib/tools/luc-raw/47-reference-search">47</a></td></tr>
     <tr><th><code>luc:config</code></th><td>Indexes</td><td><a href="/sqlib/tools/luc-raw/40-config-fields">40</a><a href="/sqlib/tools/luc-raw/42-config-construct">42</a></td></tr>
   </table>
 

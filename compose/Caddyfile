@@ -10,6 +10,7 @@
 	redir /start /start/
 	handle_path /start/* {
 		root * /srv/start
+		header Cache-Control "no-cache"
 		file_server
 	}
 
@@ -17,6 +18,13 @@
 	redir /wrybill /wrybill/
 	handle_path /wrybill/* {
 		root * /srv/wrybill
+		# The build's assets have content hashes in their names. The page and the files
+		# beside it (wrybill.json, the search form) are checked on every load, so a new
+		# build or design is seen at once.
+		@hashed path /assets/*
+		@unhashed not path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @unhashed Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}

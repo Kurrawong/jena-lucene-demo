@@ -4,7 +4,7 @@ Two [sqlib](https://github.com/recalcitrantsupplant/sqlib) query libraries for t
 
 | Directory | sqlib slug | Contents |
 | --- | --- | --- |
-| `raw/` | `luc-raw` | 46 queries with their values written in, one feature each |
+| `raw/` | `luc-raw` | 47 queries with their values written in, one feature each |
 | `parameterised/` | `luc` | 26 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
 | `scripts/sqlib_libraries.py` | | Loads both libraries into sqlib, and runs and times every query |
 

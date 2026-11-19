@@ -1,0 +1,13 @@
+# Search over the reference index, which holds the controlled terms (TBox data) rather
+# than the records: the terms in the commodities scheme whose labels match "iron*".
+# The demo image has two indexes, "instance" and "reference"; the first argument
+# chooses one.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("reference" "default" "iron*"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#scheme"},"http://example.org/mining/commodities"]}'
+               "" 10 0) .
+}

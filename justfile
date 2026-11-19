@@ -16,11 +16,14 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 set dotenv-load
 set dotenv-path := "compose/.env"
 
-export HTTP_PORT := env("HTTP_PORT", "8080")
+# Host ports. The defaults avoid 8080, 8443 and 3000, which other local servers often hold;
+# `up` checks each before starting.
+export HTTP_PORT := env("HTTP_PORT", "8180")
+export HTTPS_PORT := env("HTTPS_PORT", "8543")
 site := "http://localhost:" + HTTP_PORT
 export WRYBILL_ORIGIN := env("WRYBILL_ORIGIN", site)
 # Where the writable sqlib listens on 127.0.0.1 while `up` loads it.
-export SQLIB_SEED_PORT := env("SQLIB_SEED_PORT", "3000")
+export SQLIB_SEED_PORT := env("SQLIB_SEED_PORT", "3250")
 seed_sqlib := "http://127.0.0.1:" + SQLIB_SEED_PORT
 export DEMO_CPUS := env("DEMO_CPUS", "0-9")
 # The fork's demo image, pinned: revision ff15690 is the first with sideways facet counts.
@@ -31,9 +34,10 @@ compose := "docker compose --project-directory compose -f compose/compose.yaml -
 seed := compose + " -f compose/compose.seed.yaml"
 
 # wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
-# Lucene page fixes) with wrybill#5 (cursor paging) on top. Its build links a sqlib checkout
-# beside it for @sparql-query-lib/runtime.
-wrybill_rev := "756448f0ed50b19cd629df120cdb415b61ea492b"
+# Lucene page fixes), #5 (cursor paging) and #6 (shareable addresses, labelled hierarchy,
+# highlighting, `nav` and `lucene.fixed`), stacked in that order. Its build links a sqlib
+# checkout beside it for @sparql-query-lib/runtime.
+wrybill_rev := "3548ebd4c43be71c3f618b45e1ac22ed7ae7d4ab"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
@@ -42,7 +46,11 @@ default:
     @just --list
 
 # Build wrybill if needed, start the stack, load sqlib's libraries, then return sqlib to read-only.
+[no-exit-message]
 up: wrybill
+    @just _port HTTP_PORT {{HTTP_PORT}}
+    @just _port HTTPS_PORT {{HTTPS_PORT}}
+    @just _port SQLIB_SEED_PORT {{SQLIB_SEED_PORT}}
     {{seed}} up -d
     just _wait '{{site}}/$/ping'
     just _wait '{{seed_sqlib}}/health'
@@ -116,6 +124,17 @@ _check-read-only:
     code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/sparql-update' -d 'CLEAR ALL' '{{site}}/mining/update')
     [ "$code" = 403 ] || { echo "Caddy answered HTTP $code to a SPARQL update; expected 403" >&2; exit 1; }
     echo "Read-only: sqlib refused a write (405), Caddy refused a SPARQL update (403)."
+
+# Fail with the setting's name when a port is taken by anything but this stack.
+[no-exit-message]
+_port name port:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if docker ps --filter label=com.docker.compose.project=jena-lucene-demo --format '{{{{.Ports}}' | grep -q ":{{port}}->"; then exit 0; fi
+    if (exec 3<>/dev/tcp/127.0.0.1/{{port}}) 2>/dev/null; then
+      echo "Port {{port}} is in use. Set {{name}} to a free port, for example: {{name}}=$(( {{port}} + 1 )) just up" >&2
+      exit 1
+    fi
 
 _wait url:
     @for i in $(seq 1 90); do curl -sf -o /dev/null '{{url}}' && exit 0; sleep 2; done; echo "timed out waiting for {{url}}" >&2; exit 1

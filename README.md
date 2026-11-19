@@ -28,11 +28,11 @@ just up
 
 | URL | Serves |
 | --- | --- |
-| http://localhost:8080/start/ | A page that links everything below, the example queries for each feature, and the fork's documentation. The Fuseki UI keeps `/` |
-| http://localhost:8080/demo | The fork's faceted search app |
-| http://localhost:8080/wrybill/ | wrybill's Jena-Lucene search over the `instance` index, with the form from `wrybill/mining-search.jsonld`. The Commodity and Operator lists take their terms from the `reference` index. **Edit form** opens the designer |
-| http://localhost:8080/mining/query | SPARQL query |
-| http://localhost:8080/sqlib/ | sqlib, read-only; MCP at `/sqlib/mcp/luc`, `/sqlib/mcp/luc-raw` and `/sqlib/mcp/index-config` |
+| http://localhost:8180/start/ | A page that links everything below, the example queries for each feature, and the fork's documentation. The Fuseki UI keeps `/` |
+| http://localhost:8180/demo | The fork's faceted search app |
+| http://localhost:8180/wrybill/search?scope=lucene | wrybill's Jena-Lucene search over the `instance` index, with the form from `wrybill/mining-search.jsonld`. The Commodity and Operator lists take their terms from the `reference` index. **Edit form** opens the designer |
+| http://localhost:8180/mining/query | SPARQL query |
+| http://localhost:8180/sqlib/ | sqlib, read-only; MCP at `/sqlib/mcp/luc`, `/sqlib/mcp/luc-raw` and `/sqlib/mcp/index-config` |
 
 | Command | Does |
 | --- | --- |
@@ -41,7 +41,7 @@ just up
 | `just down` | Stops the stack and keeps sqlib's volume |
 | `just reset` | Stops the stack and deletes its volumes |
 
-The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet counts; `FUSEKI_IMAGE` changes it. Settings come from the environment or `compose/.env`; [compose/example.env](compose/example.env) lists them. `HTTP_PORT` moves the site off 8080, and `SQLIB_SEED_PORT` moves the writable sqlib off 3000 while `up` runs. The containers run on CPUs 0 to 9 (`DEMO_CPUS`). [compose/README.md](compose/README.md) lists what each path serves and what is refused. [infra/README.md](infra/README.md) deploys the same stack to an Azure VM.
+The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet counts; `FUSEKI_IMAGE` changes it. Settings come from the environment or `compose/.env`; [compose/example.env](compose/example.env) lists them. The site is on port 8180 (`HTTP_PORT`, and `HTTPS_PORT` 8543), and while `up` runs the writable sqlib is on 127.0.0.1:3250 (`SQLIB_SEED_PORT`). `up` stops with the name of the setting when one of these ports is taken by something other than this stack. The containers run on CPUs 0 to 9 (`DEMO_CPUS`). [compose/README.md](compose/README.md) lists what each path serves and what is refused. [infra/README.md](infra/README.md) deploys the same stack to an Azure VM.
 
 `just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers.
 
@@ -63,7 +63,9 @@ The index-config MCP tools at `/sqlib/mcp/index-config` work against the read-on
 | Range facets | Year, Depth histograms | `29` |
 | Hierarchical facets | State ▸ Commodity | `31`, `32` |
 | Sideways counts | A ticked list keeps its other terms | `46` |
-| `luc:match` | Matched fields on each card | `35` |
+| `luc:match` | Matched fields on each card, with the search's words marked | `35` |
+| `luc:nestedMatch` | | `38` |
+| Reference-index search | Commodity and Operator lists, which list the terms of a scheme from the `reference` index; Browse (`/wrybill/browse`) shows the reference data itself | `47` |
 | `luc:config` | Indexes | `40`, `42` |
 
 The start page links each example query to sqlib's tool route, which returns its results. wrybill computes a list's sideways counts with one `luc:facet` call per list, so the counts on the page do not show which mode the server used; `46-facet-sideways.rq` runs both modes.
