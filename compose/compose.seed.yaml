@@ -1,0 +1,13 @@
+# Opens sqlib for writing, on this machine only, so a library can be loaded into
+# the sqlib-storage volume. The main compose file runs sqlib read-only, which
+# refuses every write to libraries, queries and backends.
+#
+#   docker compose -f compose.yaml -f compose.seed.yaml up -d sqlib
+#   (load the library through http://127.0.0.1:3000)
+#   docker compose up -d   # back to read-only
+services:
+  sqlib:
+    environment:
+      SQLIB_READ_ONLY: "false"
+    ports:
+      - "127.0.0.1:3000:3000"

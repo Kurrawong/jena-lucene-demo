@@ -1,0 +1,72 @@
+# The read-only example of the Kurrawong/jena fork: the fork's demo image, sqlib,
+# and Caddy in front of both. The same file runs on the Azure VM (infra/) and
+# locally with `docker compose up` from this directory.
+#
+# Settings come from compose/.env when it exists; compose/example.env lists them.
+# Locally nothing needs setting, and the site is http://localhost:8080.
+
+name: jena-lucene-demo
+
+services:
+  # One process: in-memory dataset, in-memory Lucene index rebuilt on every start,
+  # the Fuseki UI at /, the search app at /demo and SPARQL query at /mining/query.
+  # The image's config.ttl declares only a query endpoint, and its shiro.ini denies
+  # /$/** apart from /$/ping, /$/server and /$/stats. No port is published here;
+  # Caddy is the only way in.
+  fuseki:
+    image: ${FUSEKI_IMAGE:-ghcr.io/kurrawong/fuseki-lucene-shacl-demo:latest}
+    restart: unless-stopped
+    environment:
+      PORT: "3030"
+      # The heap holds the whole dataset and index. 260 KB of Turtle and 524
+      # entities fit in far less than this.
+      JAVA_OPTS: ${FUSEKI_JAVA_OPTS:--Xmx768m}
+
+  # sqlib, read-only. SQLIB_READ_ONLY refuses every write to its own state
+  # (libraries, queries, backends, grants) while still parsing, validating and
+  # executing. Auth stays disabled: read-only needs no identity, and there is no
+  # account to protect.
+  sqlib:
+    image: ${SQLIB_IMAGE:-ghcr.io/recalcitrantsupplant/sqlib:latest}
+    restart: unless-stopped
+    environment:
+      APP_MODE: dual-http
+      HTTP_PORT: "3000"
+      SQLIB_READ_ONLY: ${SQLIB_READ_ONLY:-true}
+      SQLIB_AUTH_MODE: disabled
+      # The browser origin that wrybill is served from. Caddy serves it from the
+      # same site at /wrybill/, so this is the site's own origin.
+      SQLIB_CORS_ORIGINS: ${WRYBILL_ORIGIN:-http://localhost:8080}
+      # The image turns every flag on. These run caller-supplied SQL, call a paid
+      # model provider, or publish routes this example does not use.
+      FEATURE_ETL: "false"
+      FEATURE_PLAYGROUND_ETL: "false"
+      FEATURE_ASSISTANT: "false"
+      FEATURE_OGC: "false"
+      FEATURE_RULES_ALLOW_INVALID_SAVE: "false"
+    volumes:
+      - sqlib-storage:/app/packages/api/storage
+
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2.10-alpine}
+    restart: unless-stopped
+    depends_on: [fuseki, sqlib]
+    environment:
+      # ":80" serves plain HTTP on every host name. A domain name, such as the
+      # VM's Azure DNS name, makes Caddy obtain a certificate and serve HTTPS.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Slot for the static wrybill build, which other work produces. Copy the
+      # built files into compose/wrybill/; Caddy serves them at /wrybill/.
+      - ./wrybill:/srv/wrybill:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  sqlib-storage:
+  caddy-data:
+  caddy-config:

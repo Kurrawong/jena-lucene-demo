@@ -1,0 +1,36 @@
+#cloud-config
+# First boot of the example VM: Docker, then compose/ from this repository, started
+# with the VM's DNS name so Caddy obtains a certificate for it. main.bicep replaces
+# the __PLACEHOLDERS__ before the VM is created.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+
+write_files:
+  - path: /opt/jena-lucene-demo/compose/compose.yaml
+    encoding: b64
+    content: __COMPOSE_B64__
+  - path: /opt/jena-lucene-demo/compose/Caddyfile
+    encoding: b64
+    content: __CADDYFILE_B64__
+  # Registry credentials for root's docker, or {} when the images pull anonymously.
+  - path: /root/.docker/config.json
+    permissions: "0600"
+    encoding: b64
+    content: __DOCKER_CONFIG_B64__
+  - path: /opt/jena-lucene-demo/compose/.env
+    content: |
+      SITE_ADDRESS=__FQDN__
+      HTTP_PORT=80
+      HTTPS_PORT=443
+      WRYBILL_ORIGIN=https://__FQDN__
+
+runcmd:
+  # Slot for the static wrybill build; empty until it is copied in.
+  - mkdir -p /opt/jena-lucene-demo/compose/wrybill
+  - chown -R __ADMIN_USER__:__ADMIN_USER__ /opt/jena-lucene-demo
+  - usermod -aG docker __ADMIN_USER__
+  - systemctl enable --now docker
+  # restart: unless-stopped in compose.yaml brings the stack back after a reboot.
+  - docker compose --project-directory /opt/jena-lucene-demo/compose up -d

@@ -14,3 +14,13 @@ Demonstrations of the SHACL entity indexing and faceted search in [Kurrawong/jen
 | `tutorial/` | From an index definition to a search page |
 
 Each directory is filled by its own piece of work and may still be empty.
+
+## Run the example locally
+
+Requires Docker with the compose plugin. From `compose/`:
+
+```bash
+docker compose up
+```
+
+The site is at http://localhost:8080: the search app at `/demo`, the Fuseki UI at `/`, SPARQL query at `/mining/query`, and sqlib at `/sqlib/`. [compose/README.md](compose/README.md) lists what each path serves and what is refused. [infra/README.md](infra/README.md) deploys the same stack to an Azure VM.
