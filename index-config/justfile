@@ -43,10 +43,10 @@ export-test:
 reset:
     docker compose --profile test down -v
 
-# Expect check-definition to report exactly the broken rule for each case in test/breaches.py.
+# Expect each check query to report its own failing example in test/rule_cases.py.
 check-rules:
     {{run}} test/check_rules_test.py --sqlib-url {{sqlib}}
 
-# Expect the fork's Fuseki to refuse each case in test/breaches.py at load.
+# Expect the fork's Fuseki to refuse each failing example and serve each passing one in test/rule_cases.py at load.
 agreement:
     {{run}} test/assembler_agreement_test.py

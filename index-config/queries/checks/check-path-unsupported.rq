@@ -1,0 +1,19 @@
+# check-path-unsupported: sh:path uses sh:zeroOrMorePath, sh:oneOrMorePath or sh:zeroOrOnePath.
+# Enforced at load by ShaclIndexAssembler.parseShaclPath in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: occurrence
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+  ?occurrence sh:path ?path .
+  ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?pathNode .
+  ?pathNode sh:zeroOrMorePath|sh:oneOrMorePath|sh:zeroOrOnePath ?repeated .
+  BIND("pathUnsupported" AS ?rule)
+  BIND(?occurrence AS ?focus)
+  BIND("sh:zeroOrMorePath, sh:oneOrMorePath and sh:zeroOrOnePath are rejected." AS ?detail)
+}

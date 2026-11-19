@@ -1,0 +1,18 @@
+# check-column-name-or-index: An idx:column has both or neither of idx:columnName and idx:columnIndex.
+# Enforced at load by ShaclIndexAssembler.parseColumnBinding in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: occurrence
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/idx:nested/idx:externalSource/idx:column ?column .
+  BIND(EXISTS { ?column idx:columnName ?name } AS ?hasName)
+  BIND(EXISTS { ?column idx:columnIndex ?position } AS ?hasIndex)
+  FILTER(?hasName = ?hasIndex)
+  BIND("columnNameOrIndex" AS ?rule)
+  BIND(?column AS ?focus)
+  BIND("An idx:column needs exactly one of idx:columnName and idx:columnIndex." AS ?detail)
+}

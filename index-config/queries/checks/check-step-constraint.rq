@@ -1,0 +1,25 @@
+# check-step-constraint: A sh:node step carries a SHACL constraint other than sh:node.
+# Enforced at load by ShaclIndexAssembler.parseStep in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: occurrence
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+  ?occurrence sh:path ?path ; sh:node ?node ; ?property ?value .
+  FILTER NOT EXISTS { ?occurrence idx:field ?field }
+  FILTER EXISTS { ?node sh:property/idx:field ?innerField }
+  FILTER(?property IN (sh:class, sh:datatype, sh:nodeKind, sh:in, sh:pattern, sh:flags, sh:minLength,
+                       sh:maxLength, sh:languageIn, sh:minInclusive, sh:maxInclusive, sh:minExclusive,
+                       sh:maxExclusive, sh:and, sh:or, sh:not, sh:xone, sh:hasValue, sh:minCount,
+                       sh:maxCount, sh:uniqueLang, sh:qualifiedValueShape, sh:qualifiedMinCount,
+                       sh:qualifiedMaxCount, sh:qualifiedValueShapesDisjoint, sh:equals, sh:disjoint,
+                       sh:lessThan, sh:lessThanOrEquals, sh:sparql, sh:closed))
+  BIND("stepConstraint" AS ?rule)
+  BIND(?occurrence AS ?focus)
+  BIND(CONCAT("A step takes only sh:path and sh:node; it carries ", STR(?property), ".") AS ?detail)
+}

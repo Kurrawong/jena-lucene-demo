@@ -1,0 +1,18 @@
+# check-column-path-or-self: An idx:column carries sh:path, idx:path or idx:self.
+# Enforced at load by ShaclIndexAssembler.parseColumnBinding in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: occurrence
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/idx:nested/idx:externalSource/idx:column ?column .
+  ?column ?property ?value .
+  FILTER(?property IN (sh:path, idx:path, idx:self))
+  BIND("columnPathOrSelf" AS ?rule)
+  BIND(?column AS ?focus)
+  BIND(CONCAT("An idx:column takes its value from the column; it must not carry ", STR(?property), ".") AS ?detail)
+}
