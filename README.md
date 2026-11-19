@@ -37,7 +37,7 @@ The site is one website with one header on every page:
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |
 | Docs, the fork's documentation and the tools below | http://localhost:8180/docs |
-| sqlib's own UI, read-only, opened on the raw examples | http://localhost:8180/sqlib-ui/ |
+| sqlib's own UI, read-only, linked from Docs and from each query page | http://localhost:8180/sqlib-ui/ |
 
 | Tool | Path |
 | --- | --- |

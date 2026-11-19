@@ -42,7 +42,7 @@ seed := compose + " -f compose/compose.seed.yaml"
 # dev mode and doc links (`docs`) stacked on it from the branches site/one-website,
 # site/dev-mode and site/docs-links. When those merge, set this to the merge commit. The
 # build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "960f7af88fefcbc8c2fd33974a82f5faed26a8f9"
+wrybill_rev := "6753128a0dc4dcafe8643a6c0f82360df157b435"
 # sqlib's web UI, built from the sqlib checkout at this commit for the path /sqlib-ui/. The
 # published sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
 sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
