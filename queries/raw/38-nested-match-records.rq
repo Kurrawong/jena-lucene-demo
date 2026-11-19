@@ -1,14 +1,24 @@
-# luc:nestedMatch returns the nested child records that satisfied the filter, one
-# ?record per child. Reports where Dr Sarah Jones was Principal Investigator, with
-# the attribution record that made each one match.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?record ?field ?value
 WHERE {
-  (?hit ?entity)
-    luc:query ("instance" "default" ""
-               '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#attributionRole"},"Principal Investigator"]},{"op":"=","args":[{"property":"urn:jena:lucene:field#attributionAgentExact"},"Dr Sarah Jones"]}]}'
-               "" 10 0) .
-  (?hit ?record ?field ?value) luc:nestedMatch () .
+  (
+      ?hit     # hit
+      ?entity  # entity
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      ""          # query
+      '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#attributionRole"},"Principal Investigator"]},{"op":"=","args":[{"property":"urn:jena:lucene:field#attributionAgentExact"},"Dr Sarah Jones"]}]}'  # filter
+      ""          # sort
+      10          # limit
+      0           # offset
+  ) .
+  (
+      ?hit     # hit
+      ?record  # record
+      ?field   # field
+      ?value   # value
+  ) luc:nestedMatch () .
 }
 ORDER BY ?entity ?record ?field

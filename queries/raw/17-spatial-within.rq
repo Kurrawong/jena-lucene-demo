@@ -1,11 +1,19 @@
-# s_within: the indexed geometry lies wholly inside the query box, here the
-# Kalgoorlie district.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits
 WHERE {
-  (?hit ?entity ?score ?totalHits)
-    luc:query ("instance" "default" "*"
-               '{"op":"s_within","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[120.5,-31.5,122.5,-30.0]}]}'
-               "" 20 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"s_within","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[120.5,-31.5,122.5,-30.0]}]}'  # filter
+      ""          # sort
+      20          # limit
+      0           # offset
+  ) .
 }

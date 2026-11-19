@@ -1,6 +1,3 @@
-# One stored field's values for a page of entities, read from the index with
-# luc:fields and not from the graph. ?filter is an optional CQL2-JSON object that
-# selects the entities.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?value
@@ -11,6 +8,21 @@ WHERE {
   VALUES ?pageSize { UNDEF }
   VALUES ?offset { UNDEF }
   BIND(COALESCE(?filter, "") AS ?cql)
-  (?hit ?entity) luc:query (?index "default" "*" ?cql "" ?pageSize ?offset) .
-  (?hit ?valueField ?value) luc:fields () .
+  (
+      ?hit     # hit
+      ?entity  # entity
+  ) luc:query (
+      ?index     # index
+      "default"  # fields
+      "*"        # query
+      ?cql       # filter
+      ""         # sort
+      ?pageSize  # limit
+      ?offset    # offset
+  ) .
+  (
+      ?hit         # hit
+      ?valueField  # field
+      ?value       # value
+  ) luc:fields () .
 }

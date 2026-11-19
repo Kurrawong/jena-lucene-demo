@@ -6,7 +6,7 @@ server, and run every query in them against the server's backend.
   sqlib_libraries.py test --sqlib URL [--endpoint URL] [--repeat N]
 
 `load` creates or updates one sqlib library per directory, one query per .rq file,
-and one http backend for the SPARQL endpoint as sqlib reaches it. A query gets a new
+with the description given for it in that directory's tools.json, and one http backend for the SPARQL endpoint as sqlib reaches it. A query gets a new
 version only when its text or tool definition changed, and a stored query whose
 .rq file is gone is deleted. Each library has a slug and
 publishes every query as a tool, served at /mcp/{slug} and /tools/{slug}/{name}
@@ -77,19 +77,6 @@ def request(method, url, body=None, accept="application/json", content_type="app
     return raw.decode(errors="replace")
 
 
-def leading_comment(text):
-    """The first paragraph of the query's leading comment, as one line."""
-    lines = []
-    for line in text.splitlines():
-        if not line.startswith("#"):
-            break
-        stripped = line.lstrip("#").strip()
-        if not stripped:
-            break
-        lines.append(stripped)
-    return " ".join(lines)
-
-
 def library_queries(lib):
     folder = QUERIES / lib["dir"]
     tools = {}
@@ -101,7 +88,9 @@ def library_queries(lib):
         text = path.read_text()
         name = path.stem
         spec = tools.get(name, {})
-        description = leading_comment(text)
+        description = spec.get("description")
+        if not description:
+            sys.exit(f"{lib['dir']}/tools.json has no description for {name}")
         tool = {"name": tool_name(name), "description": description}
         if spec.get("params"):
             tool["params"] = spec["params"]
@@ -170,6 +159,8 @@ def load(args):
             else:
                 query_id = existing["id"]
                 current = None
+                if existing.get("description") != query["description"]:
+                    request("PUT", f"{sqlib}/queries/{q(query_id)}", {"description": query["description"]})
                 if existing.get("currentVersion"):
                     versions = request("GET", f"{sqlib}/queries/{q(query_id)}/versions")
                     current = next((v for v in versions if v.get("id") == existing["currentVersion"]), None)

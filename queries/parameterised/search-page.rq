@@ -1,9 +1,3 @@
-# Everything a search page needs in one request: a page of hits and the facet counts
-# for the same search, joined by UNION. Hit rows bind ?entity; facet rows bind
-# ?field, ?value and ?count. Both share one Lucene execution.
-#
-# LATERAL passes the parameters into both UNION branches. Without it Jena evaluates
-# the branches with the parameters unbound, and luc:query refuses an unbound index.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?score ?totalHits ?field ?value ?count
@@ -19,10 +13,35 @@ WHERE {
     WHERE { VALUES ?facetField { UNDEF } }
   }
   LATERAL {
-    { (?hit ?entity ?score ?totalHits)
-        luc:query (?index "default" ?text "" "" ?pageSize ?offset) . }
+    { (
+        ?hit        # hit
+        ?entity     # entity
+        ?score      # score
+        ?totalHits  # total hits
+    ) luc:query (
+        ?index     # index
+        "default"  # fields
+        ?text      # query
+        ""         # filter
+        ""         # sort
+        ?pageSize  # limit
+        ?offset    # offset
+    ) . }
     UNION
-    { (?field ?value ?low ?high ?count)
-        luc:facet (?index "default" ?text ?facets "" ?maxValues ?minCount) . }
+    { (
+        ?field  # field
+        ?value  # value
+        ?low    # low
+        ?high   # high
+        ?count  # count
+    ) luc:facet (
+        ?index      # index
+        "default"   # fields
+        ?text       # query
+        ?facets     # facet fields
+        ""          # filter
+        ?maxValues  # max values
+        ?minCount   # min count
+    ) . }
   }
 }

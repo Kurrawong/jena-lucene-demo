@@ -1,13 +1,21 @@
-# Range facets on integer fields. Each "ranges" array lists bucket boundaries, and
-# null leaves an end open: year buckets are before 2000, 2000 to 2019 and 2020 on.
-# Range rows bind ?low and ?high.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?field ?low ?high ?count
 WHERE {
-  (?field ?value ?low ?high ?count)
-    luc:facet ("instance" "default" "*"
-               '[{"field":"urn:jena:lucene:field#year","ranges":[null,2000,2020,null]},{"field":"urn:jena:lucene:field#depth","ranges":[0,200,500,1000]}]'
-               "" 20 0) .
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '[{"field":"urn:jena:lucene:field#year","ranges":[null,2000,2020,null]},{"field":"urn:jena:lucene:field#depth","ranges":[0,200,500,1000]}]'  # facet fields
+      ""          # filter
+      20          # max values
+      0           # min count
+  ) .
 }
 ORDER BY ?field ?low

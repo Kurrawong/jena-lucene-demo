@@ -1,12 +1,19 @@
-# Spatial filter: geometries that intersect a bounding box [west, south, east,
-# north] in CRS84 degrees. The box is in the Pilbara and the result includes a haul
-# road (a LineString) with no vertex inside the box: one of its segments crosses it.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits
 WHERE {
-  (?hit ?entity ?score ?totalHits)
-    luc:query ("instance" "default" "*"
-               '{"op":"s_intersects","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[119.20,-23.60,120.10,-23.20]}]}'
-               "" 20 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"s_intersects","args":[{"property":"urn:jena:lucene:field#location"},{"bbox":[119.20,-23.60,120.10,-23.20]}]}'  # filter
+      ""          # sort
+      20          # limit
+      0           # offset
+  ) .
 }

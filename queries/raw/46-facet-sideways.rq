@@ -1,24 +1,44 @@
-# Sideways and drill-down counts for the same filter, status = Historical. Sideways,
-# the default, counts the status field without its own selection, so every status
-# keeps its count and can be added to the selection. Drill-down counts under the
-# full filter, so only Historical is left. The eighth argument chooses the mode.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?mode ?value ?count
 WHERE {
   {
-    (?field ?value ?low ?high ?count)
-      luc:facet ("instance" "default" "*" '["urn:jena:lucene:field#status"]'
-                 '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'
-                 10 1 "sideways") .
+    (
+        ?field  # field
+        ?value  # value
+        ?low    # low
+        ?high   # high
+        ?count  # count
+    ) luc:facet (
+        "instance"  # index
+        "default"   # fields
+        "*"         # query
+        '["urn:jena:lucene:field#status"]'  # facet fields
+        '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'  # filter
+        10          # max values
+        1           # min count
+        "sideways"  # count mode
+    ) .
     BIND("sideways" AS ?mode)
   }
   UNION
   {
-    (?field ?value ?low ?high ?count)
-      luc:facet ("instance" "default" "*" '["urn:jena:lucene:field#status"]'
-                 '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'
-                 10 1 "drilldown") .
+    (
+        ?field  # field
+        ?value  # value
+        ?low    # low
+        ?high   # high
+        ?count  # count
+    ) luc:facet (
+        "instance"   # index
+        "default"    # fields
+        "*"          # query
+        '["urn:jena:lucene:field#status"]'  # facet fields
+        '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'  # filter
+        10           # max values
+        1            # min count
+        "drilldown"  # count mode
+    ) .
     BIND("drilldown" AS ?mode)
   }
 }

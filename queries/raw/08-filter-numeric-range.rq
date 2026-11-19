@@ -1,11 +1,19 @@
-# A numeric range on an integer field: boreholes at least 400 m deep, combining a
-# ">=" comparison with an entity-type equality under "and".
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits
 WHERE {
-  (?hit ?entity ?score ?totalHits)
-    luc:query ("instance" "default" "*"
-               '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]},{"op":">=","args":[{"property":"urn:jena:lucene:field#depth"},400]}]}'
-               "" 20 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]},{"op":">=","args":[{"property":"urn:jena:lucene:field#depth"},400]}]}'  # filter
+      ""          # sort
+      20          # limit
+      0           # offset
+  ) .
 }

@@ -1,0 +1,143 @@
+{
+  "01-text-search": {
+    "description": "Full-text search over the index's default search fields (title, description, review notes, author names). Returns each hit's entity, its BM25 relevance score, the total number of matching entities whatever the page size, and its rank."
+  },
+  "02-field-restricted-search": {
+    "description": "Search one field only. The second argument names the field by IRI, so \"copper\" is matched against titles and not descriptions; compare ?totalHits with 01-text-search.rq."
+  },
+  "03-multi-field-search": {
+    "description": "Search two named fields at once. With more than one field the query string is parsed by Lucene's MultiFieldQueryParser, so each word may match in either field."
+  },
+  "04-lucene-query-syntax": {
+    "description": "The query string uses Lucene's classic syntax: a phrase, a required term (+), an excluded term (-) and a prefix wildcard. This finds gold reports that mention production and do not mention exploration."
+  },
+  "05-fuzzy-and-proximity": {
+    "description": "A fuzzy term (one edit away, so the misspelling \"coper\" finds \"copper\") OR'd with a proximity phrase (the two words within three positions of each other)."
+  },
+  "06-filter-equals": {
+    "description": "Text search narrowed by a CQL2-JSON equality filter on a keyword field: copper entities in Queensland. The filter restricts the result set and does not affect the score."
+  },
+  "07-filter-in": {
+    "description": "A CQL2-JSON \"in\" filter: every entity whose commodity is any of three values. The text query \"*\" matches every entity, so only the filter selects."
+  },
+  "08-filter-numeric-range": {
+    "description": "A numeric range on an integer field: boreholes at least 400 m deep, combining a \">=\" comparison with an entity-type equality under \"and\"."
+  },
+  "09-filter-date-between": {
+    "description": "A date range on a temporal field with CQL2 \"between\": mining reports published in 2024, newest first."
+  },
+  "10-filter-or-not": {
+    "description": "Boolean structure inside the filter: entities in Tasmania or Victoria whose status is not Historical."
+  },
+  "11-filter-text-query": {
+    "description": "CQL \"text_query\" runs its text through the field's analyzer, unlike \"=\", which compares exact terms. Here it finds reports whose author name contains \"Sarah Jones\" as a phrase."
+  },
+  "12-filter-like": {
+    "description": "CQL \"like\" pattern matching on a keyword field: authors whose name starts with \"Dr \". % matches any run of characters."
+  },
+  "13-filter-sequence-path-field": {
+    "description": "Filter on a field indexed through a SHACL sequence path (ex:authoredBy/ex:name): reports by one author, although the author's name is a property of the author and not of the report."
+  },
+  "14-nested-same-child-filter": {
+    "description": "Two clauses on one idx:nested block (qualified identifiers) are matched against the same child record: an entity is returned only when ONE of its identifiers has type \"company\" AND value \"Bellbird\"."
+  },
+  "15-nested-typeahead": {
+    "description": "Same-child filter mixing an exact type with an edge-n-gram text match: entities with an \"mnumber\" identifier whose value starts with \"bro\". text_query lowercases through the field's analyzer, so case does not matter."
+  },
+  "16-spatial-bbox-intersects": {
+    "description": "Spatial filter: geometries that intersect a bounding box [west, south, east, north] in CRS84 degrees. The box is in the Pilbara and the result includes a haul road (a LineString) with no vertex inside the box: one of its segments crosses it."
+  },
+  "17-spatial-within": {
+    "description": "s_within: the indexed geometry lies wholly inside the query box, here the Kalgoorlie district."
+  },
+  "18-spatial-contains": {
+    "description": "s_contains: the indexed geometry encloses the query box. Only polygon geometries can, so point sites are never returned."
+  },
+  "19-spatial-disjoint": {
+    "description": "s_disjoint: geometries sharing no point with the Pilbara box. Entities with no geometry are in no spatial result, this one included."
+  },
+  "20-spatial-polygon-with-hole": {
+    "description": "A GeoJSON query polygon with an interior ring. Geometries inside the hole do not match: remove the second ring and two more sites are returned."
+  },
+  "21-spatial-dwithin": {
+    "description": "s_dwithin: geometries within a distance of a point. The third argument is metres, here 60 km around Kalgoorlie. This operator is an extension to CQL2."
+  },
+  "22-sort-descending": {
+    "description": "Sort by a sortable field instead of relevance: mining reports, newest year first. Under a sort, ?score is 1/(1+rank) and carries no relevance; read ?rank for order."
+  },
+  "23-sort-multi-key-missing-last": {
+    "description": "A two-key sort: confidence score descending, then year descending, with entities that have no confidence score placed last."
+  },
+  "24-sort-nested-selector": {
+    "description": "Sort by a value taken from one nested child: order mining reports by the value of their \"company\" identifier. The selector picks the child that supplies the key; it does not remove entities, so those without a company identifier sort last."
+  },
+  "25-paging-second-page": {
+    "description": "Offset paging: the second page of ten boreholes sorted by depth. ?rank continues from 10, and ?totalHits gives the number of pages. Lucene collects offset + limit hits, so a deep page costs more than a shallow one; 45-cursor-paging.rq does not."
+  },
+  "26-facet-flat": {
+    "description": "Flat facet counts for a search: how the hits for \"copper\" divide among commodities, states and operators. Flat facet rows bind ?value and leave ?low and ?high unbound. The last two arguments are the maximum values per field and the minimum count."
+  },
+  "27-facet-filtered": {
+    "description": "Facet counts under a filter, the drill-down step of a search page: after the user picks Western Australia, the operator and commodity counts for \"gold\" are recounted within WA."
+  },
+  "28-facet-all-fields": {
+    "description": "The wildcard facet request \"*\" counts every flat and hierarchical facetable field over the whole index. Hierarchy dimensions appear under their dimension name, such as state_commodity."
+  },
+  "29-facet-numeric-ranges": {
+    "description": "Range facets on integer fields. Each \"ranges\" array lists bucket boundaries, and null leaves an end open: year buckets are before 2000, 2000 to 2019 and 2020 on. Range rows bind ?low and ?high."
+  },
+  "30-facet-mixed-flat-and-range": {
+    "description": "Flat and range facets in one request: state counts and year buckets for \"copper\"."
+  },
+  "31-facet-hierarchy-top-level": {
+    "description": "A hierarchical facet requested by its dimension name. With no filter on the first level, the state_commodity hierarchy returns its top level: counts per state."
+  },
+  "32-facet-hierarchy-drill-down": {
+    "description": "Drill down one level in the state_commodity hierarchy: a filter on the first level (state = WA) makes the same request return the commodities within WA."
+  },
+  "33-facet-nested-hierarchy": {
+    "description": "A hierarchy declared inside an idx:nested block: identifier type, then identifier value. Filtering on type \"company\" returns the company identifier values."
+  },
+  "34-hits-and-facets-together": {
+    "description": "One request for a search page: a page of hits and the facet counts for the same search, joined by UNION. Both property functions share one Lucene execution, and the result has hit rows plus facet rows, not their cross product."
+  },
+  "35-match-details": {
+    "description": "luc:match reports, for each hit, which field the text query matched and the stored value it matched. It joins to luc:query through ?hit, and is computed only when a query asks for it."
+  },
+  "36-match-one-field": {
+    "description": "A field IRI in luc:match's field slot keeps only the matches on that field: here the title, for a search over the default fields."
+  },
+  "37-match-unstored-field": {
+    "description": "luc:match on a field declared idx:stored false: the row says which field matched the text query, here a French review note matched by \"réserves\", and ?value is unbound because the index keeps no copy of the value."
+  },
+  "38-nested-match-records": {
+    "description": "luc:nestedMatch returns the nested child records that satisfied the filter, one ?record per child. Reports where Dr Sarah Jones was Principal Investigator, with the attribution record that made each one match."
+  },
+  "39-fields-of-hits": {
+    "description": "luc:fields reads stored field values for every hit from the index, with no join to the graph. One pattern per field gives one column per field."
+  },
+  "40-config-fields": {
+    "description": "luc:config returns the index configuration as triples. This lists every field with its type and whether it can be faceted or sorted on, which is what a search page needs to build its controls."
+  },
+  "41-config-shape-paths": {
+    "description": "The SHACL shapes of the index and the path that feeds each field, read with luc:config. Blank nodes are stable across calls in one query, so the calls join."
+  },
+  "42-config-construct": {
+    "description": "The whole index configuration as RDF."
+  },
+  "43-stats": {
+    "description": "luc:stats reports figures about the index contents: entity and document counts, size on disk, and per field the documents, distinct terms, tokens or points."
+  },
+  "44-stats-joined-with-config": {
+    "description": "luc:stats and luc:config share subjects, so they join: the number of distinct values in each keyword field."
+  },
+  "45-cursor-paging": {
+    "description": "Cursor paging: the second page of five boreholes sorted by depth, reached from the first page's last cursor. \"*\" as the eighth argument starts a walk and binds each hit's ?cursor; passing a hit's cursor continues after it. Here the subquery reads page one and keeps its last cursor, so ?rank on this page runs from 5 to 9."
+  },
+  "46-facet-sideways": {
+    "description": "Sideways and drill-down counts for the same filter, status = Historical. Sideways, the default, counts the status field without its own selection, so every status keeps its count and can be added to the selection. Drill-down counts under the full filter, so only Historical is left. The eighth argument chooses the mode."
+  },
+  "47-reference-search": {
+    "description": "Search over the reference index, which holds the controlled terms (TBox data) rather than the records: the terms in the commodities scheme whose labels match \"iron*\". The demo image has two indexes, \"instance\" and \"reference\"; the first argument chooses one."
+  }
+}

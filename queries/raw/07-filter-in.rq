@@ -1,11 +1,19 @@
-# A CQL2-JSON "in" filter: every entity whose commodity is any of three values. The
-# text query "*" matches every entity, so only the filter selects.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits
 WHERE {
-  (?hit ?entity ?score ?totalHits)
-    luc:query ("instance" "default" "*"
-               '{"op":"in","args":[{"property":"urn:jena:lucene:field#commodity"},["http://example.org/mining/commodity/Tin","http://example.org/mining/commodity/Silver","http://example.org/mining/commodity/Bauxite"]]}'
-               "" 50 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"in","args":[{"property":"urn:jena:lucene:field#commodity"},["http://example.org/mining/commodity/Tin","http://example.org/mining/commodity/Silver","http://example.org/mining/commodity/Bauxite"]]}'  # filter
+      ""          # sort
+      50          # limit
+      0           # offset
+  ) .
 }

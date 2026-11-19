@@ -1,12 +1,3 @@
-# Entities sorted by the value of their identifier of one type, using a nested sort
-# selector. The selector chooses which identifier supplies the sort key; entities
-# without an identifier of that type are kept and placed last. ?order is "desc" for
-# descending; any other value sorts ascending. ?filter is an optional CQL2-JSON
-# object that selects the entities.
-#
-# The identifier type goes into the sort spec's JSON. A type containing a control
-# character is refused with a query error, because SPARQL has no function that
-# escapes one for JSON.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?rank
@@ -24,6 +15,19 @@ WHERE {
                    REPLACE(REPLACE(STR(?identifierType), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"},',
                  '"order":"', IF(LCASE(STR(?order)) = "desc", "desc", "asc"), '",',
                  '"missing":"last"}')) AS ?sortSpec)
-  (?hit ?entity ?score ?totalHits ?rank)
-    luc:query (?index "default" "*" ?cql ?sortSpec ?pageSize ?offset) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+      ?rank       # rank
+  ) luc:query (
+      ?index     # index
+      "default"  # fields
+      "*"        # query
+      ?cql       # filter
+      ?sortSpec  # sort
+      ?pageSize  # limit
+      ?offset    # offset
+  ) .
 }

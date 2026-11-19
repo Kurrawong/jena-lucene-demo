@@ -1,12 +1,20 @@
-# A two-key sort: confidence score descending, then year descending, with entities
-# that have no confidence score placed last.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?rank
 WHERE {
-  (?hit ?entity ?score ?totalHits ?rank)
-    luc:query ("instance" "default" "*"
-               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/MiningReport"]}'
-               '[{"field":"urn:jena:lucene:field#confidenceScore","order":"desc","missing":"last"},{"field":"urn:jena:lucene:field#year","order":"desc"}]'
-               15 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+      ?rank       # rank
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/MiningReport"]}'  # filter
+      '[{"field":"urn:jena:lucene:field#confidenceScore","order":"desc","missing":"last"},{"field":"urn:jena:lucene:field#year","order":"desc"}]'  # sort
+      15          # limit
+      0           # offset
+  ) .
 }

@@ -1,5 +1,6 @@
 {
   "search": {
+    "description": "Full-text search, one page at a time. ?text is a Lucene classic query string. ?field optionally names the fields to search by IRI; with none, the index's default search fields are searched. Returns each hit's relevance score, the total number of hits and the hit's rank.\n\n\"default\" is the luc:query keyword for the default search fields, not a value.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -10,6 +11,7 @@
     "example": {"index": "instance", "text": "copper", "field": ["urn:jena:lucene:field#title"], "pageSize": 10, "offset": 0}
   },
   "search-with-filter": {
+    "description": "Full-text search with a CQL2-JSON filter and a sort spec. ?filter is a CQL2-JSON object and ?sort a JSON sort object or array, each built by the caller; leave either out for none. Pass \"*\" as ?text to let the filter alone select. The raw library shows the filter shapes: equality, \"in\", ranges, \"between\", \"like\", \"text_query\", same-child nested clauses and the spatial operators.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -24,6 +26,7 @@
     ]
   },
   "sorted-page": {
+    "description": "One page of entities sorted on any sortable field. ?order is \"desc\" for descending; any other value sorts ascending. Entities with no value for the field come last. ?filter is an optional CQL2-JSON object that selects the entities. Page with ?offset; ?totalHits gives the number of pages.",
     "params": {
       "index": {"kind": "string", "required": true},
       "filter": {"kind": "string", "description": "CQL2-JSON object"},
@@ -35,6 +38,7 @@
     "example": {"index": "instance", "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#entityType\"},\"http://example.org/mining/Borehole\"]}", "sortField": "urn:jena:lucene:field#depth", "order": "desc", "pageSize": 10, "offset": 10}
   },
   "sorted-by-identifier": {
+    "description": "Entities sorted by the value of their identifier of one type, using a nested sort selector. The selector chooses which identifier supplies the sort key; entities without an identifier of that type are kept and placed last. ?order is \"desc\" for descending; any other value sorts ascending. ?filter is an optional CQL2-JSON object that selects the entities.\n\nThe identifier type goes into the sort spec's JSON. A type containing a control character is refused with a query error, because SPARQL has no function that escapes one for JSON.",
     "params": {
       "index": {"kind": "string", "required": true},
       "filter": {"kind": "string", "description": "CQL2-JSON object"},
@@ -46,6 +50,7 @@
     "example": {"index": "instance", "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#entityType\"},\"http://example.org/mining/MiningReport\"]}", "identifierType": "company", "order": "asc", "pageSize": 10, "offset": 0}
   },
   "nested-match-records": {
+    "description": "Entities whose nested child records satisfy a CQL2-JSON filter, each returned with the records that made it match. Clauses on fields of one idx:nested block must hold on the same record. luc:nestedMatch returns those records; a filter with no nested clause selects no record, so it returns no rows.",
     "params": {
       "index": {"kind": "string", "required": true},
       "filter": {"kind": "string", "description": "CQL2-JSON object"},
@@ -55,6 +60,7 @@
     "example": {"index": "instance", "filter": "{\"op\":\"and\",\"args\":[{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#attributionRole\"},\"Principal Investigator\"]},{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#attributionAgentExact\"},\"Dr Sarah Jones\"]}]}", "pageSize": 10, "offset": 0}
   },
   "facet-counts": {
+    "description": "Facet counts for a search over the default fields. ?facetField lists the fields to count by IRI. ?filter is an optional CQL2-JSON object built by the caller, such as the user's selections on a search page. ?maxValues caps the values per field (0 for all) and ?minCount drops smaller counts. A field the filter selects on is counted sideways, without its own selection; facet-counts-drilldown.rq counts under the whole filter.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -66,6 +72,7 @@
     "example": {"index": "instance", "text": "gold", "facetField": ["urn:jena:lucene:field#operator", "urn:jena:lucene:field#commodity"], "filter": "{\"op\":\"in\",\"args\":[{\"property\":\"urn:jena:lucene:field#state\"},[\"http://example.org/mining/state/WA\"]]}", "maxValues": 10, "minCount": 1}
   },
   "range-facet": {
+    "description": "Range facet counts on one numeric field. ?boundaries are the bucket edges in any order; the query sorts them. The first and last buckets are open-ended.\n\nThe open ends are written into the query as null: a parameter cannot carry a JSON null, so a closed-ended first or last bucket needs a different query.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -77,6 +84,7 @@
     "example": {"index": "instance", "text": "*", "rangeField": "urn:jena:lucene:field#year", "boundary": [2020, 2000, 1990], "maxValues": 0, "minCount": 0}
   },
   "hierarchy-facet": {
+    "description": "Counts for one level of a hierarchical facet, requested by its dimension name. With no ?filter, the top level is counted. A CQL2-JSON ?filter of \"=\" on the hierarchy's first-level field drills down: the children of that value are counted.\n\nThe dimension name goes into a JSON array. A name containing a control character is refused with a query error, because SPARQL has no function that escapes one for JSON and no dimension name contains one.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -88,6 +96,7 @@
     "example": {"index": "instance", "text": "*", "dimension": "state_commodity", "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#state\"},\"http://example.org/mining/state/WA\"]}", "maxValues": 20, "minCount": 1}
   },
   "search-page": {
+    "description": "Everything a search page needs in one request: a page of hits and the facet counts for the same search, joined by UNION. Hit rows bind ?entity; facet rows bind ?field, ?value and ?count. Both share one Lucene execution.\n\nLATERAL passes the parameters into both UNION branches. Without it Jena evaluates the branches with the parameters unbound, and luc:query refuses an unbound index.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -100,6 +109,7 @@
     "example": {"index": "instance", "text": "iron ore", "facetField": ["urn:jena:lucene:field#state", "urn:jena:lucene:field#status"], "pageSize": 10, "offset": 0, "maxValues": 10, "minCount": 1}
   },
   "match-details": {
+    "description": "A page of hits with, for each hit, the fields the text query matched and the stored value matched in each. ?searchField optionally restricts the search to fields named by IRI.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -110,6 +120,7 @@
     "example": {"index": "instance", "text": "copper", "searchField": ["urn:jena:lucene:field#title", "urn:jena:lucene:field#description"], "pageSize": 10, "offset": 0}
   },
   "match-in-field": {
+    "description": "A page of hits for a search over the default fields, each with the value it matched in one field. Hits that matched only in other fields are dropped.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -120,6 +131,7 @@
     "example": {"index": "instance", "text": "copper", "matchField": "urn:jena:lucene:field#title", "pageSize": 10, "offset": 0}
   },
   "field-values": {
+    "description": "One stored field's values for a page of entities, read from the index with luc:fields and not from the graph. ?filter is an optional CQL2-JSON object that selects the entities.",
     "params": {
       "index": {"kind": "string", "required": true},
       "filter": {"kind": "string", "description": "CQL2-JSON object"},
@@ -130,18 +142,21 @@
     "example": {"index": "instance", "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#entityType\"},\"http://example.org/mining/Site\"]}", "valueField": "urn:jena:lucene:field#title", "pageSize": 20, "offset": 0}
   },
   "index-fields": {
+    "description": "The fields of an index with their type and whether each can be faceted or sorted on, read from the index configuration with luc:config.",
     "params": {
       "index": {"kind": "string", "required": true}
     },
     "example": {"index": "instance"}
   },
   "index-shapes": {
+    "description": "The SHACL shapes of an index: each shape's target class, and the path that feeds each of its fields.",
     "params": {
       "index": {"kind": "string", "required": true}
     },
     "example": {"index": "instance"}
   },
   "index-stats": {
+    "description": "Figures about an index's contents from luc:stats: entity and document counts, size, and per field the documents, distinct terms, tokens or points. Page through them with the LIMIT and OFFSET parameters.",
     "params": {
       "index": {"kind": "string", "required": true},
       "1": {"kind": "integer", "description": "Rows per page"},
@@ -150,6 +165,7 @@
     "example": {"index": "instance", "1": 20, "2": 0}
   },
   "cursor-page": {
+    "description": "One page of a search, paged by cursor. ?after is \"*\" for the first page, then the ?cursor of the last hit shown. ?rank continues across pages.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
@@ -159,6 +175,7 @@
     "example": {"index": "instance", "text": "gold", "pageSize": 5, "after": "*"}
   },
   "facet-counts-drilldown": {
+    "description": "Facet counts under the whole filter, for charts and summaries of the result set: a field the filter selects on keeps only its selected values. ?filter is a CQL2-JSON filter built by the caller; leave it out for none. ?maxValues caps the values (0 for all) and ?minCount drops smaller counts. facet-counts.rq counts sideways, the default.",
     "params": {
       "index": {"kind": "string", "required": true},
       "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},

@@ -1,12 +1,11 @@
-# Figures about an index's contents from luc:stats: entity and document counts, size,
-# and per field the documents, distinct terms, tokens or points. Page through them
-# with the LIMIT and OFFSET parameters.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?subject ?figure ?value
 WHERE {
   VALUES ?index { UNDEF }
-  (?subject ?figure ?value) luc:stats (?index) .
+  (?subject ?figure ?value) luc:stats (
+      ?index  # index
+  ) .
 }
 ORDER BY ?subject ?figure
 LIMIT 0001

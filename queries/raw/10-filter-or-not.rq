@@ -1,11 +1,19 @@
-# Boolean structure inside the filter: entities in Tasmania or Victoria whose
-# status is not Historical.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits
 WHERE {
-  (?hit ?entity ?score ?totalHits)
-    luc:query ("instance" "default" "*"
-               '{"op":"and","args":[{"op":"or","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/TAS"]},{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/VIC"]}]},{"op":"not","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}]}]}'
-               "" 50 0) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"and","args":[{"op":"or","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/TAS"]},{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/VIC"]}]},{"op":"not","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}]}]}'  # filter
+      ""          # sort
+      50          # limit
+      0           # offset
+  ) .
 }

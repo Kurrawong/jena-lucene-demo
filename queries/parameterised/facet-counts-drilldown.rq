@@ -1,8 +1,3 @@
-# Facet counts under the whole filter, for charts and summaries of the result set:
-# a field the filter selects on keeps only its selected values. ?filter is a
-# CQL2-JSON filter built by the caller; leave it out for none. ?maxValues caps the
-# values (0 for all) and ?minCount drops smaller counts. facet-counts.rq counts
-# sideways, the default.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?field ?value ?count
@@ -15,7 +10,21 @@ WHERE {
   VALUES ?minCount { UNDEF }
   BIND(CONCAT('["', STR(?facetField), '"]') AS ?fields)
   BIND(COALESCE(?filter, "") AS ?cql)
-  (?field ?value ?low ?high ?count)
-    luc:facet (?index "default" ?text ?fields ?cql ?maxValues ?minCount "drilldown") .
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      ?index       # index
+      "default"    # fields
+      ?text        # query
+      ?fields      # facet fields
+      ?cql         # filter
+      ?maxValues   # max values
+      ?minCount    # min count
+      "drilldown"  # count mode
+  ) .
 }
 ORDER BY DESC(?count)

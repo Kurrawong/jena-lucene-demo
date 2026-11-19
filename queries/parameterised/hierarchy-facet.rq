@@ -1,10 +1,3 @@
-# Counts for one level of a hierarchical facet, requested by its dimension name. With
-# no ?filter, the top level is counted. A CQL2-JSON ?filter of "=" on the hierarchy's
-# first-level field drills down: the children of that value are counted.
-#
-# The dimension name goes into a JSON array. A name containing a control character
-# is refused with a query error, because SPARQL has no function that escapes one for
-# JSON and no dimension name contains one.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?value ?count
@@ -18,7 +11,20 @@ WHERE {
   BIND(IF(REGEX(STR(?dimension), '\\p{Cc}'), ?refused,
           CONCAT('["', REPLACE(REPLACE(STR(?dimension), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]')) AS ?facets)
   BIND(COALESCE(?filter, "") AS ?cql)
-  (?field ?value ?low ?high ?count)
-    luc:facet (?index "default" ?text ?facets ?cql ?maxValues ?minCount) .
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      ?index      # index
+      "default"   # fields
+      ?text       # query
+      ?facets     # facet fields
+      ?cql        # filter
+      ?maxValues  # max values
+      ?minCount   # min count
+  ) .
 }
 ORDER BY DESC(?count) ?value

@@ -1,14 +1,20 @@
-# The SHACL shapes of the index and the path that feeds each field, read with
-# luc:config. Blank nodes are stable across calls in one query, so the calls join.
 PREFIX luc: <urn:jena:lucene:index#>
 PREFIX idx: <urn:jena:lucene:index#>
 PREFIX sh:  <http://www.w3.org/ns/shacl#>
 
 SELECT ?shape ?class ?field ?path
 WHERE {
-  (?shape sh:targetClass ?class) luc:config ("instance") .
-  (?shape sh:property ?occurrence) luc:config ("instance") .
-  (?occurrence idx:field ?field) luc:config ("instance") .
-  (?occurrence sh:path ?path) luc:config ("instance") .
+  (?shape sh:targetClass ?class) luc:config (
+      "instance"  # index
+  ) .
+  (?shape sh:property ?occurrence) luc:config (
+      "instance"  # index
+  ) .
+  (?occurrence idx:field ?field) luc:config (
+      "instance"  # index
+  ) .
+  (?occurrence sh:path ?path) luc:config (
+      "instance"  # index
+  ) .
 }
 ORDER BY ?shape ?field

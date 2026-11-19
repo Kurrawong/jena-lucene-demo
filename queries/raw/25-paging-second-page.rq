@@ -1,13 +1,20 @@
-# Offset paging: the second page of ten boreholes sorted by depth. ?rank continues
-# from 10, and ?totalHits gives the number of pages. Lucene collects offset + limit
-# hits, so a deep page costs more than a shallow one; 45-cursor-paging.rq does not.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits ?rank
 WHERE {
-  (?hit ?entity ?score ?totalHits ?rank)
-    luc:query ("instance" "default" "*"
-               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
-               '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
-               10 10) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+      ?rank       # rank
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'  # filter
+      '{"field":"urn:jena:lucene:field#depth","order":"asc"}'  # sort
+      10          # limit
+      10          # offset
+  ) .
 }

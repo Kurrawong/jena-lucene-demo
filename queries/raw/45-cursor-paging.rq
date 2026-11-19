@@ -1,7 +1,3 @@
-# Cursor paging: the second page of five boreholes sorted by depth, reached from the
-# first page's last cursor. "*" as the eighth argument starts a walk and binds each
-# hit's ?cursor; passing a hit's cursor continues after it. Here the subquery reads
-# page one and keeps its last cursor, so ?rank on this page runs from 5 to 9.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?rank ?cursor
@@ -9,19 +5,43 @@ WHERE {
   {
     SELECT ?after
     WHERE {
-      (?h ?e ?s ?t ?r ?after)
-        luc:query ("instance" "default" "*"
-                   '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
-                   '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
-                   5 0 "*") .
+      (
+          ?h      # hit
+          ?e      # entity
+          ?s      # score
+          ?t      # total hits
+          ?r      # rank
+          ?after  # cursor
+      ) luc:query (
+          "instance"  # index
+          "default"   # fields
+          "*"         # query
+          '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'  # filter
+          '{"field":"urn:jena:lucene:field#depth","order":"asc"}'  # sort
+          5           # limit
+          0           # offset
+          "*"         # after
+      ) .
     }
     ORDER BY DESC(?r)
     LIMIT 1
   }
-  (?hit ?entity ?score ?totalHits ?rank ?cursor)
-    luc:query ("instance" "default" "*"
-               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
-               '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
-               5 0 ?after) .
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+      ?rank       # rank
+      ?cursor     # cursor
+  ) luc:query (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'  # filter
+      '{"field":"urn:jena:lucene:field#depth","order":"asc"}'  # sort
+      5           # limit
+      0           # offset
+      ?after      # after
+  ) .
 }
 ORDER BY ?rank

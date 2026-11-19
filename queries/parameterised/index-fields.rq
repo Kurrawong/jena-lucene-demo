@@ -1,13 +1,17 @@
-# The fields of an index with their type and whether each can be faceted or sorted
-# on, read from the index configuration with luc:config.
 PREFIX luc: <urn:jena:lucene:index#>
 PREFIX idx: <urn:jena:lucene:index#>
 
 SELECT ?field ?type ?facetable ?sortable
 WHERE {
   VALUES ?index { UNDEF }
-  (?field idx:fieldType ?type) luc:config (?index) .
-  OPTIONAL { (?field idx:facetable ?facetable) luc:config (?index) . }
-  OPTIONAL { (?field idx:sortable ?sortable) luc:config (?index) . }
+  (?field idx:fieldType ?type) luc:config (
+      ?index  # index
+  ) .
+  OPTIONAL { (?field idx:facetable ?facetable) luc:config (
+      ?index  # index
+  ) . }
+  OPTIONAL { (?field idx:sortable ?sortable) luc:config (
+      ?index  # index
+  ) . }
 }
 ORDER BY ?field

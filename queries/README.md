@@ -4,11 +4,11 @@ Two [sqlib](https://github.com/recalcitrantsupplant/sqlib) query libraries for t
 
 | Directory | sqlib slug | Contents |
 | --- | --- | --- |
-| `raw/` | `luc-raw` | 47 queries with their values written in, one feature each |
-| `parameterised/` | `luc` | 17 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
+| `raw/` | `luc-raw` | 47 queries with their values written in, one feature each; `tools.json` describes each |
+| `parameterised/` | `luc` | 17 queries in which every value is a sqlib parameter; `tools.json` describes each, types its parameters and gives the example arguments the test uses |
 | `scripts/sqlib_libraries.py` | | Loads both libraries into sqlib, and runs and times every query |
 
-The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset and cursor paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets, sideways and drill-down counts), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
+The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset and cursor paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets, sideways and drill-down counts), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. Each query's description, which says what it shows, is in its directory's `tools.json`; `load` stores it as the query's sqlib description and the tool's description. The query text has no prose. Each argument of a `luc:` property function, and each variable of a subject list with several, is on its own line with a label naming it from the API reference. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
 
 ## Run it
 

@@ -1,13 +1,16 @@
-# luc:config returns the index configuration as triples. This lists every field
-# with its type and whether it can be faceted or sorted on, which is what a search
-# page needs to build its controls.
 PREFIX luc: <urn:jena:lucene:index#>
 PREFIX idx: <urn:jena:lucene:index#>
 
 SELECT ?field ?type ?facetable ?sortable
 WHERE {
-  (?field idx:fieldType ?type) luc:config ("instance") .
-  OPTIONAL { (?field idx:facetable ?facetable) luc:config ("instance") . }
-  OPTIONAL { (?field idx:sortable ?sortable) luc:config ("instance") . }
+  (?field idx:fieldType ?type) luc:config (
+      "instance"  # index
+  ) .
+  OPTIONAL { (?field idx:facetable ?facetable) luc:config (
+      "instance"  # index
+  ) . }
+  OPTIONAL { (?field idx:sortable ?sortable) luc:config (
+      "instance"  # index
+  ) . }
 }
 ORDER BY ?field

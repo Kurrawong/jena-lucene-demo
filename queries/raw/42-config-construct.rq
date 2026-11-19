@@ -1,4 +1,5 @@
-# The whole index configuration as RDF.
 PREFIX luc: <urn:jena:lucene:index#>
 
-CONSTRUCT { ?s ?p ?o } WHERE { (?s ?p ?o) luc:config ("instance") }
+CONSTRUCT { ?s ?p ?o } WHERE { (?s ?p ?o) luc:config (
+    "instance"  # index
+) }

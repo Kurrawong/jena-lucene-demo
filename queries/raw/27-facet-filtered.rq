@@ -1,14 +1,21 @@
-# Facet counts under a filter, the drill-down step of a search page: after the
-# user picks Western Australia, the operator and commodity counts for "gold" are
-# recounted within WA.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?field ?value ?count
 WHERE {
-  (?field ?value ?low ?high ?count)
-    luc:facet ("instance" "default" "gold"
-               '["urn:jena:lucene:field#operator","urn:jena:lucene:field#commodity"]'
-               '{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/WA"]}'
-               10 1) .
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      "instance"  # index
+      "default"   # fields
+      "gold"      # query
+      '["urn:jena:lucene:field#operator","urn:jena:lucene:field#commodity"]'  # facet fields
+      '{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/WA"]}'  # filter
+      10          # max values
+      1           # min count
+  ) .
 }
 ORDER BY ?field DESC(?count)

@@ -1,12 +1,21 @@
-# A hierarchy declared inside an idx:nested block: identifier type, then identifier
-# value. Filtering on type "company" returns the company identifier values.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?field ?value ?count
 WHERE {
-  (?field ?value ?low ?high ?count)
-    luc:facet ("instance" "default" "*" '["identifierType_identifierValueExact"]'
-               '{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierType"},"company"]}'
-               20 1) .
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      "instance"  # index
+      "default"   # fields
+      "*"         # query
+      '["identifierType_identifierValueExact"]'  # facet fields
+      '{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierType"},"company"]}'  # filter
+      20          # max values
+      1           # min count
+  ) .
 }
 ORDER BY DESC(?count) ?value
