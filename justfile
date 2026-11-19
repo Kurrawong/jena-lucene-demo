@@ -30,9 +30,10 @@ run := "taskset -c " + DEMO_CPUS + " nice -n 10"
 compose := "docker compose --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
 seed := compose + " -f compose/compose.seed.yaml"
 
-# wrybill is built from a local checkout at this commit, which carries base-path support and
-# wrybill.json. Its build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "9e9d8bb0180ffa2de309b20364653cff86c410d8"
+# wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
+# Lucene page fixes) with wrybill#5 (cursor paging) on top. Its build links a sqlib checkout
+# beside it for @sparql-query-lib/runtime.
+wrybill_rev := "756448f0ed50b19cd629df120cdb415b61ea492b"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"

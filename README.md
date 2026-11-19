@@ -57,8 +57,8 @@ The index-config MCP tools at `/sqlib/mcp/index-config` work against the read-on
 | Ranges | Year, Depth | `08`, `09` |
 | Sorting | Relevance menu | `22` |
 | Total hit count | Hit count | `25` |
-| Offset paging | Pager | `25` |
-| Cursor paging | | `45` |
+| Offset paging | | `25` |
+| Cursor paging | Pager, shown in its Search SPARQL drawer | `45` |
 | `luc:facet` flat | Type, Status | `26` |
 | Range facets | Year, Depth histograms | `29` |
 | Hierarchical facets | State ▸ Commodity | `31`, `32` |
