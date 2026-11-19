@@ -42,6 +42,7 @@ To connect an MCP client, run `just load` and point the client at `http://localh
 | `unbind-field` | Removes a field's occurrences from a shape |
 | `remove-field` | Deletes a field that no shape binds |
 | `remove-shape` | Removes a shape from its index and deletes it with its occurrences |
+| `add-dataset-index` | Adds an index to the `text:TextDataset`'s `text:indexes`, turning a single index there into a list, so one dataset feeds two indexes |
 | `check-definition` | Returns one row for each breach of any rule in `queries/checks/` |
 | `export-definition` | Returns the index, shapes, occurrences and fields as RDF |
 | `export-assembler` | Returns a whole Fuseki configuration for the index, to run with `fuseki-server --config`: the server, a service with query, update and Graph Store endpoints, a `text:TextDataset` over a TDB2 database (`location`) or an in-memory dataset (optionally loading `dataFile`), and the definition |

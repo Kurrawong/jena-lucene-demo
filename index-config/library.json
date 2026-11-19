@@ -314,6 +314,27 @@
       }
     },
     {
+      "file": "queries/add-dataset-index.rq",
+      "name": "add-dataset-index",
+      "description": "Add an index to the text:TextDataset's text:indexes, as a list.",
+      "tool": {
+        "name": "add-dataset-index",
+        "description": "Add an index made with put-index to the dataset's text:indexes, so the dataset feeds it as well. A single index there becomes a list of both.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of an index made with put-index"
+          }
+        },
+        "refusals": {
+          "index": "Refused: {index} is not a text:TextIndexShacl.",
+          "dataset": "Refused: the store has no text:TextDataset.",
+          "notListed": "Refused: {index} is already in the dataset's text:indexes."
+        }
+      }
+    },
+    {
       "file": "queries/export-definition.rq",
       "name": "export-definition",
       "description": "The index definition as assembler RDF.",
@@ -337,11 +358,28 @@
         "name": "export-assembler",
         "description": "Return a whole Fuseki configuration for the index, to run with fuseki-server --config: the server, a service with query, update and Graph Store endpoints, a text:TextDataset over a TDB2 or in-memory dataset, and the index definition.",
         "params": {
-          "index": { "kind": "iri", "required": true, "description": "Index to export" },
-          "serviceName": { "kind": "string", "required": true, "description": "The service's name, the first segment of its URLs, such as \"ds\" for /ds/query" },
-          "location": { "kind": "string", "description": "TDB2 database directory; none for an in-memory dataset" },
-          "dataFile": { "kind": "string", "description": "For an in-memory dataset: an RDF file to load at start, as a file: IRI such as file:///data/books.ttl" },
-          "buildOnStartup": { "kind": "boolean", "description": "Build the index from the data each time Fuseki starts; default true" }
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "Index to export"
+          },
+          "serviceName": {
+            "kind": "string",
+            "required": true,
+            "description": "The service's name, the first segment of its URLs, such as \"ds\" for /ds/query"
+          },
+          "location": {
+            "kind": "string",
+            "description": "TDB2 database directory; none for an in-memory dataset"
+          },
+          "dataFile": {
+            "kind": "string",
+            "description": "For an in-memory dataset: an RDF file to load at start, as a file: IRI such as file:///data/books.ttl"
+          },
+          "buildOnStartup": {
+            "kind": "boolean",
+            "description": "Build the index from the data each time Fuseki starts; default true"
+          }
         }
       }
     }

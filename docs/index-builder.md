@@ -147,6 +147,17 @@ A test in wrybill (`test/index-builder.test.ts`) imports a configuration written
 
 On 2026-11-19, against the mining sample on the demo's Fuseki (209 reports, 207 boreholes, 117 sites): an index named Mining, a shape for `ex:Site` with `commodity` (keyword, facetable, multi-valued) and `label` (text, default search), and a shape for `ex:MiningReport` with the same `label` and `authoredByName` on the path `ex:authoredBy / ex:name` (keyword, facetable). The checks passed. The downloaded `config.ttl` started `ghcr.io/kurrawong/fuseki-lucene-shacl:latest` (revision 3928057) with `--config` alone, the sample loaded through the service's `data` endpoint was indexed, a `luc:query` for "copper" on `label` returned 20 reports, and `luc:facet` counted `commodity` and `authoredByName`.
 
+### Second review (2026-11-19)
+
+Built against the mining sample on the demo's Fuseki, in wrybill's builder at d2fd25e: an index named Mining, with `commodity` on Mining Report accepted for lookup, which made the reference index and the Commodities term set. Author got `‹ Authored by › label`, an inverse path, which the builder suggested as multi-valued text. The checks passed. The downloaded `config.ttl`, with `text:indexes ( <urn:index:mining> <urn:index:reference> )`, started the fork's Fuseki with `--config` alone and no warnings from the index. The reference index found the Copper concept for "copper", and for "copp" through the typeahead field. The inverse-path field found authors by their reports' titles.
+
+Two things this run changed in the builder:
+
+- The mining concepts are labelled with `rdfs:label`, not `skos:prefLabel`, so the reference fields are fed from the label properties the concepts in the source have.
+- An inverse path gives each author many report titles. Before the change, the field was not multi-valued and Fuseki warned once per author, 216 times.
+
+Timed in the browser with a MutationObserver from the action to the updated page, at 1200 px: Create 35 ms (checks done at 56 ms), Index 12 ms, bind 12 ms, accepting the term offer 27 ms (checks 42 ms), Next 9 ms, switching views 1–3 ms, and no long tasks.
+
 ## Limits
 
 - A path has at most three steps, the limit of `bind-field`. An inverse step can only be the first.

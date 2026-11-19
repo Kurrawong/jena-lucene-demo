@@ -1,0 +1,37 @@
+# add-dataset-index: add an index to the text:TextDataset's text:indexes, so
+# that one dataset feeds two indexes, such as an instance index and a
+# reference index. A single text:indexes value becomes a list of the old
+# index and the new one; a list gets a cell appended. Every value is a
+# parameter.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+DELETE {
+  ?dataset text:indexes ?single .
+  ?last rdf:rest rdf:nil .
+}
+INSERT {
+  ?dataset text:indexes ?head .
+  ?head rdf:first ?single ;
+        rdf:rest ?cell .
+  ?last rdf:rest ?cell .
+  ?cell rdf:first ?index ;
+        rdf:rest rdf:nil .
+}
+WHERE {
+  VALUES ?index { UNDEF }
+  OPTIONAL {
+    ?dataset a text:TextDataset ; text:indexes ?current .
+    BIND(EXISTS { ?current rdf:first ?anyFirst } AS ?isList)
+    OPTIONAL { ?current rdf:rest* ?last . ?last rdf:rest rdf:nil . FILTER(?isList) }
+  }
+  BIND(BNODE() AS ?cell)
+  BIND(IF(COALESCE(?isList, true), ?unbound, ?current) AS ?single)
+  BIND(IF(BOUND(?single), BNODE(), ?unbound) AS ?head)
+
+  BIND(EXISTS { ?index a text:TextIndexShacl } AS ?ok_index)
+  BIND(BOUND(?dataset) AS ?ok_dataset)
+  BIND(!BOUND(?dataset)
+       || NOT EXISTS { ?dataset text:indexes/(rdf:rest*/rdf:first)? ?index } AS ?ok_notListed)
+  BIND(?ok_index && ?ok_dataset && ?ok_notListed AS ?ok)
+  FILTER(?ok)
+}
