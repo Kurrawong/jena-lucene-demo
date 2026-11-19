@@ -35,13 +35,10 @@ project := env("DEMO_PROJECT", "jena-lucene-demo")
 compose := "docker compose -p " + project + " --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
 seed := compose + " -f compose/compose.seed.yaml"
 
-# wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
-# Lucene page fixes), #5 (cursor paging), #6 (shareable addresses, labelled hierarchy,
-# highlighting, `nav`, `lucene.fixed`, `lucene.pageSize`), #7 (Browse on narrow windows, no
-# favicon request), #8 (sideways counts from luc:facet, in one call) and #9 (value sources:
-# Instance data, Reference data, SPARQL query), stacked in that order. Its build links a sqlib
-# checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "d3b392d068c35ce65bf880995c205375172ac220"
+# wrybill is built from a local checkout at this commit: wrybill main at 2385dd1 (#4-#8)
+# with #10 (value sources: Instance data, Reference data, SPARQL query) on top. Its build
+# links a sqlib checkout beside it for @sparql-query-lib/runtime.
+wrybill_rev := "ac2146c4b218755221f372eba99bb67c6215fb80"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
