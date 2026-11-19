@@ -1,0 +1,27 @@
+# Cursor paging: the second page of five boreholes sorted by depth, reached from the
+# first page's last cursor. "*" as the eighth argument starts a walk and binds each
+# hit's ?cursor; passing a hit's cursor continues after it. Here the subquery reads
+# page one and keeps its last cursor, so ?rank on this page runs from 5 to 9.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?rank ?cursor
+WHERE {
+  {
+    SELECT ?after
+    WHERE {
+      (?h ?e ?s ?t ?r ?after)
+        luc:query ("instance" "default" "*"
+                   '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
+                   '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
+                   5 0 "*") .
+    }
+    ORDER BY DESC(?r)
+    LIMIT 1
+  }
+  (?hit ?entity ?score ?totalHits ?rank ?cursor)
+    luc:query ("instance" "default" "*"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
+               '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
+               5 0 ?after) .
+}
+ORDER BY ?rank

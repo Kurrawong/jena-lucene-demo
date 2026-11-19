@@ -1,0 +1,16 @@
+{
+  "endpoint": "../mining/query",
+  "start": "/search?scope=lucene",
+  "labelCache": "",
+  "nav": [
+    "search",
+    "browse"
+  ],
+  "lucene": {
+    "instance": "instance",
+    "reference": "reference",
+    "form": "mining-search.jsonld",
+    "fixed": true,
+    "pageSize": 10
+  }
+}

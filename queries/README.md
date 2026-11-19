@@ -4,11 +4,11 @@ Two [sqlib](https://github.com/recalcitrantsupplant/sqlib) query libraries for t
 
 | Directory | sqlib slug | Contents |
 | --- | --- | --- |
-| `raw/` | `luc-raw` | 44 queries with their values written in, one feature each |
-| `parameterised/` | `luc` | 24 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
+| `raw/` | `luc-raw` | 47 queries with their values written in, one feature each |
+| `parameterised/` | `luc` | 26 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
 | `scripts/sqlib_libraries.py` | | Loads both libraries into sqlib, and runs and times every query |
 
-The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
+The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset and cursor paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets, sideways and drill-down counts), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
 
 ## Run it
 
@@ -20,7 +20,7 @@ just -f queries/justfile
 
 This starts `ghcr.io/kurrawong/fuseki-lucene-shacl-demo:latest` and `ghcr.io/recalcitrantsupplant/sqlib:latest` on CPUs 0 to 9, loads both libraries, restarts sqlib so that it publishes them, and runs every query. The test prints each query's row count and its median time over five runs through sqlib's `POST /execute`, through the published tool at `GET /tools/{slug}/{name}`, and, for raw queries, sent straight to Fuseki. It fails when a query errors or returns no rows.
 
-After a run, the published queries are MCP tools at `http://127.0.0.1:3232/mcp/luc` and `http://127.0.0.1:3232/mcp/luc-raw`. `just -f queries/justfile down` removes the containers and sqlib's volume. The other recipes (`up`, `load`, `publish`, `test`) run one step each. To load the libraries into another sqlib server, run `scripts/sqlib_libraries.py load --sqlib <url> --endpoint <SPARQL endpoint as that server reaches it>`, then restart that server.
+After a run, the published queries are MCP tools at `http://127.0.0.1:3232/mcp/luc` and `http://127.0.0.1:3232/mcp/luc-raw`. `just -f queries/justfile down` removes the containers and sqlib's volume. The other recipes (`up`, `load`, `publish`, `test`) run one step each. To load the libraries into another sqlib server, run `scripts/sqlib_libraries.py load --sqlib <url> --endpoint <SPARQL endpoint as that server reaches it>`, then restart that server. The recipes take the same URLs as the variables `sqlib_url`, `backend_endpoint` and `endpoint`, which `just up` and `just test` at the repository root set to target the compose stack.
 
 The demo dataset has 533 entities, so the times show the overhead of each kind of query on a small index, not how it scales.
 
@@ -42,7 +42,5 @@ None of the queries reads `rdfs:label`. A page that shows these results takes la
 
 ## Not covered
 
-- Sideways facet counts. The fork lists `DrillSideways` as future work, and the demo image (revision `3928057`) has no sideways option.
-- Cursor paging. `luc:query` pages by offset only; `25-paging-second-page.rq` and the `offset` parameters show it.
 - `luc:match` returning a typed or language-tagged literal. Every field that has such values is `idx:stored false` on the demo image, so `37-match-unstored-field.rq` shows the unbound `?value` instead.
 - `luc:nestedMatch` over the assay records of the fork's own demo queries. The demo image has no `analyte` field, so `38-nested-match-records.rq` uses qualified attributions.

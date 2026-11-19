@@ -4,11 +4,12 @@
 
 | Path | Served by | Notes |
 | --- | --- | --- |
+| `/start/` | Caddy, from `compose/start/` | Links to everything here and to the fork's documentation |
 | `/demo` | `ghcr.io/kurrawong/fuseki-lucene-shacl-demo` | The fork's faceted search app |
 | `/mining/query` | the same container | SPARQL query, including `luc:query` and `luc:facet` |
 | `/` | the same container | Fuseki UI. `/$/**` is closed by the image's `shiro.ini` apart from `/$/ping`, `/$/server` and `/$/stats` |
 | `/sqlib/` | `ghcr.io/recalcitrantsupplant/sqlib` | REST API, and MCP at `/sqlib/mcp` |
-| `/wrybill/` | Caddy, from `compose/wrybill/` | Empty until a wrybill build is copied into `compose/wrybill/` |
+| `/wrybill/` | Caddy, from `compose/wrybill/` | Empty until `just up` at the repository root builds wrybill into `compose/wrybill/` |
 
 ## What is read-only, and how
 
@@ -17,7 +18,7 @@
 
 ## Loading a sqlib library
 
-A read-only sqlib cannot be given a library through its API, and sqlib has no startup import. `compose.seed.yaml` runs sqlib writable on `127.0.0.1:3000` only, so a library can be loaded into the `sqlib-storage` volume:
+`just up` at the repository root loads every library in this repository this way. A read-only sqlib cannot be given a library through its API, and sqlib has no startup import. `compose.seed.yaml` runs sqlib writable on `127.0.0.1:3000` only (`SQLIB_SEED_PORT` changes the port), so a library can be loaded into the `sqlib-storage` volume:
 
 ```bash
 docker compose -f compose.yaml -f compose.seed.yaml up -d sqlib
@@ -29,4 +30,4 @@ Load the library through http://127.0.0.1:3000, then return to read-only:
 docker compose up -d sqlib
 ```
 
-The volume starts empty. Nothing in this directory loads the queries from `queries/parameterised/` or `index-config/`, and no Fuseki backend is registered in sqlib yet.
+The volume starts empty. `compose.cpus.yaml` pins the three containers to `DEMO_CPUS` (default `0-9`); the root justfile adds it, and the VM does not use it.

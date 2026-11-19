@@ -245,5 +245,23 @@
       "2": {"kind": "integer", "description": "Rows to skip"}
     },
     "example": {"index": "instance", "1": 20, "2": 0}
+  },
+  "cursor-page": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "pageSize": {"kind": "integer", "required": true},
+      "after": {"kind": "string", "required": true, "description": "* for the first page, else the last hit's ?cursor"}
+    },
+    "example": {"index": "instance", "text": "gold", "pageSize": 5, "after": "*"}
+  },
+  "facet-counts-drilldown": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "facetField": {"kind": "iri", "required": true, "description": "A facetable field"},
+      "filter": {"kind": "string", "required": true, "description": "CQL2-JSON object, or an empty string"}
+    },
+    "example": {"index": "instance", "text": "*", "facetField": "urn:jena:lucene:field#status", "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#status\"},\"http://example.org/mining/status/Historical\"]}"}
   }
 }

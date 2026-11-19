@@ -63,6 +63,8 @@ services:
       # Slot for the static wrybill build, which other work produces. Copy the
       # built files into compose/wrybill/; Caddy serves them at /wrybill/.
       - ./wrybill:/srv/wrybill:ro
+      # The landing page that links everything, at /start/.
+      - ./start:/srv/start:ro
       - caddy-data:/data
       - caddy-config:/config
 

@@ -1,5 +1,6 @@
 # Deploy and tear down the example VM (main.bicep). Nothing here runs unless you
-# call it; every recipe except `build` creates, changes or deletes Azure resources.
+# call it; every recipe except `build` creates, changes or deletes Azure resources, or
+# changes the running VM (`push`, `seed`).
 #
 # Required in the environment:
 #   DEMO_SSH_PUBLIC_KEY   contents of an SSH public key, such as ~/.ssh/id_ed25519.pub
@@ -36,6 +37,25 @@ deploy:
 push:
     rsync -av --exclude .env ../compose/ {{admin}}@$DEMO_DNS_LABEL.{{location}}.cloudapp.azure.com:/opt/jena-lucene-demo/compose/
     ssh {{admin}}@$DEMO_DNS_LABEL.{{location}}.cloudapp.azure.com 'sudo docker compose --project-directory /opt/jena-lucene-demo/compose pull && sudo docker compose --project-directory /opt/jena-lucene-demo/compose up -d'
+
+# Run `push` first, so the VM has compose.seed.yaml. sqlib is opened for writing on the VM's
+# 127.0.0.1 only and reached through an SSH tunnel; DEMO_SEED_LOCAL_PORT (default 3251) is the
+# tunnel's local end. The index-config library is left out: its tools write index definitions
+# to a store inside sqlib, which a read-only sqlib still updates, so loading it would make the
+# hosted example writable by anyone.
+# Load queries/raw, queries/parameterised and a Fuseki backend into the VM's sqlib, then make it read-only again.
+seed:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    host={{admin}}@$DEMO_DNS_LABEL.{{location}}.cloudapp.azure.com
+    dir=/opt/jena-lucene-demo/compose
+    local=${DEMO_SEED_LOCAL_PORT:-3251}
+    ssh "$host" "cd $dir && sudo SQLIB_SEED_PORT=3250 docker compose -f compose.yaml -f compose.seed.yaml up -d sqlib"
+    ssh -N -L "$local:127.0.0.1:3250" "$host" &
+    tunnel=$!
+    trap 'kill $tunnel 2>/dev/null; ssh "$host" "cd $dir && sudo docker compose up -d sqlib"' EXIT
+    for i in $(seq 1 60); do curl -sf "http://127.0.0.1:$local/health" >/dev/null && break; sleep 2; done
+    just -f ../queries/justfile sqlib_url="http://127.0.0.1:$local" backend_endpoint=http://fuseki:3030/mining/query load
 
 # Delete the resource group and everything in it.
 teardown:
