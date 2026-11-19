@@ -10,6 +10,7 @@
     "instance": "instance",
     "reference": "reference",
     "form": "mining-search.jsonld",
-    "fixed": true
+    "fixed": true,
+    "pageSize": 10
   }
 }

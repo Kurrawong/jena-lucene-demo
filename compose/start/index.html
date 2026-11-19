@@ -60,7 +60,7 @@
     <thead><tr><th>Library</th><th>MCP</th><th>Tools</th></tr></thead>
     <tr><th>Raw</th><td><code>/sqlib/mcp/luc-raw</code></td><td><a href="/sqlib/tools/luc-raw/openapi.json">OpenAPI</a></td></tr>
     <tr><th>Parameterised</th><td><code>/sqlib/mcp/luc</code></td><td><a href="/sqlib/tools/luc/openapi.json">OpenAPI</a></td></tr>
-    <tr><th>Index configuration</th><td><code>/sqlib/mcp/index-config</code></td><td><a href="/sqlib/tools/index-config/openapi.json">OpenAPI</a></td></tr>
+    <tr id="index-config"><th>Index configuration</th><td><code>/sqlib/mcp/index-config</code></td><td><a href="/sqlib/tools/index-config/openapi.json">OpenAPI</a></td></tr>
   </table>
 
   <h2>Features</h2>
@@ -92,5 +92,11 @@
     <li><a href="https://github.com/Kurrawong/jena/tree/main/docs">All documents</a></li>
   </ul>
 </main>
+<script>
+  // The hosted example has no index-config library (infra/justfile, `seed`); leave its row out there.
+  fetch('/sqlib/tools/index-config/openapi.json', { method: 'HEAD' })
+    .then(r => { if (!r.ok) document.getElementById('index-config').remove(); })
+    .catch(() => document.getElementById('index-config').remove());
+</script>
 </body>
 </html>

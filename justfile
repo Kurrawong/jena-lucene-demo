@@ -30,14 +30,17 @@ export DEMO_CPUS := env("DEMO_CPUS", "0-9")
 export FUSEKI_IMAGE := env("FUSEKI_IMAGE", "ghcr.io/kurrawong/fuseki-lucene-shacl-demo:sha-ff15690")
 run := "taskset -c " + DEMO_CPUS + " nice -n 10"
 
-compose := "docker compose --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
+# The compose project's name. Another name, with other ports, runs a second stack beside this one.
+project := env("DEMO_PROJECT", "jena-lucene-demo")
+compose := "docker compose -p " + project + " --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
 seed := compose + " -f compose/compose.seed.yaml"
 
 # wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
 # Lucene page fixes), #5 (cursor paging) and #6 (shareable addresses, labelled hierarchy,
-# highlighting, `nav` and `lucene.fixed`), stacked in that order. Its build links a sqlib
+# highlighting, `nav`, `lucene.fixed` and `lucene.pageSize`) and #7 (Browse on narrow windows,
+# no favicon request), stacked in that order. Its build links a sqlib
 # checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "3548ebd4c43be71c3f618b45e1ac22ed7ae7d4ab"
+wrybill_rev := "32ee7dc6dfb16c931aa92fbf67b97cc36789a919"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
@@ -130,7 +133,7 @@ _check-read-only:
 _port name port:
     #!/usr/bin/env bash
     set -euo pipefail
-    if docker ps --filter label=com.docker.compose.project=jena-lucene-demo --format '{{{{.Ports}}' | grep -q ":{{port}}->"; then exit 0; fi
+    if docker ps --filter label=com.docker.compose.project={{project}} --format '{{{{.Ports}}' | grep -q ":{{port}}->"; then exit 0; fi
     if (exec 3<>/dev/tcp/127.0.0.1/{{port}}) 2>/dev/null; then
       echo "Port {{port}} is in use. Set {{name}} to a free port, for example: {{name}}=$(( {{port}} + 1 )) just up" >&2
       exit 1

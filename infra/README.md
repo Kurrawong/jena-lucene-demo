@@ -35,5 +35,6 @@ The outputs give the site URL and the SSH command. Certificate issuance starts o
 | --- | --- |
 | `just build` | Compiles `main.bicep` offline |
 | `just what-if` | Lists what a deployment would change |
+| `just seed` | Loads `queries/raw`, `queries/parameterised` and a backend for the VM's Fuseki into the VM's sqlib through an SSH tunnel, then restarts sqlib read-only. It leaves out the index-config library, whose tools write to a store inside sqlib. Run `just push` first |
 | `just push` | Copies `compose/`, including a wrybill build in `compose/wrybill/`, to the VM and restarts the stack. cloud-init runs on the first boot only, so this is how a change reaches a running VM |
 | `just teardown` | Deletes the resource group and everything in it |
