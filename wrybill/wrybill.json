@@ -51,15 +51,7 @@
         "label": "Parameterised"
       }
     ],
-    "tools": [
-      {
-        "path": "/index-config",
-        "title": "Index configuration",
-        "library": "index-config",
-        "form": "text-index",
-        "file": "config.ttl"
-      }
-    ]
+    "tools": []
   },
   "docs": {
     "lucene.match": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#lucmatch",

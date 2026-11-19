@@ -35,11 +35,15 @@ The definition is edited only by the index-config library's parameterised update
 | Skip an indexed class | `remove-shape` |
 | Tick a property, or add a path, with a field | `put-field` when the field is new, then `bind-field` |
 | Untick | `unbind-field` |
-| Change a field's type or flags | `put-field`, with every property the field already has; a field marked "not editable here" cannot be changed, because `put-field` would replace its analyzer without the analyzer's settings |
+| Change a field's type or flags | **Edit** in the field view opens the field editor of the earlier index-config form, shared by both; **Save field** runs `put-field` with the flags that differ from the fork's defaults; a field marked "not editable here" cannot be changed, because `put-field` would replace its analyzer without the analyzer's settings |
 | Delete a field no shape uses | `remove-field` |
 | Checks | every `check-*` query, each with no `?index` argument |
 
 An update whose checks refuse its arguments writes nothing. The runtime returns no refusal reason, so the builder compares the store's size before and after and shows "Not applied".
+
+## One page
+
+The Index configuration link opens the builder at `/index-builder`. The earlier form at `/index-config`, which ran the index-config tools on the sqlib server, is no longer a page of the site: Caddy redirects its address to the builder, and the builder's field view uses its field editor.
 
 ## Views
 
@@ -74,7 +78,7 @@ The rules follow the fork's guidance in `docs/03-configuration.md` ("Choosing an
 
 | State | Where it lives |
 | --- | --- |
-| The definition, with the configuration around it | An Oxigraph store in the page; after every change its N-Triples and the prefixes are saved in local storage (`wrybill.index-builder`), and reloaded on the next visit |
+| The definition, with the configuration around it | An Oxigraph store in a Web Worker, so its updates and the checks run off the page's main thread; after every change the page reads it once into a snapshot that every view draws from, and saves its N-Triples and the prefixes in local storage (`wrybill.index-builder`), reloaded on the next visit |
 | Profiles | Memory only, per source and class; discarded when the source changes |
 | Expanded cards, the field view | The address (`open=`, `view=`) |
 | Labels | The label cache's browser cache |
@@ -100,6 +104,7 @@ On 2026-11-19, against the mining sample on the demo's Fuseki (209 reports, 207 
 
 - A path has at most three steps, the limit of `bind-field`. The step button adds a second step from the profile; a third step is typed.
 - The service name, TDB2 location and Lucene directory are set when the index is created. Changing them later means editing the downloaded file.
+- While a change runs the page shows Working… and takes no other edit. The index box keeps one height before and after Create, so the class cards do not move.
 - One index per configuration.
 - sqlib#232 is not merged. `just up` builds wrybill against the sqlib checkout at `SQLIB_DIR`, which must have that branch's runtime packages built until it merges; the bundle was exported by that branch.
 

@@ -20,7 +20,7 @@ Each directory is filled by its own piece of work and may still be empty.
 
 ## Run the example locally
 
-Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, and, to build wrybill, Node 26, pnpm, and checkouts of [wrybill](https://github.com/recalcitrantsupplant/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) side by side, with sqlib's runtime packages built. `WRYBILL_DIR` and `SQLIB_DIR` give their paths when they are not beside this repository. sqlib's web UI is built from the sqlib checkout with Docker.
+Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, git, and, to build wrybill, Node 26 and pnpm. The build fetches [wrybill](https://github.com/recalcitrantsupplant/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) from GitHub, each at the commit the [justfile](justfile) pins, into `.build/`; no checkout of either is needed beside this one. wrybill is a private repository until it is published, so fetching it needs access to it. `WRYBILL_DIR` and `SQLIB_DIR` name a local checkout to fetch from instead, which must have the pinned commit. sqlib's runtime packages, which wrybill links, are built from sqlib at `sqlib_runtime_rev`, the head of sqlib#232, because they are not on npm yet. sqlib's web UI is built from sqlib at `sqlib_ui_rev` with Docker.
 
 ```bash
 just up
@@ -33,8 +33,7 @@ The site is one website with one header on every page:
 | Page | Path |
 | --- | --- |
 | Home, with the feature table | http://localhost:8180/ |
-| Index configuration: the index builder, which lists the mining sample's classes, profiles their properties on request and builds a `text:shapes` definition from them in the browser, with the index-config library's updates and checks run in the page, and downloads a whole Fuseki configuration file ([docs/index-builder.md](docs/index-builder.md)) | http://localhost:8180/index-builder |
-| The index-config form: the same kind of definition built with the index-config tools on the sqlib server. The index IRI is generated from its name as `urn:index:<slug>` until edited, and the Lucene index and the TDB2 dataset default to directories on disk | http://localhost:8180/index-config |
+| Index configuration: the index builder, which lists the mining sample's classes, profiles their properties on request and builds a `text:shapes` definition from them in the browser, with the index-config library's updates and checks run in the page, and downloads a whole Fuseki configuration file ([docs/index-builder.md](docs/index-builder.md)) | http://localhost:8180/index-builder (`/index-config` redirects here) |
 | Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` and its designer open; `design=0` hides the designer, and `/search/design` redirects here | http://localhost:8180/search?scope=lucene |
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |
@@ -62,7 +61,7 @@ The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet 
 
 `just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers.
 
-The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the site leaves out the index-config MCP path on Docs when the library is absent; the form at `/index-config` then says it is not on this server. The Index configuration link stays: the index builder runs the library from `index-config.bundle.json` in the browser and needs nothing from sqlib.
+The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the site leaves out the index-config MCP path on Docs when the library is absent; the Index configuration link stays, because the index builder runs the library from `index-config.bundle.json` in the browser and needs nothing from sqlib.
 
 ### Where each feature is shown
 

@@ -37,17 +37,25 @@ project := env("DEMO_PROJECT", "jena-lucene-demo")
 compose := "docker compose -p " + project + " --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
 seed := compose + " -f compose/compose.seed.yaml"
 
-# wrybill is built from a local checkout at this commit: main after wrybill#10 (value sources),
-# with the site (`site`, `sqlib`: home and docs pages, query pages, the index-config page),
-# dev mode and doc links (`docs`) stacked on it from the branches site/one-website,
-# site/dev-mode and site/docs-links. When those merge, set this to the merge commit. The
-# build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "ba22989eaccc09a224b685a0682b0c92d5ab13ea"
-# sqlib's web UI, built from the sqlib checkout at this commit for the path /sqlib-ui/. The
-# published sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
+# wrybill is built at this commit: main after wrybill#10 (value sources), with the site
+# (`site`, `sqlib`: home and docs pages, query pages), dev mode and doc links (`docs`) from the
+# branches site/one-website, site/dev-mode and site/docs-links, and the index builder from
+# index-builder (wrybill#14) stacked on them. When those merge, set this to the merge commit.
+wrybill_rev := "6d0c9d1d63be5b4551f09f87a8f9adf45d0c53a4"
+# sqlib's runtime packages, @sparql-query-lib/runtime and runtime-oxigraph, which wrybill links
+# from ../sqlib, are built from sqlib at this commit: the head of sqlib#232, whose runtime runs a
+# library's exported updates, as the index builder needs. They are not on npm yet. When #232 is
+# merged, set this to the merge commit; when the packages are published, wrybill depends on them
+# from npm and this fetch goes.
+sqlib_runtime_rev := "728425045a1a45ef8a2712b051aa540c3b50de14"
+# sqlib's web UI, built from sqlib at this commit for the path /sqlib-ui/. The published
+# sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
 sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
-wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
-sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
+# Where the sources are fetched from, each at its pinned commit: GitHub by default, or a local
+# checkout (WRYBILL_DIR, SQLIB_DIR) that has the commit. wrybill is a private repository until
+# it is published, so fetching it from GitHub needs access to it.
+wrybill_src := env("WRYBILL_DIR", "https://github.com/recalcitrantsupplant/wrybill.git")
+sqlib_src := env("SQLIB_DIR", "https://github.com/recalcitrantsupplant/sqlib.git")
 build := justfile_directory() / ".build"
 
 default:
@@ -90,7 +98,7 @@ test:
 # Print the URLs the stack serves.
 open:
     @echo "Site           {{site}}/"
-    @echo "Index config   {{site}}/index-builder  (form: {{site}}/index-config)"
+    @echo "Index config   {{site}}/index-builder"
     @echo "Search         {{site}}/search?scope=lucene"
     @echo "Queries        {{site}}/queries"
     @echo "SPARQL         {{site}}/mining/query"
@@ -114,24 +122,14 @@ wrybill:
     set -euo pipefail
     out=compose/wrybill
     if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{wrybill_rev}}" ] || [ ! -f "$out/index.html" ]; then
-      if [ ! -d "{{sqlib_dir}}/packages/runtime/dist" ] || [ ! -d "{{sqlib_dir}}/packages/runtime-oxigraph/dist" ]; then
-        echo "wrybill needs a sqlib checkout with its runtime packages built, at {{sqlib_dir}} (set SQLIB_DIR):" >&2
-        echo "  pnpm --filter @sparql-query-lib/runtime --filter @sparql-query-lib/runtime-oxigraph build" >&2
-        exit 1
-      fi
-      # The index builder runs index-config's updates in the page: the runtime must export them
-      # (recalcitrantsupplant/sqlib#232; drop this check when it is merged).
-      if ! grep -q updateNames "{{sqlib_dir}}/packages/runtime/dist/library.d.ts"; then
-        echo "wrybill's index builder needs sqlib's runtime with exported updates (sqlib#232) at {{sqlib_dir}}" >&2
-        exit 1
-      fi
-      echo "Building wrybill {{wrybill_rev}} from {{wrybill_dir}}"
-      rm -rf "{{build}}/wrybill" "{{build}}/dist"
-      mkdir -p "{{build}}"
-      git clone --quiet --no-checkout "{{wrybill_dir}}" "{{build}}/wrybill"
-      git -C "{{build}}/wrybill" checkout --quiet "{{wrybill_rev}}"
-      # wrybill's pnpm-workspace.yaml links ../sqlib.
-      ln -sfn "{{sqlib_dir}}" "{{build}}/sqlib"
+      echo "Building wrybill {{wrybill_rev}} from {{wrybill_src}}, with sqlib's runtime {{sqlib_runtime_rev}} from {{sqlib_src}}"
+      rm -rf "{{build}}/wrybill" "{{build}}/sqlib" "{{build}}/dist"
+      just _fetch "{{wrybill_src}}" {{wrybill_rev}} "{{build}}/wrybill"
+      # wrybill's pnpm-workspace.yaml links ../sqlib/packages/runtime and runtime-oxigraph.
+      just _fetch "{{sqlib_src}}" {{sqlib_runtime_rev}} "{{build}}/sqlib"
+      cd "{{build}}/sqlib"
+      {{run}} pnpm install --frozen-lockfile --reporter=silent --filter "@sparql-query-lib/runtime..." --filter "@sparql-query-lib/runtime-oxigraph..."
+      {{run}} pnpm --filter @sparql-query-lib/runtime --filter @sparql-query-lib/runtime-oxigraph build >/dev/null
       cd "{{build}}/wrybill"
       {{run}} pnpm install --frozen-lockfile --reporter=silent
       cd packages/app
@@ -147,17 +145,22 @@ wrybill:
     rm -rf "$out/dev"
     if [ "$DEMO_DEV" = 1 ]; then mkdir -p "$out/dev" && cp req/requirements.json "$out/dev/"; fi
 
+# Fetch one commit of a repository (a URL or a local checkout) into an empty directory.
+_fetch src rev dest:
+    mkdir -p "{{dest}}"
+    git -C "{{dest}}" init --quiet
+    git -C "{{dest}}" fetch --quiet --depth 1 "{{src}}" {{rev}}
+    git -C "{{dest}}" checkout --quiet FETCH_HEAD
+
 # Build sqlib's web UI at sqlib_ui_rev for /sqlib-ui/ into compose/sqlib-ui/. Skips the build when that commit is already there.
 sqlib-ui:
     #!/usr/bin/env bash
     set -euo pipefail
     out=compose/sqlib-ui
     if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{sqlib_ui_rev}}" ] || [ ! -f "$out/index.html" ]; then
-      echo "Building sqlib's web UI {{sqlib_ui_rev}} from {{sqlib_dir}}"
+      echo "Building sqlib's web UI {{sqlib_ui_rev}} from {{sqlib_src}}"
       rm -rf "{{build}}/sqlib-src"
-      mkdir -p "{{build}}"
-      git clone --quiet --no-checkout "{{sqlib_dir}}" "{{build}}/sqlib-src"
-      git -C "{{build}}/sqlib-src" checkout --quiet "{{sqlib_ui_rev}}"
+      just _fetch "{{sqlib_src}}" {{sqlib_ui_rev}} "{{build}}/sqlib-src"
       tag="{{project}}-sqlib-ui:{{sqlib_ui_rev}}"
       {{run}} docker build --quiet -f "{{build}}/sqlib-src/Dockerfile.web" --build-arg NUXT_APP_BASE_URL=/sqlib-ui/ \
         --build-arg SOURCE_COMMIT={{sqlib_ui_rev}} -t "$tag" "{{build}}/sqlib-src" >/dev/null
