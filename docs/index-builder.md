@@ -58,7 +58,7 @@ The page has two panels side by side, with the configuration file below them or 
 | Part | Colour | Contents |
 | --- | --- | --- |
 | Instance index (left by default) | The accent colour | The target classes as cards, as before: label, count, one instance, Index or Skip. Expanding a card lists its properties. |
-| Reference index (right, opened on demand) | A second colour, teal | One card per term set: the concept scheme, its label, how many terms, and the instance fields whose values are in it. The index itself is one shape for `skos:Concept` with a label field, a prefix field for typeahead, an exact-label field and a scheme facet, as in the fork's demo configuration. |
+| Reference index (right, opened on demand) | A second colour, teal | One card per term set: the concept scheme, its label, how many terms, and the instance fields whose values are in it, worked out from the data. The index itself is one shape for `skos:Concept` with a label field, a prefix field for typeahead, an exact-label field and a scheme facet, as in the fork's demo configuration. |
 | `config.ttl` | Each index's lines marked with its colour | The whole file as it is built, updated after each change, with **Download** beside it. **Hide** closes it; `ttl=0` in the address keeps it closed. |
 
 ### Reference index
@@ -67,9 +67,11 @@ When the source has concept schemes and there is no reference index, the page op
 
 The two indexes need no link: a search looks a term up in the reference index and queries the instance index by the term's IRI. The builder warns, apart from the checks, when a bound instance field's sampled values are terms of a scheme that no reference index covers, naming the field and the scheme. The warning reads the definition and the data sample, so it runs in the builder rather than in the library's `check-*` queries, and it does not change "Checks pass".
 
-When a property's values are mostly controlled terms (typed `skos:Concept`, or in a scheme with `skos:inScheme`), its row shows **Index these terms for lookup?** instead of offering the terms' own properties as further steps. Accepting creates the reference index if there is none, with its shape and fields, adds it to the dataset's `text:indexes`, and adds the term's schemes to the reference panel as term sets. A term set is keyed by its scheme, not by the path that reached it: `commodity` on sites and `commodity` on reports both point to the Commodities set.
+When a property's values are mostly controlled terms (typed `skos:Concept`, or in a scheme with `skos:inScheme`), its row shows **Index these terms for lookup?** instead of offering the terms' own properties as further steps. Accepting creates the reference index if there is none, with its shape and fields, and adds it to the dataset's `text:indexes`. A term set is keyed by its scheme, not by the path that reached it: `commodity` on sites and `commodity` on reports both point to the Commodities set.
 
-The term sets are worked out from the data on the page; the configuration has no predicate for "this field's values are looked up in that index", and the builder adds none. Every `skos:Concept` in the dataset is indexed, and the scheme field narrows a lookup to one set, because a SHACL shape in the fork targets a class, not a scheme.
+The term sets are worked out from the data on the page and cannot be chosen one by one. The fork's `IndexProfile` holds only a shape's `sh:targetClass` values, and the value constraints and the `sh:node` occurrence filters from Kurrawong/jena#195 act on an occurrence's values, not on which focus nodes become documents (`docs/03-configuration.md`, "Value constraints" and "Steps"). So every `skos:Concept` in the dataset is indexed, and the scheme field narrows a lookup to one set. The configuration has no predicate for "this field's values are looked up in that index", and the builder adds none. `skos:Concept`, which the reference index targets, shows in the instance panel as "In the reference index" rather than as a class to index.
+
+The uncovered-terms warning counts, per scheme, the sampled terms that are instances of a class the reference index targets. With no reference index it counts none, so every term-valued field warns. With one, a term in a scheme but not typed `skos:Concept` is uncovered; a test in wrybill (`test/index-builder.test.ts`, "term coverage") checks both.
 
 ### Rows
 
