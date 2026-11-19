@@ -63,6 +63,10 @@ The page has two panels side by side, with the configuration file below them or 
 
 ### Reference index
 
+When the source has concept schemes and there is no reference index, the page opens with the reference panel first (`first=ref` in the address) and proposes the standard term shape for every scheme it found, in one click: **Index N schemes for lookup**. After that the instance panel comes first, and a bound field whose values are terms in those schemes shows them as covered. A source with no schemes starts with the instance panel.
+
+The two indexes need no link: a search looks a term up in the reference index and queries the instance index by the term's IRI. The builder warns, apart from the checks, when a bound instance field's sampled values are terms of a scheme that no reference index covers, naming the field and the scheme. The warning reads the definition and the data sample, so it runs in the builder rather than in the library's `check-*` queries, and it does not change "Checks pass".
+
 When a property's values are mostly controlled terms (typed `skos:Concept`, or in a scheme with `skos:inScheme`), its row shows **Index these terms for lookup?** instead of offering the terms' own properties as further steps. Accepting creates the reference index if there is none, with its shape and fields, adds it to the dataset's `text:indexes`, and adds the term's schemes to the reference panel as term sets. A term set is keyed by its scheme, not by the path that reached it: `commodity` on sites and `commodity` on reports both point to the Commodities set.
 
 The term sets are worked out from the data on the page; the configuration has no predicate for "this field's values are looked up in that index", and the builder adds none. Every `skos:Concept` in the dataset is indexed, and the scheme field narrows a lookup to one set, because a SHACL shape in the fork targets a class, not a scheme.
@@ -76,7 +80,7 @@ The field column of a row has three states, each drawn differently:
 | State | Drawn as |
 | --- | --- |
 | Nothing chosen | An empty dashed box |
-| Suggested | A dashed chip in the muted colour, reading "Suggested: Keyword, facet", and below it "Rule: IRI values, 20 distinct → Keyword". The word "Rule" is on screen so that nobody takes the suggestion for a model's guess. |
+| Suggested | A dashed chip in the muted colour, reading "Suggested: Keyword, facet". Its rule, "Rule: IRI values, 20 distinct → Keyword", shows on hover and focus. The instance panel's header has a key, a dashed chip "Suggested" by a **rule**, which opens the list of rules, so that nobody takes a suggestion for a model's guess and no row carries an extra line. |
 | Chosen | A solid chip in the index's colour with the field's name and type |
 
 Ticking a row takes the suggestion; **Change** on the chip opens the field editor, the same one the field view uses, before or after binding. No control is preselected: an empty input stays empty and has no placeholder, and a suggested value is shown beside it as a suggestion.
@@ -167,6 +171,8 @@ Timed in the browser with a MutationObserver from the action to the updated page
 - sqlib#232 is not merged. `just up` builds wrybill against the sqlib checkout at `SQLIB_DIR`, which must have that branch's runtime packages built until it merges; the bundle was exported by that branch.
 
 ## Open questions
+
+- Reference data that is not SKOS. In the mining sample, operators and authors are entities with labels that a search would look up like terms, but only SKOS concepts and schemes are offered for the reference index. A later pass could offer a class whose instances have an `rdfs:label`, and are the values of an instance field, as a lookup set: a reference shape targeting that class, with the same label, typeahead and exact-label fields, keyed by class instead of by scheme.
 
 - Should the sample be random rather than the first N instances, at the cost of an ORDER BY over the class?
 - Should Skip on an indexed class ask before it removes the shape and its bindings?

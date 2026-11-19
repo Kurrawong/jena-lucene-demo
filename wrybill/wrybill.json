@@ -74,5 +74,8 @@
   },
   "indexBuilder": {
     "bundle": "index-config.bundle.json"
+  },
+  "brand": {
+    "logo": false
   }
 }
