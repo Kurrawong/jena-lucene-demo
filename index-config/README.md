@@ -20,7 +20,7 @@ just all
 
 1. `reset` removes any earlier containers and the stored library.
 2. `load` starts sqlib, loads [`library.json`](library.json) with [`scripts/load_library.py`](scripts/load_library.py), and restarts sqlib, which publishes tools only at startup.
-3. `demo` runs the MCP tool calls in [`examples/books.calls.json`](examples/books.calls.json): one index, one shape for `ex:Book`, a `title` text field on `rdfs:label`, and an `authorName` facetable keyword field on the sequence path `( ex:author ex:name )`. The export is written to `test/out/books.ttl`; [`examples/books.export.ttl`](examples/books.export.ttl) is a copy from one run.
+3. `demo` runs the MCP tool calls in [`examples/books.calls.json`](examples/books.calls.json): one index, one shape for `ex:Book`, a `title` text field on `rdfs:label`, and an `authorName` facetable keyword field on the sequence path `( ex:author ex:name )`, then exports the definition and the whole Fuseki configuration. The export is written to `test/out/books.ttl`; [`examples/books.export.ttl`](examples/books.export.ttl) is a copy from one run.
 4. `refusals` runs [`examples/refusals.calls.json`](examples/refusals.calls.json): one call for each reason a tool refuses, then edits that use every tool on a second index.
 5. `export-test` starts the fork's Fuseki on `test/out/books.ttl` with [`test/sample-books.ttl`](test/sample-books.ttl), then runs a search, a keyword filter and a facet count through sqlib.
 
@@ -44,6 +44,7 @@ To connect an MCP client, run `just load` and point the client at `http://localh
 | `remove-shape` | Removes a shape from its index and deletes it with its occurrences |
 | `check-definition` | Returns one row for each breach of an assembler rule |
 | `export-definition` | Returns the index, shapes, occurrences and fields as RDF |
+| `export-assembler` | Returns a whole Fuseki configuration for the index, to run with `fuseki-server --config`: the server, a service with query, update and Graph Store endpoints, a `text:TextDataset` over a TDB2 database (`location`) or an in-memory dataset (optionally loading `dataFile`), and the definition |
 
 The tool descriptions and the message for each refusal are in [`library.json`](library.json). Each query in [`queries/`](queries/) is a sqlib parameterised query, and every value it takes is a `VALUES ?x { UNDEF }` parameter.
 

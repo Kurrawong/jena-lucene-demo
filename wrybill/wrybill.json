@@ -64,7 +64,7 @@
         "title": "Index configuration",
         "library": "index-config",
         "form": "text-index",
-        "file": "index-definition.ttl"
+        "file": "config.ttl"
       }
     ]
   },

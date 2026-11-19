@@ -1,0 +1,99 @@
+# export-assembler: a whole Fuseki configuration file for the index, to run
+# with `fuseki-server --config`: the server, one service with query, update and
+# Graph Store endpoints, a text:TextDataset over a base dataset, and the index
+# definition that export-definition returns.
+#
+# The base dataset is TDB2 at ?location when that is given, else in memory,
+# loading ?dataFile when that is given. ?buildOnStartup (default true) has the
+# index built from the data each time Fuseki starts.
+#
+# Every value is a parameter. Fixed in the text: the endpoint names "query",
+# "update" and "data", and the shape of the configuration. The wrapper's blank
+# nodes are bound once, in their own branch, so each appears once in the
+# result; a blank node written in the template would be minted once per row.
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:     <http://www.w3.org/ns/shacl#>
+PREFIX idx:    <urn:jena:lucene:index#>
+PREFIX text:   <http://jena.apache.org/text#>
+PREFIX fuseki: <http://jena.apache.org/fuseki#>
+PREFIX ja:     <http://jena.hpl.hp.com/2005/11/Assembler#>
+PREFIX tdb2:   <http://jena.apache.org/2016/tdb#>
+CONSTRUCT {
+  ?subject ?property ?value .
+
+  ?server a fuseki:Server ;
+          fuseki:services ?serviceList .
+  ?serviceList rdf:first ?service ; rdf:rest rdf:nil .
+  ?service a fuseki:Service ;
+           fuseki:name ?serviceName ;
+           fuseki:endpoint ?queryEndpoint, ?updateEndpoint, ?dataEndpoint ;
+           fuseki:dataset ?textDataset .
+  ?queryEndpoint fuseki:operation fuseki:query ; fuseki:name ?queryName .
+  ?updateEndpoint fuseki:operation fuseki:update ; fuseki:name ?updateName .
+  ?dataEndpoint fuseki:operation fuseki:gsp-rw ; fuseki:name ?dataName .
+  ?textDataset a text:TextDataset ;
+               text:dataset ?base ;
+               text:indexes ?wrappedIndex ;
+               text:buildOnStartup ?build .
+  ?base a ?baseType ;
+        tdb2:location ?location ;
+        ja:data ?data .
+}
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?serviceName { UNDEF }
+  VALUES ?location { UNDEF }
+  VALUES ?dataFile { UNDEF }
+  VALUES ?buildOnStartup { UNDEF }
+  {
+    # The definition, as export-definition returns it.
+    SELECT DISTINCT ?index ?subject ?property ?value WHERE {
+      {
+        ?index a text:TextIndexShacl ; ?property ?value .
+        BIND(?index AS ?subject)
+      } UNION {
+        ?index a text:TextIndexShacl ; text:shapes/rdf:rest* ?subject .
+        ?subject ?property ?value .
+      } UNION {
+        ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?subject .
+        ?subject ?property ?value .
+      } UNION {
+        ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property ?subject .
+        ?subject ?property ?value .
+      } UNION {
+        ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property/sh:path ?path .
+        ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?subject .
+        FILTER(isBlank(?subject))
+        ?subject ?property ?value .
+      } UNION {
+        ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property/idx:field ?subject .
+        ?subject ?property ?value .
+      } UNION {
+        ?index a text:TextIndexShacl ;
+               text:shapes/rdf:rest*/rdf:first/sh:property/idx:field/(idx:analyzer|idx:queryAnalyzer|idx:normalizer) ?subject .
+        FILTER(isBlank(?subject))
+        ?subject ?property ?value .
+      }
+    }
+  } UNION {
+    # The configuration around it, once.
+    ?index a text:TextIndexShacl .
+    BIND(?index AS ?wrappedIndex)
+    BIND(BNODE() AS ?server)
+    BIND(BNODE() AS ?serviceList)
+    BIND(BNODE() AS ?service)
+    BIND(BNODE() AS ?queryEndpoint)
+    BIND(BNODE() AS ?updateEndpoint)
+    BIND(BNODE() AS ?dataEndpoint)
+    BIND(BNODE() AS ?textDataset)
+    BIND(BNODE() AS ?base)
+    BIND("query" AS ?queryName)
+    BIND("update" AS ?updateName)
+    BIND("data" AS ?dataName)
+  }
+  # After the UNION, where the parameters are bound: a group is evaluated before the VALUES
+  # beside it are joined, so these could not read them inside the branch above.
+  BIND(IF(BOUND(?base), COALESCE(?buildOnStartup, true), ?unbound) AS ?build)
+  BIND(IF(BOUND(?base), IF(BOUND(?location), tdb2:DatasetTDB2, ja:MemoryDataset), ?unbound) AS ?baseType)
+  BIND(IF(BOUND(?base) && !BOUND(?location) && BOUND(?dataFile), IRI(?dataFile), ?unbound) AS ?data)
+}
