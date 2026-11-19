@@ -34,11 +34,11 @@ The site is one website with one header on every page:
 | Home, with the feature table | http://localhost:8180/ |
 | Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` | http://localhost:8180/search?scope=lucene |
 | Search design, the form's designer | http://localhost:8180/search/design?scope=lucene |
-| Index configuration, which builds a `text:shapes` definition with the index-config tools, shows its check and exports its Turtle | http://localhost:8180/index-config |
+| Index configuration: a form that builds a `text:shapes` definition (index, shapes, fields, bindings) with the index-config tools, shows its check and exports readable Turtle | http://localhost:8180/index-config |
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |
 | Docs, the fork's documentation and the tools below | http://localhost:8180/docs |
-| sqlib's own UI, read-only | http://localhost:8180/sqlib-ui/ |
+| sqlib's own UI, read-only, opened on the raw examples | http://localhost:8180/sqlib-ui/ |
 
 | Tool | Path |
 | --- | --- |
@@ -52,7 +52,7 @@ Each page's path names it, and its state, such as a query's arguments, the searc
 | --- | --- |
 | `just test` | Runs every query in `queries/` and the index-config MCP calls (`demo`, `refusals`) against the running stack through Caddy, then the read-only checks |
 | `just open` | Prints the URLs |
-| `just dev` | `just up` in dev mode: a **Marks** toggle that shows which part of each page serves which requirement, and http://localhost:8180/dev/requirements. Without dev mode `/dev/` answers 404, and Caddy refuses dev mode when `SITE_ADDRESS` is a domain name |
+| `just dev` | `just up` in dev mode: a **Marks** toggle that shows which part of each page serves which requirement, and http://localhost:8180/dev/requirements, which lists each `jena-facet` requirement the demo serves. Without dev mode `/dev/` answers 404, and Caddy refuses dev mode when `SITE_ADDRESS` is a domain name |
 | `just req-sync` | Writes `req/requirements.json` from pm3 with `req/sync.py`. It needs the URL of pm3's `show` tool route in `PM3_SHOW_URL` and a bearer token in `PM3_TOKEN` |
 | `just down` | Stops the stack and keeps sqlib's volume |
 | `just reset` | Stops the stack and deletes its volumes |

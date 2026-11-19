@@ -5,20 +5,129 @@
     "example-queries-as-pages",
     "configure-index-in-the-site",
     "trace-demo-ui-to-requirements",
-    "link-ui-to-fork-docs"
+    "link-ui-to-fork-docs",
+    "show-search-page",
+    "sideways-facet-counts",
+    "publish-example-queries",
+    "configure-index-by-tools",
+    "designer-value-sources-three-kinds",
+    "host-example",
+    "teach-by-tutorial"
   ],
+  "surfaces": {
+    "teach-by-tutorial": "None yet: the tutorial (tutorial/ in jena-lucene-demo) is not written"
+  },
   "parts": [
-    { "part": "site-nav", "req": ["demo-is-one-website"], "path": "/" },
-    { "part": "not-found", "req": ["demo-is-one-website"], "path": "/demo" },
-    { "part": "query-list", "req": ["example-queries-as-pages"], "path": "/queries" },
-    { "part": "query-page", "req": ["example-queries-as-pages"], "path": "/queries/luc-raw/01-text-search" },
-    { "part": "tool-page", "req": ["configure-index-in-the-site"], "path": "/index-config" },
-    { "part": "tool-check", "req": ["configure-index-in-the-site"], "path": "/index-config" },
-    { "part": "tool-export", "req": ["configure-index-in-the-site"], "path": "/index-config" },
-    { "part": "search-bar", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
-    { "part": "search-form", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
-    { "part": "search-results", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
-    { "part": "search-box-fields", "req": ["link-ui-to-fork-docs"], "path": "/search/design?scope=lucene" },
-    { "part": "dev-requirements", "req": ["trace-demo-ui-to-requirements"], "path": "/dev/requirements" }
+    {
+      "part": "site-nav",
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/"
+    },
+    {
+      "part": "not-found",
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/no-such-page"
+    },
+    {
+      "part": "query-list",
+      "req": [
+        "example-queries-as-pages",
+        "publish-example-queries"
+      ],
+      "path": "/queries"
+    },
+    {
+      "part": "query-page",
+      "req": [
+        "example-queries-as-pages",
+        "publish-example-queries"
+      ],
+      "path": "/queries/luc-raw/01-text-search"
+    },
+    {
+      "part": "tool-page",
+      "req": [
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-forms",
+      "req": [
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-check",
+      "req": [
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-export",
+      "req": [
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "search-bar",
+      "req": [
+        "show-search-page",
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-form",
+      "req": [
+        "sideways-facet-counts",
+        "host-example",
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-results",
+      "req": [
+        "show-search-page",
+        "host-example",
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-designer",
+      "req": [
+        "show-search-page",
+        "designer-value-sources-three-kinds",
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search/design?scope=lucene"
+    },
+    {
+      "part": "search-box-fields",
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search/design?scope=lucene"
+    },
+    {
+      "part": "dev-requirements",
+      "req": [
+        "trace-demo-ui-to-requirements"
+      ],
+      "path": "/dev/requirements"
+    }
   ]
 }

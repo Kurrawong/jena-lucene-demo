@@ -8,6 +8,8 @@ sentence from the description, and adds where the site marks it:
 - each `part` in req/marks.json, which wrybill gives the `data-req` attribute at run time;
 - each `data-req` in the site's own pages (wrybill/*.html), at the path wrybill.json draws it.
 
+A requirement with no mark on any screen needs a `surface` in req/marks.json that says where it lives.
+
 Sources, in order:
   --pm3 URL    pm3's published tool route for `show`, such as https://pm.example/tools/pm/show,
                with the bearer token in the PM3_TOKEN environment variable.
@@ -99,9 +101,13 @@ def main():
     unknown = sorted({s for m in all_marks for s in m["req"]} - known)
     if unknown:
         sys.exit(f"marks name requirements that req/marks.json does not list: {', '.join(unknown)}")
-    unmarked = sorted(known - {s for m in all_marks for s in m["req"]})
+    surfaces = marks.get("surfaces", {})
+    for r in reqs:
+        if r["slug"] in surfaces:
+            r["surface"] = surfaces[r["slug"]]
+    unmarked = sorted(known - {s for m in all_marks for s in m["req"]} - set(surfaces))
     if unmarked:
-        sys.exit(f"requirements with no mark on any screen: {', '.join(unmarked)}")
+        sys.exit(f"requirements with no mark on any screen and no surface in req/marks.json: {', '.join(unmarked)}")
 
     out = {
         "written": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),

@@ -1,6 +1,11 @@
 {
   "endpoint": "/mining/query",
   "labelCache": "",
+  "nav": [
+    "search",
+    "browse",
+    "resource"
+  ],
   "sqlib": "/sqlib",
   "site": {
     "title": "Jena SHACL search",
@@ -36,7 +41,7 @@
       },
       {
         "label": "sqlib",
-        "href": "/sqlib-ui/"
+        "href": "/sqlib-ui/queries?library={library:luc-raw}"
       }
     ],
     "pages": {
@@ -44,48 +49,22 @@
       "/docs": "docs.html"
     },
     "libraries": [
-      "luc-raw",
-      "luc"
+      {
+        "slug": "luc-raw",
+        "label": "Raw"
+      },
+      {
+        "slug": "luc",
+        "label": "Parameterised"
+      }
     ],
     "tools": [
       {
         "path": "/index-config",
         "title": "Index configuration",
         "library": "index-config",
-        "groups": [
-          {
-            "label": "Index",
-            "tools": [
-              "put-index"
-            ]
-          },
-          {
-            "label": "Shapes",
-            "tools": [
-              "add-shape",
-              "add-target-class",
-              "remove-shape"
-            ]
-          },
-          {
-            "label": "Fields",
-            "tools": [
-              "put-field",
-              "remove-field"
-            ]
-          },
-          {
-            "label": "Bindings",
-            "tools": [
-              "bind-field",
-              "unbind-field"
-            ]
-          }
-        ],
-        "check": "check-definition",
-        "export": "export-definition",
-        "file": "index-definition.ttl",
-        "key": "index"
+        "form": "text-index",
+        "file": "index-definition.ttl"
       }
     ]
   },

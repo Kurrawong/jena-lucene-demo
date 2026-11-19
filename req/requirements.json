@@ -1,5 +1,5 @@
 {
-  "written": "2026-11-19T02:16:17+00:00",
+  "written": "2026-11-19T03:15:58+00:00",
   "project": "jena-facet",
   "source": "pm3",
   "requirements": [
@@ -37,6 +37,56 @@
       "state": "proposed",
       "description": "Owner, 2026-11-19: where the search page says Matches, link to the `luc:match` docs \"so that people know ... if I want to retrieve matches for a hit, I need to use this\"; on the designer's default-fields pick list, add a docs link beside the `idx:defaultSearch` tooltip. A deployment maps controls to doc URLs; the mechanism is generic in wrybill. The default-fields choice is one of the few runtime overrides of the index config, so the designer shows which fields are index defaults and that the choice applies at query time.",
       "metWhen": "Matches, the default-fields pick list, each facet kind, sorting and paging each have a docs link icon that opens the matching section of the fork's docs, and the designer marks index-default fields apart from fields chosen at query time."
+    },
+    {
+      "slug": "show-search-page",
+      "title": "Show a configured wrybill search page on the example",
+      "state": "proposed",
+      "description": "wrybill's Search page has a Jena-Lucene scope with a form editor and card editor, driven by `luc:config` and `luc:stats`, and its queries are sqlib-parameterised. It shows how a search page is configured on top of the fork. Designs are stored in the browser only, so a shipped example design needs a wrybill change.",
+      "metWhen": "the owner opens a public wrybill URL against the example instance, sees a saved mining search page with facets, and opens its designer to see how it is configured."
+    },
+    {
+      "slug": "sideways-facet-counts",
+      "title": "Count luc:facet values sideways by default",
+      "state": "proposed",
+      "description": "A faceted page needs each facet's counts computed with the other facets' filters applied but not its own, so a user sees the alternatives to a value they picked. Local branch `luc-facet-drillsideways` (5 commits, 2026-11-13) does this with Lucene DrillSideways; `\"drilldown\"` as an eighth `luc:facet` argument restores the old counts.",
+      "metWhen": "on the example data, selecting one value of a facet leaves that facet's other values listed with their counts, and `TestFacetSideways` runs in `TS_Text` and passes."
+    },
+    {
+      "slug": "publish-example-queries",
+      "title": "Publish raw and parameterised example queries in sqlib",
+      "state": "proposed",
+      "description": "A sqlib library shows what the fork can do and how fast. Two sets: raw SPARQL (32 `.rq` files exist in `demo/test/queries/`) and a parameterised set where every value is a `VALUES ?x { UNDEF }` or `LIMIT 000n` parameter, including values inside `luc:query` and `luc:facet` argument lists. Text that cannot be a parameter is commented in the query.",
+      "metWhen": "the owner opens a public sqlib URL, runs one raw and one parameterised query against the example instance, and sees results with timings."
+    },
+    {
+      "slug": "configure-index-by-tools",
+      "title": "Let people build an index definition by form or MCP",
+      "state": "proposed",
+      "description": "A sqlib library of INSERT queries builds a `text:shapes` index definition (index, shape, field, facet) from existing `sh:` and `idx:` terms only, with validation that refuses bad input. A CONSTRUCT exports assembler Turtle. sqlib publishes the library over HTTP and MCP, so the same tools back a wrybill web form and an MCP client.",
+      "metWhen": "the owner builds a shape with two fields once through the web form and once through an MCP client, and Fuseki starts from each exported Turtle and indexes data with it."
+    },
+    {
+      "slug": "designer-value-sources-three-kinds",
+      "title": "Offer three value sources: instance data, reference data, SPARQL",
+      "state": "proposed",
+      "description": "Owner, 2026-11-19: in the search designer, a list's value source offers \"Index values\", \"Reference index\" (with Scheme, Term type, Term label exact beneath it), \"Concept schemes\" and \"SPARQL query\". Concept schemes duplicates Reference index \u25b8 Scheme, and \"Index values\" is unclear. Wanted, in this order: **Instance data** (values from the instance index itself, such as drill-hole identifiers typed ahead with an n-gram field, which are too many to be reference data), **Reference data** (with the current sub-options), and **SPARQL query**. Each has a docs link. The designer targets the recommended setup of an ABox index and a TBox reference index; setups without a reference index are a later problem.",
+      "metWhen": "the source menu shows exactly those three in that order, Reference data opens its sub-options, Concept schemes is gone with nothing it did lost, and each option and sub-option has a tooltip and a docs link."
+    },
+    {
+      "slug": "host-example",
+      "title": "Run a public example instance of the fork",
+      "state": "proposed",
+      "description": "Reviewers need to try `luc:query` and `luc:facet` without building Jena. The image `ghcr.io/kurrawong/fuseki-lucene-shacl-demo` already holds the synthetic mining data (524 entities) and serves `/demo` and `/mining/query`. Where it runs is an open choice for the owner.",
+      "metWhen": "the owner opens a public URL, searches the mining data, and sees facet counts change as filters are applied."
+    },
+    {
+      "slug": "teach-by-tutorial",
+      "title": "Teach index definition through to search page in one tutorial",
+      "state": "proposed",
+      "description": "An interactive tutorial: define an index with the web form or MCP, build and index the data, then use wrybill's search designer to define a full-text-search page on top. MCP for the search designer is out of scope until search designs move from browser storage to RDF.",
+      "metWhen": "a person who has not seen the project follows the tutorial from an empty dataset to a working search page without help.",
+      "surface": "None yet: the tutorial (tutorial/ in jena-lucene-demo) is not written"
     }
   ],
   "marks": [
@@ -52,46 +102,60 @@
       "req": [
         "demo-is-one-website"
       ],
-      "path": "/demo"
+      "path": "/no-such-page"
     },
     {
       "part": "query-list",
       "req": [
-        "example-queries-as-pages"
+        "example-queries-as-pages",
+        "publish-example-queries"
       ],
       "path": "/queries"
     },
     {
       "part": "query-page",
       "req": [
-        "example-queries-as-pages"
+        "example-queries-as-pages",
+        "publish-example-queries"
       ],
       "path": "/queries/luc-raw/01-text-search"
     },
     {
       "part": "tool-page",
       "req": [
-        "configure-index-in-the-site"
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-forms",
+      "req": [
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
       ],
       "path": "/index-config"
     },
     {
       "part": "tool-check",
       "req": [
-        "configure-index-in-the-site"
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
       ],
       "path": "/index-config"
     },
     {
       "part": "tool-export",
       "req": [
-        "configure-index-in-the-site"
+        "configure-index-in-the-site",
+        "configure-index-by-tools"
       ],
       "path": "/index-config"
     },
     {
       "part": "search-bar",
       "req": [
+        "show-search-page",
         "link-ui-to-fork-docs"
       ],
       "path": "/search?scope=lucene"
@@ -99,6 +163,8 @@
     {
       "part": "search-form",
       "req": [
+        "sideways-facet-counts",
+        "host-example",
         "link-ui-to-fork-docs"
       ],
       "path": "/search?scope=lucene"
@@ -106,9 +172,20 @@
     {
       "part": "search-results",
       "req": [
+        "show-search-page",
+        "host-example",
         "link-ui-to-fork-docs"
       ],
       "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-designer",
+      "req": [
+        "show-search-page",
+        "designer-value-sources-three-kinds",
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search/design?scope=lucene"
     },
     {
       "part": "search-box-fields",
@@ -132,7 +209,8 @@
     },
     {
       "req": [
-        "example-queries-as-pages"
+        "example-queries-as-pages",
+        "publish-example-queries"
       ],
       "path": "/"
     },
