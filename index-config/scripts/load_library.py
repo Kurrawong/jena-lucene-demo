@@ -34,9 +34,11 @@ import urllib.request
 
 def call(base, method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(
-        base + path, data=data, method=method,
-        headers={"content-type": "application/json", "accept": "application/json"})
+    # sqlib refuses a JSON content type on a request with no body, such as DELETE.
+    headers = {"accept": "application/json"}
+    if data is not None:
+        headers["content-type"] = "application/json"
+    request = urllib.request.Request(base + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request) as response:
             text = response.read().decode()

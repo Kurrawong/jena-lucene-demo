@@ -34,12 +34,9 @@
       {
         "label": "Docs",
         "href": "/docs"
-      },
-      {
-        "label": "sqlib",
-        "href": "/sqlib-ui/queries?library={library:luc-raw}"
       }
     ],
+    "sqlibUi": "/sqlib-ui",
     "pages": {
       "/": "home.html",
       "/docs": "docs.html"

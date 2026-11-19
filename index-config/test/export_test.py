@@ -14,7 +14,7 @@ The expected rows fit the books definition that examples/books.calls.json
 builds: a TEXT field fed by rdfs:label and a facetable KEYWORD field fed by
 the sequence path (ex:author ex:name).
 
-Usage: export_test.py --definition books.ttl [--index urn:example:index:books]
+Usage: export_test.py --definition books.ttl [--index urn:index:books]
                       [--sqlib-url http://localhost:3240] [--keep]
 """
 import argparse
@@ -88,7 +88,7 @@ def wait_for_fuseki(port, timeout=180):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--definition", required=True)
-    parser.add_argument("--index", default="urn:example:index:books")
+    parser.add_argument("--index", default="urn:index:books")
     parser.add_argument("--sqlib-url", default="http://localhost:3240")
     parser.add_argument("--fuseki-port", default="3242")
     parser.add_argument("--keep", action="store_true", help="leave Fuseki running")

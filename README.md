@@ -34,12 +34,12 @@ The site is one website with one header on every page:
 | --- | --- |
 | Home, with the feature table | http://localhost:8180/ |
 | Index configuration: the index builder, which lists the mining sample's classes, profiles their properties on request and builds a `text:shapes` definition from them in the browser, with the index-config library's updates and checks run in the page, and downloads a whole Fuseki configuration file ([docs/index-builder.md](docs/index-builder.md)) | http://localhost:8180/index-builder |
-| The index-config form: the same definition built with the index-config tools on the sqlib server | http://localhost:8180/index-config |
+| The index-config form: the same kind of definition built with the index-config tools on the sqlib server. The index IRI is generated from its name as `urn:index:<slug>` until edited, and the Lucene index and the TDB2 dataset default to directories on disk | http://localhost:8180/index-config |
 | Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` and its designer open; `design=0` hides the designer, and `/search/design` redirects here | http://localhost:8180/search?scope=lucene |
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |
 | Docs, the fork's documentation and the tools below | http://localhost:8180/docs |
-| sqlib's own UI, read-only, opened on the raw examples | http://localhost:8180/sqlib-ui/ |
+| sqlib's own UI, read-only, linked from Docs and from each query page | http://localhost:8180/sqlib-ui/ |
 
 | Tool | Path |
 | --- | --- |

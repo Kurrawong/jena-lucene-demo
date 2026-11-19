@@ -34,9 +34,9 @@ _:dd459ab579edc474a33bb5de7c158101
   <http://www.w3.org/ns/shacl#path> <http://www.w3.org/2000/01/rdf-schema#label> ;
   <urn:jena:lucene:index#field> <urn:jena:lucene:field#title> .
 
-<urn:example:index:books>
+<urn:index:books>
   <http://jena.apache.org/text#shapes> _:db3119709e31a014ab58bb4c4edc6f3e ;
   <http://jena.apache.org/text#storeValues> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
   <http://jena.apache.org/text#indexId> "books" ;
-  <http://jena.apache.org/text#directory> "mem" ;
+  <http://jena.apache.org/text#directory> "/fuseki/run/databases/books/lucene" ;
   <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://jena.apache.org/text#TextIndexShacl> .
