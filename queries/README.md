@@ -20,6 +20,8 @@ just -f queries/justfile
 
 This starts `ghcr.io/kurrawong/fuseki-lucene-shacl-demo:latest` and `ghcr.io/recalcitrantsupplant/sqlib:latest` on CPUs 0 to 9, loads both libraries, restarts sqlib so that it publishes them, and runs every query. The test prints each query's row count and its median time over five runs through sqlib's `POST /execute`, through the published tool at `GET /tools/{slug}/{name}`, and, for raw queries, sent straight to Fuseki. It fails when a query errors or returns no rows.
 
+`load` also stores each parameterised query's example arguments from `tools.json` in sqlib, as an argument set that is the query's browser default, so a form on the query, such as the demo site's query page, starts with them. A query whose stored set already holds those values keeps it.
+
 After a run, the published queries are MCP tools at `http://127.0.0.1:3232/mcp/luc` and `http://127.0.0.1:3232/mcp/luc-raw`. `just -f queries/justfile down` removes the containers and sqlib's volume. The other recipes (`up`, `load`, `publish`, `test`) run one step each. To load the libraries into another sqlib server, run `scripts/sqlib_libraries.py load --sqlib <url> --endpoint <SPARQL endpoint as that server reaches it>`, then restart that server. The recipes take the same URLs as the variables `sqlib_url`, `backend_endpoint` and `endpoint`, which `just up` and `just test` at the repository root set to target the compose stack.
 
 The demo dataset has 533 entities, so the times show the overhead of each kind of query on a small index, not how it scales.

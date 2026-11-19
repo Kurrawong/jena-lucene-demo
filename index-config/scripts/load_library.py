@@ -9,7 +9,11 @@ a new version carrying its `tool` object, so sqlib publishes it at
 Running it again finds the library by slug and the queries by name, and saves
 a new version of each query only when its text or tool object changed.
 
-Usage: load_library.py [--url http://localhost:3240] [--manifest library.json]
+Each tool's first call in the examples file (examples/books.calls.json) becomes
+the query's browser-default argument set, which a form on the tools, such as the
+demo site's Index configuration page, starts from.
+
+Usage: load_library.py [--url http://localhost:3240] [--manifest library.json] [--examples examples/books.calls.json]
 """
 import argparse
 import json
@@ -47,12 +51,48 @@ def items(listing):
     return []
 
 
+def term(kind, value):
+    if kind == "iri":
+        return {"type": "uri", "value": value}
+    if kind == "boolean":
+        return {"type": "literal", "value": "true" if value else "false", "datatype": "http://www.w3.org/2001/XMLSchema#boolean"}
+    if kind == "integer":
+        return {"type": "literal", "value": str(value), "datatype": "http://www.w3.org/2001/XMLSchema#integer"}
+    return {"type": "literal", "value": str(value)}
+
+
+def set_example(base, library_id, query_id, tool, arguments):
+    """Stores a tool's example arguments as the query's browser-default argument set, leaving an equal set in place."""
+    if not arguments:
+        return
+    params = tool.get("params", {})
+    tuples = [{"variables": [name], "rows": [{"values": {name: term(params[name]["kind"], v)}} for v in (value if isinstance(value, list) else [value])]}
+              for name, value in arguments.items()]
+    current = call(base, "GET", f"/queries/{quoted(query_id)}/browser-defaults").get("argumentSet")
+    if current:
+        stored = call(base, "GET", f"/argument-sets/{quoted(current)}")
+        norm = lambda ts: sorted(json.dumps({"v": t["variables"], "r": [r["values"] for r in t.get("rows", [])]}, sort_keys=True) for t in ts)
+        if norm(stored.get("tupleBindings", [])) == norm(tuples):
+            return
+    created = call(base, "POST", "/argument-sets", {
+        "name": f"{tool['name']} example", "libraryId": library_id, "scope": "query",
+        "targetId": query_id, "tupleBindings": tuples, "scalarBindings": [],
+    })
+    call(base, "PUT", f"/queries/{quoted(query_id)}/browser-defaults", {"argumentSet": created["id"]})
+    if current:
+        call(base, "DELETE", f"/argument-sets/{quoted(current)}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://localhost:3240")
     here = pathlib.Path(__file__).resolve().parent.parent
     parser.add_argument("--manifest", default=str(here / "library.json"))
+    parser.add_argument("--examples", default=str(here / "examples" / "books.calls.json"))
     args = parser.parse_args()
+    examples = {}
+    for c in json.loads(pathlib.Path(args.examples).read_text()):
+        examples.setdefault(c["tool"], c["arguments"])
     base = args.url.rstrip("/")
     manifest_path = pathlib.Path(args.manifest)
     manifest = json.loads(manifest_path.read_text())
@@ -100,6 +140,7 @@ def main():
             if query.get("currentVersion"):
                 versions = items(call(base, "GET", f"/queries/{quoted(query['id'])}/versions"))
                 current = next((v for v in versions if v.get("id") == query["currentVersion"]), None)
+        set_example(base, library_id, query["id"], entry["tool"], examples.get(entry["name"]))
         if current and current.get("queryString") == text and current.get("tool") == entry["tool"]:
             print(f"unchanged {entry['name']}")
             continue

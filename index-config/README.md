@@ -24,6 +24,8 @@ just all
 4. `refusals` runs [`examples/refusals.calls.json`](examples/refusals.calls.json): one call for each reason a tool refuses, then edits that use every tool on a second index.
 5. `export-test` starts the fork's Fuseki on `test/out/books.ttl` with [`test/sample-books.ttl`](test/sample-books.ttl), then runs a search, a keyword filter and a facet count through sqlib.
 
+Loading also stores each tool's first call in [`examples/books.calls.json`](examples/books.calls.json) as the query's browser-default argument set, which the demo site's Index configuration page fills its forms with.
+
 `load-library` loads `library.json` into the sqlib at `sqlib` without starting or restarting it, and `clear-definitions` empties the library's store; `just up` and `just test` at the repository root use them, with `demo` and `refusals`, against the compose stack.
 
 To connect an MCP client, run `just load` and point the client at `http://localhost:3240/mcp/index-config`. Auth is disabled in [`compose.yaml`](compose.yaml), so use it only on your own machine.

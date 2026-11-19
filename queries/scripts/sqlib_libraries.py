@@ -171,6 +171,7 @@ def load(args):
                 if existing.get("currentVersion"):
                     versions = request("GET", f"{sqlib}/queries/{q(query_id)}/versions")
                     current = next((v for v in versions if v.get("id") == existing["currentVersion"]), None)
+            set_example(sqlib, lib_id, query_id, query)
             if current and current.get("queryString") == query["text"] and current.get("tool") == query["tool"]:
                 unchanged += 1
                 continue
@@ -182,6 +183,47 @@ def load(args):
         print(f"{lib['slug']}: {created} created, {updated} updated, {unchanged} unchanged ({lib_id})")
     print(f"backend: {backend_id} -> {args.endpoint}")
     print("Restart sqlib to publish the tools at /mcp/{slug} and /tools/{slug}/{name}.")
+
+
+def example_bindings(query):
+    """The query's example arguments as an argument set's tuple and scalar bindings."""
+    params = query["tool"].get("params", {})
+    tuples, scalars = [], []
+    for name, value in query["example"].items():
+        if name.isdigit():
+            kind = "limit" if f"LIMIT {name.zfill(4)}" in query["text"] else "offset"
+            scalars.append({"parameterKind": kind, "parameterName": name, "numericValue": int(value)})
+            continue
+        values = value if isinstance(value, list) else [value]
+        tuples.append({"variables": [name],
+                       "rows": [{"values": {name: to_term(params[name]["kind"], v)}} for v in values]})
+    return tuples, scalars
+
+
+def same_bindings(stored, tuples, scalars):
+    def norm_t(ts):
+        return sorted(json.dumps({"variables": t["variables"], "rows": [r["values"] for r in t.get("rows", [])]}, sort_keys=True) for t in ts)
+
+    def norm_s(ss):
+        return sorted((x["parameterKind"], x["parameterName"], x["numericValue"]) for x in ss)
+    return norm_t(stored.get("tupleBindings", [])) == norm_t(tuples) and norm_s(stored.get("scalarBindings", [])) == norm_s(scalars)
+
+
+def set_example(sqlib, lib_id, query_id, query):
+    """Stores the query's example arguments as its browser-default argument set, which the site's
+    query page fills its form with. Leaves an equal set in place."""
+    if not query["example"]:
+        return
+    tuples, scalars = example_bindings(query)
+    current = request("GET", f"{sqlib}/queries/{q(query_id)}/browser-defaults").get("argumentSet")
+    if current and same_bindings(request("GET", f"{sqlib}/argument-sets/{q(current)}"), tuples, scalars):
+        return
+    created = request("POST", f"{sqlib}/argument-sets",
+                      {"name": f"{query['name']} example", "libraryId": lib_id, "scope": "query",
+                       "targetId": query_id, "tupleBindings": tuples, "scalarBindings": scalars})
+    request("PUT", f"{sqlib}/queries/{q(query_id)}/browser-defaults", {"argumentSet": created["id"]})
+    if current:
+        request("DELETE", f"{sqlib}/argument-sets/{q(current)}")
 
 
 # --------------------------------------------------------------------------- test
