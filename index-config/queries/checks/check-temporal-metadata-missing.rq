@@ -1,7 +1,3 @@
-# check-temporal-metadata-missing: A temporal field lacks idx:storeLiteralMetadata true.
-# Enforced at load by ShaclIndexMapping.validateLiteralMetadataRequirements in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: field
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX idx: <urn:jena:lucene:index#>

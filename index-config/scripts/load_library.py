@@ -7,10 +7,11 @@ a new version carrying its `tool` object, so sqlib publishes it at
 /mcp/{slug} and /tools/{slug}/{name} after the server restarts.
 
 The manifest's "checks" section names a directory of check queries, one per
-rule. Each is loaded as its own query, tagged "check" and with the config
-part named on its "# part:" line, and is not published as a tool. The loader
-then builds one query from all of them, a UNION of each check as a subquery,
-and publishes it under the tool name given in "checks.combined".
+rule, and gives each rule's description and config part under "rules". Each
+check is loaded as its own query, tagged "check" and with its part, and is not
+published as a tool. The loader then builds one query from all of them, a
+UNION of each check as a subquery, and publishes it under the tool name given
+in "checks.combined".
 
 Running it again finds the library by slug and the queries by name, and saves
 a new version of each query only when its text or tool object changed.
@@ -55,23 +56,12 @@ def items(listing):
     return []
 
 
-def check_part(text, path):
-    match = re.search(r"^# part: (\w+)$", text, re.MULTILINE)
-    if not match:
-        sys.exit(f"{path} has no '# part:' line")
-    return match.group(1)
-
-
-def check_summary(text):
-    first = text.splitlines()[0]
-    return first.split(": ", 1)[1] if ": " in first else first
-
-
 def combined_check(paths):
     """One SELECT that runs every check query as a subquery of a UNION.
 
     Each check's text is kept as written, without its `VALUES ?index { UNDEF }`
     line; the combined query declares that parameter once, outside the UNION.
+    The query carries no comments; its description is in the manifest.
     """
     prefixes = {}
     branches = []
@@ -82,12 +72,9 @@ def combined_check(paths):
         body = text[text.index("WHERE {") + len("WHERE {"):text.rstrip().rindex("}")]
         body = body.replace("  VALUES ?index { UNDEF }\n", "", 1)
         indented = "\n".join("    " + line if line.strip() else line for line in body.strip("\n").splitlines())
-        branches.append(f"  {{ # {path.stem}\n    SELECT DISTINCT ?index ?rule ?focus ?detail WHERE {{\n"
+        branches.append(f"  {{\n    SELECT DISTINCT ?index ?rule ?focus ?detail WHERE {{\n"
                         f"{indented}\n    }}\n  }}")
-    return ("# check-definition: one row for each breach of any rule in queries/checks/.\n"
-            "# Built by scripts/load_library.py from those files, one UNION branch each;\n"
-            "# edit the files, not this text. Every value is a parameter.\n"
-            + "".join(f"PREFIX {name}: <{iri}>\n" for name, iri in prefixes.items())
+    return ("".join(f"PREFIX {name}: <{iri}>\n" for name, iri in prefixes.items())
             + "SELECT ?index ?rule ?focus ?detail\nWHERE {\n  VALUES ?index { UNDEF }\n"
             + "\n  UNION\n".join(branches)
             + "\n}\nORDER BY ?index ?rule STR(?focus)\n")
@@ -119,11 +106,16 @@ def main():
     checks = manifest.get("checks")
     if checks:
         check_paths = sorted((root / checks["directory"]).glob("*.rq"))
+        rules = checks["rules"]
+        stems = {path.stem for path in check_paths}
+        if stems != set(rules):
+            sys.exit(f"checks.rules and {checks['directory']} differ: "
+                     f"no file for {sorted(set(rules) - stems)}, no entry for {sorted(stems - set(rules))}")
         for path in check_paths:
-            text = path.read_text()
+            rule = rules[path.stem]
             entries.append({"file": str(path.relative_to(root)), "name": path.stem,
-                            "description": check_summary(text), "tool": False,
-                            "tags": [checks["tag"], check_part(text, path)]})
+                            "description": rule["description"], "tool": False,
+                            "tags": [checks["tag"], rule["part"]]})
         combined = dict(checks["combined"])
         combined["text"] = combined_check(check_paths)
         combined["tags"] = [checks["tag"]]

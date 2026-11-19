@@ -1,14 +1,5 @@
-# bind-field: add an occurrence to a shape that feeds a field from a path, or
-# from the focus node itself with self = true.
-#
-# The path is one to three predicate steps, path1 to path3, each of which may
-# be inverse. Two or three steps are written as a sequence path, an RDF list.
-# A sequence of any length cannot be one parameter: the length of the RDF list
-# would be part of the query text, and a list parameter spreads over rows
-# with no order. Three steps is a fixed limit of this query.
-# sh:alternativePath is not offered; bind the field once for each
-# alternative, which feeds the field from every path.
-# Every value is a parameter.
+# A sequence path of any length cannot be a parameter: the length of the
+# RDF list is part of the query text. This query stops at three steps.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh:   <http://www.w3.org/ns/shacl#>
 PREFIX idx:  <urn:jena:lucene:index#>
@@ -45,14 +36,12 @@ WHERE {
   BIND(COALESCE(?inverse2, false) AS ?isInverse2)
   BIND(COALESCE(?inverse3, false) AS ?isInverse3)
   BIND(COALESCE(?self, false) AS ?isSelf)
-  # Each step is the predicate, or a fresh [ sh:inversePath predicate ].
   BIND(IF(?isInverse1 && BOUND(?path1), BNODE(), ?path1) AS ?step1)
   BIND(IF(?isInverse1, ?path1, ?unbound) AS ?inversePredicate1)
   BIND(IF(?isInverse2 && BOUND(?path2), BNODE(), ?path2) AS ?step2)
   BIND(IF(?isInverse2, ?path2, ?unbound) AS ?inversePredicate2)
   BIND(IF(?isInverse3 && BOUND(?path3), BNODE(), ?path3) AS ?step3)
   BIND(IF(?isInverse3, ?path3, ?unbound) AS ?inversePredicate3)
-  # One step is the path itself; two or three are list cells ending in rdf:nil.
   BIND(IF(BOUND(?path2), BNODE(), ?step1) AS ?pathHead)
   BIND(IF(BOUND(?path2), ?pathHead, ?unbound) AS ?cell1)
   BIND(IF(BOUND(?path2), BNODE(), ?unbound) AS ?cell2)

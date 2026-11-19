@@ -1,7 +1,3 @@
-# check-normalizer-not-keyword: idx:normalizer is set on a field that is not idx:KeywordField.
-# Enforced at load by ShaclIndexAssembler.parseCanonicalField in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: field
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX idx: <urn:jena:lucene:index#>

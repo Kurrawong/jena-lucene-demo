@@ -1,5 +1,3 @@
-# unbind-field: remove every occurrence on a shape that feeds the given field,
-# with its path. The field definition stays. Every value is a parameter.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh:   <http://www.w3.org/ns/shacl#>
 PREFIX idx:  <urn:jena:lucene:index#>

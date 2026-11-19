@@ -1,5 +1,3 @@
-# Search an index with luc:query and return each matching entity.
-# Every value, including each luc:query argument, is a parameter.
 PREFIX luc: <urn:jena:lucene:index#>
 SELECT ?entity
 WHERE {
@@ -10,6 +8,14 @@ WHERE {
   VALUES ?sortSpec { UNDEF }
   VALUES ?pageSize { UNDEF }
   VALUES ?pageStart { UNDEF }
-  (?hit ?entity) luc:query (?indexSelector ?fieldSpec ?queryString ?cqlFilter ?sortSpec ?pageSize ?pageStart) .
+  (?hit ?entity) luc:query (
+    ?indexSelector  # index
+    ?fieldSpec      # fields
+    ?queryString    # query
+    ?cqlFilter      # filter
+    ?sortSpec       # sort
+    ?pageSize       # limit
+    ?pageStart      # offset
+  ) .
 }
 ORDER BY ?entity

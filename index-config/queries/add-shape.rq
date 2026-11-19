@@ -1,6 +1,3 @@
-# add-shape: create a shape with one sh:targetClass and append it to the
-# index's text:shapes list. add-target-class adds further classes.
-# Every value is a parameter.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh:   <http://www.w3.org/ns/shacl#>
 PREFIX text: <http://jena.apache.org/text#>

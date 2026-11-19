@@ -1,8 +1,3 @@
-# put-field: create a canonical field, or replace every property of an
-# existing one with the values given. A property left out is removed, so the
-# assembler's default applies to it. An analyzer, query analyzer or normalizer
-# is written as a resource typed with the given analyzer class, with no
-# settings. Every value is a parameter.
 PREFIX idx:  <urn:jena:lucene:index#>
 PREFIX text: <http://jena.apache.org/text#>
 DELETE {
@@ -68,7 +63,6 @@ WHERE {
   BIND(IF(BOUND(?analyzer), BNODE(), ?unbound) AS ?analyzerNode)
   BIND(IF(BOUND(?queryAnalyzer), BNODE(), ?unbound) AS ?queryAnalyzerNode)
   BIND(IF(BOUND(?normalizer), BNODE(), ?unbound) AS ?normalizerNode)
-  # The type the assembler will use: idx:TextField when none is given.
   BIND(COALESCE(?fieldType, idx:TextField) AS ?effectiveType)
 
   BIND(COALESCE(isIRI(?field), false) AS ?ok_fieldIri)

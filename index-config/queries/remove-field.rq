@@ -1,5 +1,3 @@
-# remove-field: delete a field definition that no occurrence uses.
-# Every value is a parameter.
 PREFIX idx:  <urn:jena:lucene:index#>
 DELETE {
   ?field ?property ?value .

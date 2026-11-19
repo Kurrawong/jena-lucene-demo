@@ -1,7 +1,3 @@
-# check-self-field-type: A field fed by idx:self is not idx:TextField or idx:KeywordField.
-# Enforced at load by ShaclIndexAssembler.parseOccurrence in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: occurrence
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX idx: <urn:jena:lucene:index#>

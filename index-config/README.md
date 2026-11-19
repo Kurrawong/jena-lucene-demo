@@ -43,11 +43,11 @@ To connect an MCP client, run `just load` and point the client at `http://localh
 | `check-definition` | Returns one row for each breach of any rule in `queries/checks/` |
 | `export-definition` | Returns the index, shapes, occurrences and fields as RDF |
 
-The tool descriptions and the message for each refusal are in [`library.json`](library.json). Each query in [`queries/`](queries/) is a sqlib parameterised query, and every value it takes is a `VALUES ?x { UNDEF }` parameter.
+Each query's description, its tool description and the message for each refusal are in [`library.json`](library.json); the query files carry no comments except where some text cannot be a parameter. Each query in [`queries/`](queries/) is a sqlib parameterised query, and every value it takes is a `VALUES ?x { UNDEF }` parameter.
 
 ## Rules
 
-Each file in [`queries/checks/`](queries/checks/) checks one rule that the fork's assembler enforces when Fuseki loads an index, and returns one row per breach with `?index ?rule ?focus ?detail`. Its first comment line says what it checks, and the second names the fork class that refuses the breach. Each query takes `?index` as its only parameter and runs every index when it is left out. The checks use SPARQL only; there are no SHACL shapes.
+Each file in [`queries/checks/`](queries/checks/) checks one rule that the fork's assembler enforces when Fuseki loads an index, and returns one row per breach with `?index ?rule ?focus ?detail`. Its entry under `checks.rules` in [`library.json`](library.json) says what it checks, names the fork class that refuses the breach, and gives its config part. Each query takes `?index` as its only parameter and runs every index when it is left out. The checks use SPARQL only; there are no SHACL shapes.
 
 The loader stores each check as a query named after its file, such as `check-field-name-missing`, and tags it `check` and its config part:
 

@@ -1,7 +1,3 @@
-# export-definition: the index, its text:shapes list, the shapes, their
-# occurrences and paths, and the fields they bind, as assembler RDF. Add a
-# text:TextDataset that names the index to get a Fuseki configuration.
-# Every value is a parameter.
 PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh:   <http://www.w3.org/ns/shacl#>
 PREFIX idx:  <urn:jena:lucene:index#>
@@ -9,7 +5,6 @@ PREFIX text: <http://jena.apache.org/text#>
 CONSTRUCT { ?subject ?property ?value }
 WHERE {
   VALUES ?index { UNDEF }
-  # DISTINCT, because a field bound on several shapes is reached once per binding.
   { SELECT DISTINCT ?index ?subject ?property ?value WHERE {
   {
     ?index a text:TextIndexShacl ; ?property ?value .

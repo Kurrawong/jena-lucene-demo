@@ -1,7 +1,3 @@
-# check-join-path-unsupported: idx:joinPath uses an alternative, a repeated path, or an inverse of something other than a predicate.
-# Enforced at load by ShaclIndexAssembler.collectJoinSteps in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: shape
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX sh: <http://www.w3.org/ns/shacl#>
 PREFIX idx: <urn:jena:lucene:index#>

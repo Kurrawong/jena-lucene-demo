@@ -1,7 +1,3 @@
-# check-doc-id-field-differs: Two shapes of one index have different idx:docIdField values (default "uri").
-# Enforced at load by ShaclIndexMapping.validateDocIdFieldUniformity in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: shape
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX idx: <urn:jena:lucene:index#>
 PREFIX text: <http://jena.apache.org/text#>

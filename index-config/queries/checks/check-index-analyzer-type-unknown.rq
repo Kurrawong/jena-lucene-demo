@@ -1,7 +1,3 @@
-# check-index-analyzer-type-unknown: text:analyzer or text:queryAnalyzer on the index has no analyzer class.
-# Enforced at load by the Jena assembler, opening the analyzer in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: index
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX text: <http://jena.apache.org/text#>
 SELECT DISTINCT ?index ?rule ?focus ?detail

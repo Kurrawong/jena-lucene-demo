@@ -1,7 +1,3 @@
-# check-nested-property-missing: An idx:nested block with idx:joinPath has no idx:property.
-# Enforced at load by ShaclIndexAssembler.parseNestedDefs in the Kurrawong/jena fork.
-# Returns one row per breach. Every value is a parameter.
-# part: shape
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX idx: <urn:jena:lucene:index#>
 PREFIX text: <http://jena.apache.org/text#>
