@@ -1,7 +1,10 @@
-# Counts for one level of a hierarchical facet, requested by its dimension name.
-# With no ?parent, the top level is counted. With ?parent and ?parentField, the
-# children of that parent are counted: ?parentField is the hierarchy's first-level
-# field and ?parent a value of it, an IRI or a string.
+# Counts for one level of a hierarchical facet, requested by its dimension name. With
+# no ?filter, the top level is counted. A CQL2-JSON ?filter of "=" on the hierarchy's
+# first-level field drills down: the children of that value are counted.
+#
+# The dimension name goes into a JSON array. A name containing a control character
+# is refused with a query error, because SPARQL has no function that escapes one for
+# JSON and no dimension name contains one.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?value ?count
@@ -9,16 +12,13 @@ WHERE {
   VALUES ?index { UNDEF }
   VALUES ?text { UNDEF }
   VALUES ?dimension { UNDEF }
-  VALUES ?parentField { UNDEF }
-  VALUES ?parent { UNDEF }
+  VALUES ?filter { UNDEF }
   VALUES ?maxValues { UNDEF }
   VALUES ?minCount { UNDEF }
-  BIND(CONCAT('["', REPLACE(REPLACE(STR(?dimension), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]') AS ?facets)
-  BIND(IF(BOUND(?parent),
-          CONCAT('{"op":"=","args":[{"property":"', STR(?parentField), '"},"',
-                 REPLACE(REPLACE(STR(?parent), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]}'),
-          "") AS ?filter)
+  BIND(IF(REGEX(STR(?dimension), '\\p{Cc}'), ?refused,
+          CONCAT('["', REPLACE(REPLACE(STR(?dimension), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]')) AS ?facets)
+  BIND(COALESCE(?filter, "") AS ?cql)
   (?field ?value ?low ?high ?count)
-    luc:facet (?index "default" ?text ?facets ?filter ?maxValues ?minCount) .
+    luc:facet (?index "default" ?text ?facets ?cql ?maxValues ?minCount) .
 }
 ORDER BY DESC(?count) ?value

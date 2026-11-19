@@ -1,15 +1,16 @@
-# One stored field's values for a page of entities of one type, read from the index
-# with luc:fields and not from the graph.
+# One stored field's values for a page of entities, read from the index with
+# luc:fields and not from the graph. ?filter is an optional CQL2-JSON object that
+# selects the entities.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?value
 WHERE {
   VALUES ?index { UNDEF }
-  VALUES ?entityType { UNDEF }
+  VALUES ?filter { UNDEF }
   VALUES ?valueField { UNDEF }
   VALUES ?pageSize { UNDEF }
   VALUES ?offset { UNDEF }
-  BIND(CONCAT('{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]}') AS ?filter)
-  (?hit ?entity) luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+  BIND(COALESCE(?filter, "") AS ?cql)
+  (?hit ?entity) luc:query (?index "default" "*" ?cql "" ?pageSize ?offset) .
   (?hit ?valueField ?value) luc:fields () .
 }

@@ -5,7 +5,7 @@ Two [sqlib](https://github.com/recalcitrantsupplant/sqlib) query libraries for t
 | Directory | sqlib slug | Contents |
 | --- | --- | --- |
 | `raw/` | `luc-raw` | 47 queries with their values written in, one feature each |
-| `parameterised/` | `luc` | 26 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
+| `parameterised/` | `luc` | 17 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
 | `scripts/sqlib_libraries.py` | | Loads both libraries into sqlib, and runs and times every query |
 
 The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset and cursor paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets, sideways and drill-down counts), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
@@ -28,13 +28,15 @@ The demo dataset has 533 entities, so the times show the overhead of each kind o
 
 The `luc:` property functions take their arguments as a list, and each argument in a parameterised query is a variable bound by a `VALUES ?x { UNDEF }` parameter. In each of these queries Jena evaluates the `VALUES` clauses, `BIND`s and subqueries that come before the property function first, so the function receives bound values; the test confirms this for every query.
 
-The CQL2-JSON filters, sort specs and facet lists are built in the query from typed parameters with `CONCAT`. String values pass through two `REPLACE`s that escape `\` and `"`; IRIs, numbers and dates are inserted with `STR`, after a cast for numbers and dates. A list parameter, such as several states, is folded into a JSON array by a subquery with `GROUP_CONCAT`. `search-with-filter.rq` and `facet-counts.rq` instead take a whole CQL2-JSON filter as one string parameter.
+A CQL2-JSON filter is one string parameter, `?filter`, which the caller builds with a JSON library and the query passes to `luc:query` or `luc:facet` unchanged. The queries do not build filters themselves: SPARQL has no function that escapes a string for JSON, so a filter assembled in SPARQL with `CONCAT` and `REPLACE` gives invalid JSON for a value containing a newline or another control character. `tools.json` gives each query one example filter, and `search-with-filter.rq` has a test case whose filter value contains a newline, a quote and a backslash. The raw library writes each filter shape out in full: equality, `in`, ranges, `between`, `and`/`or`/`not`, `like`, `text_query`, same-child nested clauses and the spatial operators.
 
-Each named query fixes its fields, operators and sort in the query text, as a triple pattern fixes its predicate; the caller supplies the values. These are written in:
+Field lists and range-facet boundaries are still built in the query, from IRIs and numbers inserted with `STR`; a list parameter is folded into a JSON array by a subquery with `GROUP_CONCAT`. `sorted-page.rq` and `sorted-by-identifier.rq` build their sort spec, and `hierarchy-facet.rq` its facet list, from typed parameters; `?order` becomes `desc` or `asc` and is never copied. Two strings are copied into JSON, the identifier type in `sorted-by-identifier.rq` and the dimension name in `hierarchy-facet.rq`: each has `\` and `"` escaped, and a value containing a control character is refused with a query error.
+
+These are written into the query text:
 
 - the open ends of `range-facet.rq`'s first and last buckets, as JSON `null`. A parameter cannot carry a JSON null, so a closed first or last bucket needs another query.
-- the argument keywords `"default"` (the default search fields), `""` (no filter or sort) and `"*"` (match every entity), where a query has no text or filter input.
-- the sort of `published-between.rq` (newest first) and `deeper-than.rq` (shallowest first).
+- the argument keywords `"default"` (the default search fields), `""` (no filter or sort), `"*"` (match every entity) and `"drilldown"`, where a query has no input for them.
+- the fields each named query sorts or counts on, such as `identifierValueExact` in `sorted-by-identifier.rq`.
 
 `search-page.rq` wraps its `UNION` in `LATERAL`. Without it Jena evaluates the branches with the parameters unbound, and `luc:query` refuses an unbound index selector.
 

@@ -1,20 +1,21 @@
-# One page of the entities of one type, sorted on any sortable field. ?order is
-# "asc" or "desc". Entities with no value for the field come last. Page with
+# One page of entities sorted on any sortable field. ?order is "desc" for descending;
+# any other value sorts ascending. Entities with no value for the field come last.
+# ?filter is an optional CQL2-JSON object that selects the entities. Page with
 # ?offset; ?totalHits gives the number of pages.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits ?rank
 WHERE {
   VALUES ?index { UNDEF }
-  VALUES ?entityType { UNDEF }
+  VALUES ?filter { UNDEF }
   VALUES ?sortField { UNDEF }
   VALUES ?order { UNDEF }
   VALUES ?pageSize { UNDEF }
   VALUES ?offset { UNDEF }
-  BIND(CONCAT('{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]}') AS ?filter)
+  BIND(COALESCE(?filter, "") AS ?cql)
   BIND(CONCAT('{"field":"', STR(?sortField), '","order":"',
-              REPLACE(REPLACE(STR(?order), '\\\\', '\\\\\\\\'), '"', '\\\\"'),
+              IF(LCASE(STR(?order)) = "desc", "desc", "asc"),
               '","missing":"last"}') AS ?sortSpec)
   (?hit ?entity ?score ?totalHits ?rank)
-    luc:query (?index "default" "*" ?filter ?sortSpec ?pageSize ?offset) .
+    luc:query (?index "default" "*" ?cql ?sortSpec ?pageSize ?offset) .
 }

@@ -1,0 +1,16 @@
+# Entities whose nested child records satisfy a CQL2-JSON filter, each returned with
+# the records that made it match. Clauses on fields of one idx:nested block must hold
+# on the same record. luc:nestedMatch returns those records; a filter with no nested
+# clause selects no record, so it returns no rows.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?record ?field ?value
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?filter { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  (?hit ?entity) luc:query (?index "default" "" ?filter "" ?pageSize ?offset) .
+  (?hit ?record ?field ?value) luc:nestedMatch () .
+}
+ORDER BY ?entity ?record ?field

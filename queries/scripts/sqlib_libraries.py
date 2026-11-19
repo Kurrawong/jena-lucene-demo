@@ -7,15 +7,17 @@ server, and run every query in them against the server's backend.
 
 `load` creates or updates one sqlib library per directory, one query per .rq file,
 and one http backend for the SPARQL endpoint as sqlib reaches it. A query gets a new
-version only when its text or tool definition changed. Each library has a slug and
+version only when its text or tool definition changed, and a stored query whose
+.rq file is gone is deleted. Each library has a slug and
 publishes every query as a tool, served at /mcp/{slug} and /tools/{slug}/{name}
 after sqlib restarts.
 
 `test` runs each query through POST /execute with the example arguments in
 queries/parameterised/tools.json, and through GET /tools/{slug}/{name} when the
-tools are published. With --endpoint, it also sends each raw query straight to the
-SPARQL endpoint. It prints each query's row count and times, and exits 1 when any
-query fails or returns no rows.
+tools are published, then once more for each entry under the query's "cases" in
+tools.json, which checks an exact row count. With --endpoint, it also sends each raw
+query straight to the SPARQL endpoint. It prints each query's row count and times,
+and exits 1 when any query fails, returns no rows, or a case's count differs.
 
 Standard library only, so it runs with any Python 3.10 or later.
 """
@@ -104,7 +106,7 @@ def library_queries(lib):
         if spec.get("params"):
             tool["params"] = spec["params"]
         out.append({"name": name, "text": text, "description": description,
-                    "tool": tool, "example": spec.get("example", {})})
+                    "tool": tool, "example": spec.get("example", {}), "cases": spec.get("cases", [])})
     unknown = set(tools) - {q["name"] for q in out}
     if unknown:
         sys.exit(f"{lib['dir']}/tools.json names no .rq file: {', '.join(sorted(unknown))}")
@@ -179,7 +181,11 @@ def load(args):
                                       "comment": "Loaded from jena-lucene-demo queries/" + lib["dir"]}})
             if existing is not None:
                 updated += 1
-        print(f"{lib['slug']}: {created} created, {updated} updated, {unchanged} unchanged ({lib_id})")
+        removed = sorted(set(by_name) - {x["name"] for x in library_queries(lib)})
+        for name in removed:
+            request("DELETE", f"{sqlib}/queries/{q(by_name[name]['id'])}")
+        print(f"{lib['slug']}: {created} created, {updated} updated, {unchanged} unchanged, "
+              f"{len(removed)} deleted ({lib_id})")
     print(f"backend: {backend_id} -> {args.endpoint}")
     print("Restart sqlib to publish the tools at /mcp/{slug} and /tools/{slug}/{name}.")
 
@@ -289,8 +295,15 @@ def test(args):
         except HttpError:
             published = False
         print(f"-- {slug} ({lib['dir']}): tools {'published' if published else 'not published (restart sqlib)'}")
+        runs = []
         for query in library_queries(lib):
+            runs.append(query)
+            # A case runs the same query with other arguments and checks its row count.
+            runs += [dict(query, example=case["arguments"], case=case) for case in query["cases"]]
+        for query in runs:
             label = f"{lib['dir']}/{query['name']}.rq"
+            if "case" in query:
+                label += f" [{query['case']['label']}]"
             stored = by_name.get(query["name"])
             if stored is None:
                 failures.append((label, "not loaded"))
@@ -305,7 +318,10 @@ def test(args):
                 entry["rows"] = count_rows(result)
                 entry["execute"] = statistics.median(times)
                 entry["execute_max"] = max(times)
-                if entry["rows"] == 0:
+                expected = query.get("case", {}).get("rows")
+                if expected is not None and entry["rows"] != expected:
+                    problems.append(f"{entry['rows']} rows, expected {expected}")
+                elif entry["rows"] == 0:
                     problems.append("no rows")
             except HttpError as e:
                 problems.append(f"execute: {e}")
@@ -318,7 +334,7 @@ def test(args):
                         problems.append(f"tool route returned {tool_rows} rows, /execute {entry['rows']}")
                 except HttpError as e:
                     problems.append(f"tool: {e}")
-            if args.endpoint and lib["dir"] == "raw" and not problems:
+            if args.endpoint and lib["dir"] == "raw" and "case" not in query and not problems:
                 try:
                     form = urllib.parse.urlencode({"query": query["text"]}).encode()
                     result, times = timed(lambda: request("POST", args.endpoint, form, accept=accept,

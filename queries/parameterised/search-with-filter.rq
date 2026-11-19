@@ -1,9 +1,8 @@
-# Full-text search with a CQL2-JSON filter and a sort spec passed whole. ?filter is
-# a CQL2-JSON object and ?sort a JSON sort object or array; leave either out for
-# none. This is the general form of every luc:query in this library.
-#
-# The JSON structure of ?filter and ?sort is the caller's, so this query cannot check
-# it; the other queries here build the JSON themselves from typed parameters.
+# Full-text search with a CQL2-JSON filter and a sort spec. ?filter is a CQL2-JSON
+# object and ?sort a JSON sort object or array, each built by the caller; leave either
+# out for none. Pass "*" as ?text to let the filter alone select. The raw library
+# shows the filter shapes: equality, "in", ranges, "between", "like", "text_query",
+# same-child nested clauses and the spatial operators.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?score ?totalHits ?rank

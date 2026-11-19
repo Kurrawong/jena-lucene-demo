@@ -1,6 +1,9 @@
-# Facet counts for a search over the default fields. ?facetFields lists the fields
-# to count by IRI. ?filter is an optional CQL2-JSON object passed whole. ?maxValues
-# caps the values per field (0 for all) and ?minCount drops smaller counts.
+# Facet counts for a search over the default fields. ?facetField lists the fields to
+# count by IRI. ?filter is an optional CQL2-JSON object built by the caller, such as
+# the user's selections on a search page. ?maxValues caps the values per field (0 for
+# all) and ?minCount drops smaller counts. A field the filter selects on is counted
+# sideways, without its own selection; facet-counts-drilldown.rq counts under the
+# whole filter.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?field ?value ?count
