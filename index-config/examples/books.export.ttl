@@ -1,0 +1,42 @@
+<urn:example:shape:Book>
+  <http://www.w3.org/ns/shacl#property> _:b357f3783f8069a747406a5b46f68d3d, _:dd459ab579edc474a33bb5de7c158101 ;
+  <http://www.w3.org/ns/shacl#targetClass> <http://example.org/Book> .
+
+_:db3119709e31a014ab58bb4c4edc6f3e
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> ;
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <urn:example:shape:Book> .
+
+<urn:jena:lucene:field#authorName>
+  <urn:jena:lucene:index#multiValued> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
+  <urn:jena:lucene:index#facetable> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
+  <urn:jena:lucene:index#fieldType> <urn:jena:lucene:index#KeywordField> ;
+  <urn:jena:lucene:index#fieldName> "authorName" .
+
+<urn:jena:lucene:field#title>
+  <urn:jena:lucene:index#defaultSearch> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
+  <urn:jena:lucene:index#stored> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
+  <urn:jena:lucene:index#fieldType> <urn:jena:lucene:index#TextField> ;
+  <urn:jena:lucene:index#fieldName> "title" .
+
+_:e38e3e3fc9812cfd0b35e435686f52d
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> <http://www.w3.org/1999/02/22-rdf-syntax-ns#nil> ;
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://example.org/name> .
+
+_:f475239f98512342b5697222654b02df
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:e38e3e3fc9812cfd0b35e435686f52d ;
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://example.org/author> .
+
+_:b357f3783f8069a747406a5b46f68d3d
+  <http://www.w3.org/ns/shacl#path> _:f475239f98512342b5697222654b02df ;
+  <urn:jena:lucene:index#field> <urn:jena:lucene:field#authorName> .
+
+_:dd459ab579edc474a33bb5de7c158101
+  <http://www.w3.org/ns/shacl#path> <http://www.w3.org/2000/01/rdf-schema#label> ;
+  <urn:jena:lucene:index#field> <urn:jena:lucene:field#title> .
+
+<urn:example:index:books>
+  <http://jena.apache.org/text#shapes> _:db3119709e31a014ab58bb4c4edc6f3e ;
+  <http://jena.apache.org/text#storeValues> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> ;
+  <http://jena.apache.org/text#indexId> "books" ;
+  <http://jena.apache.org/text#directory> "mem" ;
+  <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://jena.apache.org/text#TextIndexShacl> .

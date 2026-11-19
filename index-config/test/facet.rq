@@ -1,0 +1,15 @@
+# Count the values of facet fields over the entities a search matches.
+# Every value, including each luc:facet argument, is a parameter.
+PREFIX luc: <urn:jena:lucene:index#>
+SELECT ?field ?value ?count
+WHERE {
+  VALUES ?indexSelector { UNDEF }
+  VALUES ?fieldSpec { UNDEF }
+  VALUES ?queryString { UNDEF }
+  VALUES ?facetFields { UNDEF }
+  VALUES ?cqlFilter { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  (?field ?value ?low ?high ?count) luc:facet (?indexSelector ?fieldSpec ?queryString ?facetFields ?cqlFilter ?maxValues ?minCount) .
+}
+ORDER BY ?field ?value

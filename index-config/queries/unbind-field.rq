@@ -1,0 +1,28 @@
+# unbind-field: remove every occurrence on a shape that feeds the given field,
+# with its path. The field definition stays. Every value is a parameter.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?shape sh:property ?occurrence .
+  ?occurrence ?occurrenceProperty ?occurrenceValue .
+  ?pathNode ?pathProperty ?pathValue .
+}
+WHERE {
+  VALUES ?shape { UNDEF }
+  VALUES ?field { UNDEF }
+  OPTIONAL {
+    ?shape sh:property ?occurrence .
+    ?occurrence idx:field ?field ;
+                ?occurrenceProperty ?occurrenceValue .
+    OPTIONAL {
+      ?occurrence sh:path ?path .
+      ?path (rdf:first|rdf:rest|sh:inversePath)* ?pathNode .
+      FILTER(isBlank(?pathNode))
+      ?pathNode ?pathProperty ?pathValue .
+    }
+  }
+  BIND(BOUND(?occurrence) AS ?ok_bound)
+  BIND(?ok_bound AS ?ok)
+  FILTER(?ok)
+}

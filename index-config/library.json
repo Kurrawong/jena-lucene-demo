@@ -1,0 +1,208 @@
+{
+  "library": {
+    "name": "Index definition builder",
+    "slug": "index-config",
+    "description": "Builds and checks a text:TextIndexShacl index definition for the Kurrawong/jena fork, and exports it as assembler RDF."
+  },
+  "backend": {
+    "name": "Index definitions",
+    "description": "Writable Oxigraph store that holds the index definitions built with this library.",
+    "backendType": "oxigraphMemory",
+    "oxigraphConfig": { "storeType": "memory", "mode": "durable", "sources": [] }
+  },
+  "queries": [
+    {
+      "file": "queries/put-index.rq",
+      "name": "put-index",
+      "description": "Create a text:TextIndexShacl index, or replace its directory, indexId and storeValues.",
+      "tool": {
+        "name": "put-index",
+        "description": "Create a SHACL-mode index definition, or replace its text:directory, text:indexId and text:storeValues. Call this first; then add-shape.",
+        "params": {
+          "index": { "kind": "iri", "required": true, "description": "IRI of the index resource" },
+          "directory": { "kind": "string", "required": true, "description": "text:directory: \"mem\" for in-memory, or a path" },
+          "indexId": { "kind": "string", "description": "text:indexId, the indexSelector token, such as \"default\"" },
+          "storeValues": { "kind": "boolean", "description": "text:storeValues" }
+        },
+        "refusals": {
+          "notOtherThing": "Refused: {index} is already used for something other than an index.",
+          "directory": "Refused: directory must be a non-empty string, such as \"mem\".",
+          "indexIdUnused": "Refused: another index already has text:indexId {indexId}."
+        }
+      }
+    },
+    {
+      "file": "queries/add-shape.rq",
+      "name": "add-shape",
+      "description": "Create a shape with a target class and append it to an index's text:shapes list.",
+      "tool": {
+        "name": "add-shape",
+        "description": "Create a SHACL shape for one class of entity and add it to the index's text:shapes list. Each shape is one document profile.",
+        "params": {
+          "index": { "kind": "iri", "required": true, "description": "IRI of an index made with put-index" },
+          "shape": { "kind": "iri", "required": true, "description": "IRI for the new shape" },
+          "targetClass": { "kind": "iri", "required": true, "description": "sh:targetClass: the class whose instances become documents" }
+        },
+        "refusals": {
+          "index": "Refused: {index} is not an index; create it with put-index.",
+          "shapeNew": "Refused: {shape} is already in use.",
+          "targetClass": "Refused: targetClass must be an IRI."
+        }
+      }
+    },
+    {
+      "file": "queries/add-target-class.rq",
+      "name": "add-target-class",
+      "description": "Give a shape a further sh:targetClass.",
+      "tool": {
+        "name": "add-target-class",
+        "description": "Add a further sh:targetClass to a shape, so instances of that class are indexed by the same profile.",
+        "params": {
+          "shape": { "kind": "iri", "required": true, "description": "IRI of a shape made with add-shape" },
+          "targetClass": { "kind": "iri", "required": true, "description": "sh:targetClass to add" }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "targetClass": "Refused: targetClass must be an IRI."
+        }
+      }
+    },
+    {
+      "file": "queries/put-field.rq",
+      "name": "put-field",
+      "description": "Create a canonical field, or replace all its properties.",
+      "tool": {
+        "name": "put-field",
+        "description": "Create a field, or replace every property of an existing one: a property left out is removed and takes the assembler default. A field carries no path; bind it to a shape with bind-field.",
+        "params": {
+          "field": { "kind": "iri", "required": true, "description": "Field IRI, used by queries, such as urn:jena:lucene:field#title" },
+          "fieldName": { "kind": "string", "required": true, "description": "idx:fieldName, the Lucene field name; unique in the graph" },
+          "fieldType": { "kind": "iri", "description": "idx:fieldType: idx:TextField (default), idx:KeywordField, idx:IntField, idx:LongField, idx:DoubleField, idx:TemporalField or idx:LatLonField, as full IRIs in urn:jena:lucene:index#" },
+          "stored": { "kind": "boolean", "description": "idx:stored (default true)" },
+          "indexed": { "kind": "boolean", "description": "idx:indexed (default true)" },
+          "facetable": { "kind": "boolean", "description": "idx:facetable (default false)" },
+          "sortable": { "kind": "boolean", "description": "idx:sortable (default false)" },
+          "multiValued": { "kind": "boolean", "description": "idx:multiValued (default false)" },
+          "defaultSearch": { "kind": "boolean", "description": "idx:defaultSearch (default false)" },
+          "storeLiteralMetadata": { "kind": "boolean", "description": "idx:storeLiteralMetadata; required true on idx:TemporalField" },
+          "analyzer": { "kind": "iri", "description": "idx:analyzer class: text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer or text:EdgeNGramAnalyzer, as full IRIs in http://jena.apache.org/text#" },
+          "queryAnalyzer": { "kind": "iri", "description": "idx:queryAnalyzer class, from the same list as analyzer" },
+          "normalizer": { "kind": "iri", "description": "idx:normalizer class, idx:KeywordField only, from the same list as analyzer" }
+        },
+        "refusals": {
+          "fieldIri": "Refused: field must be an IRI.",
+          "fieldName": "Refused: fieldName must be a non-empty string.",
+          "fieldType": "Refused: {fieldType} is not an idx:fieldType.",
+          "temporalMetadata": "Refused: an idx:TemporalField needs storeLiteralMetadata true.",
+          "normalizerKeyword": "Refused: normalizer is valid only on idx:KeywordField.",
+          "analyzerKnown": "Refused: analyzer, queryAnalyzer and normalizer must each be one of text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer.",
+          "fieldNameFree": "Refused: another field already has idx:fieldName {fieldName}.",
+          "selfBindable": "Refused: {field} is fed by idx:self, so it must stay idx:TextField or idx:KeywordField."
+        }
+      }
+    },
+    {
+      "file": "queries/bind-field.rq",
+      "name": "bind-field",
+      "description": "Add an occurrence to a shape that feeds a field from a path of one to three steps, or from the focus node.",
+      "tool": {
+        "name": "bind-field",
+        "description": "Feed a field on a shape: add an sh:property occurrence with a path of one to three predicate steps (path1, path2, path3; each may be inverse), or with self true for the entity IRI itself. For an alternative path, bind the field once per alternative.",
+        "params": {
+          "shape": { "kind": "iri", "required": true, "description": "IRI of a shape made with add-shape" },
+          "field": { "kind": "iri", "required": true, "description": "IRI of a field made with put-field" },
+          "path1": { "kind": "iri", "description": "First predicate of sh:path" },
+          "inverse1": { "kind": "boolean", "description": "Follow path1 backwards (sh:inversePath)" },
+          "path2": { "kind": "iri", "description": "Second predicate; makes sh:path a sequence" },
+          "inverse2": { "kind": "boolean", "description": "Follow path2 backwards" },
+          "path3": { "kind": "iri", "description": "Third predicate" },
+          "inverse3": { "kind": "boolean", "description": "Follow path3 backwards" },
+          "self": { "kind": "boolean", "description": "idx:self: index the focus node instead of a path; give no path1" },
+          "class": { "kind": "iri", "description": "sh:class: index only values of this class" },
+          "datatype": { "kind": "iri", "description": "sh:datatype: index only literals of this datatype" },
+          "nodeKind": { "kind": "iri", "description": "sh:nodeKind: sh:IRI, sh:BlankNode, sh:Literal, sh:BlankNodeOrIRI, sh:BlankNodeOrLiteral or sh:IRIOrLiteral" }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "field": "Refused: {field} is not defined; create it with put-field.",
+          "pathOrSelf": "Refused: give path1 or self true, not both and not neither.",
+          "pathOrder": "Refused: fill path1, then path2, then path3, without gaps.",
+          "inverseHasStep": "Refused: an inverse flag is set for a step that has no predicate.",
+          "selfType": "Refused: a field fed by self must be idx:TextField or idx:KeywordField.",
+          "nodeKind": "Refused: {nodeKind} is not a sh:nodeKind value."
+        }
+      }
+    },
+    {
+      "file": "queries/unbind-field.rq",
+      "name": "unbind-field",
+      "description": "Remove every occurrence on a shape that feeds a field.",
+      "tool": {
+        "name": "unbind-field",
+        "description": "Remove every occurrence on the shape that feeds the field, with its path. The field definition stays.",
+        "params": {
+          "shape": { "kind": "iri", "required": true, "description": "Shape IRI" },
+          "field": { "kind": "iri", "required": true, "description": "Field IRI" }
+        },
+        "refusals": {
+          "bound": "Refused: {shape} has no occurrence of {field}."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-field.rq",
+      "name": "remove-field",
+      "description": "Delete a field definition that no occurrence uses.",
+      "tool": {
+        "name": "remove-field",
+        "description": "Delete a field definition. Unbind it from every shape first.",
+        "params": {
+          "field": { "kind": "iri", "required": true, "description": "Field IRI" }
+        },
+        "refusals": {
+          "defined": "Refused: {field} is not defined.",
+          "unused": "Refused: {field} is still bound on a shape; call unbind-field first."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-shape.rq",
+      "name": "remove-shape",
+      "description": "Take a shape out of its index and delete it with its occurrences.",
+      "tool": {
+        "name": "remove-shape",
+        "description": "Remove a shape from its index's text:shapes list and delete it with its occurrences. Field definitions stay.",
+        "params": {
+          "shape": { "kind": "iri", "required": true, "description": "Shape IRI" }
+        },
+        "refusals": {
+          "listed": "Refused: {shape} is not in any index's text:shapes."
+        }
+      }
+    },
+    {
+      "file": "queries/check-definition.rq",
+      "name": "check-definition",
+      "description": "One row per breach of a rule the fork's SHACL index assembler enforces at load.",
+      "tool": {
+        "name": "check-definition",
+        "description": "List the problems that would stop Fuseki loading the index: one row per breach, with the rule, the node and a description. No rows means none of the checked rules is broken. Call before export-definition.",
+        "params": {
+          "index": { "kind": "iri", "description": "Index to check; every index when left out" }
+        }
+      }
+    },
+    {
+      "file": "queries/export-definition.rq",
+      "name": "export-definition",
+      "description": "The index definition as assembler RDF.",
+      "tool": {
+        "name": "export-definition",
+        "description": "Return the index, its shapes, occurrences and fields as assembler RDF, ready to sit beside a text:TextDataset in a Fuseki configuration.",
+        "params": {
+          "index": { "kind": "iri", "required": true, "description": "Index to export" }
+        }
+      }
+    }
+  ]
+}
