@@ -32,7 +32,7 @@ The site is one website with one header on every page:
 | Page | Path |
 | --- | --- |
 | Home, with the feature table | http://localhost:8180/ |
-| Index configuration: a form that builds a `text:shapes` definition (index, shapes, fields, bindings) with the index-config tools, shows its check and downloads a whole Fuseki configuration file for it | http://localhost:8180/index-config |
+| Index configuration: a form that builds a `text:shapes` definition (index, shapes, fields, bindings) with the index-config tools, shows its check and downloads a whole Fuseki configuration file for it. The index IRI is generated from its name as `urn:index:<slug>` until edited, and the Lucene index and the TDB2 dataset default to directories on disk | http://localhost:8180/index-config |
 | Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` and its designer open; `design=0` hides the designer, and `/search/design` redirects here | http://localhost:8180/search?scope=lucene |
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |

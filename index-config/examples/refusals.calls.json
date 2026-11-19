@@ -36,7 +36,7 @@
  {
   "tool": "add-shape",
   "arguments": {
-   "index": "urn:example:index:books",
+   "index": "urn:index:books",
    "shape": "urn:example:shape:Book",
    "targetClass": "http://example.org/Book"
   },

@@ -1,12 +1,12 @@
 [
-  { "tool": "put-index", "arguments": { "index": "urn:example:index:books", "directory": "mem", "indexId": "books", "storeValues": true } },
-  { "tool": "check-definition", "arguments": { "index": "urn:example:index:books" } },
-  { "tool": "add-shape", "arguments": { "index": "urn:example:index:books", "shape": "urn:example:shape:Book", "targetClass": "http://example.org/Book" } },
+  { "tool": "put-index", "arguments": { "index": "urn:index:books", "directory": "/fuseki/run/databases/books/lucene", "indexId": "books", "storeValues": true } },
+  { "tool": "check-definition", "arguments": { "index": "urn:index:books" } },
+  { "tool": "add-shape", "arguments": { "index": "urn:index:books", "shape": "urn:example:shape:Book", "targetClass": "http://example.org/Book" } },
   { "tool": "put-field", "arguments": { "field": "urn:jena:lucene:field#title", "fieldName": "title", "fieldType": "urn:jena:lucene:index#TextField", "stored": true, "defaultSearch": true } },
   { "tool": "put-field", "arguments": { "field": "urn:jena:lucene:field#authorName", "fieldName": "authorName", "fieldType": "urn:jena:lucene:index#KeywordField", "facetable": true, "multiValued": true } },
   { "tool": "bind-field", "arguments": { "shape": "urn:example:shape:Book", "field": "urn:jena:lucene:field#title", "path1": "http://www.w3.org/2000/01/rdf-schema#label" } },
   { "tool": "bind-field", "arguments": { "shape": "urn:example:shape:Book", "field": "urn:jena:lucene:field#authorName", "path1": "http://example.org/author", "path2": "http://example.org/name" } },
-  { "tool": "check-definition", "arguments": { "index": "urn:example:index:books" } },
-  { "tool": "export-definition", "arguments": { "index": "urn:example:index:books" } },
-  { "tool": "export-assembler", "arguments": { "index": "urn:example:index:books", "serviceName": "books", "dataFile": "file:///data/sample.ttl" } }
+  { "tool": "check-definition", "arguments": { "index": "urn:index:books" } },
+  { "tool": "export-definition", "arguments": { "index": "urn:index:books" } },
+  { "tool": "export-assembler", "arguments": { "index": "urn:index:books", "serviceName": "books", "dataFile": "file:///data/sample.ttl" } }
 ]
