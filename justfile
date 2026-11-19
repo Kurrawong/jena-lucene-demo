@@ -36,11 +36,11 @@ compose := "docker compose -p " + project + " --project-directory compose -f com
 seed := compose + " -f compose/compose.seed.yaml"
 
 # wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
-# Lucene page fixes), #5 (cursor paging) and #6 (shareable addresses, labelled hierarchy,
-# highlighting, `nav`, `lucene.fixed` and `lucene.pageSize`) and #7 (Browse on narrow windows,
-# no favicon request), stacked in that order. Its build links a sqlib
-# checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "32ee7dc6dfb16c931aa92fbf67b97cc36789a919"
+# Lucene page fixes), #5 (cursor paging), #6 (shareable addresses, labelled hierarchy,
+# highlighting, `nav`, `lucene.fixed`, `lucene.pageSize`), #7 (Browse on narrow windows, no
+# favicon request) and #8 (sideways counts from luc:facet, in one call), stacked in that
+# order. Its build links a sqlib checkout beside it for @sparql-query-lib/runtime.
+wrybill_rev := "e1af35b8f4172dc1e3577785ed63403d79d195a6"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
