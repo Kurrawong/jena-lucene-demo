@@ -4,11 +4,11 @@ Two [sqlib](https://github.com/recalcitrantsupplant/sqlib) query libraries for t
 
 | Directory | sqlib slug | Contents |
 | --- | --- | --- |
-| `raw/` | `luc-raw` | 44 queries with their values written in, one feature each |
-| `parameterised/` | `luc` | 24 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
+| `raw/` | `luc-raw` | 46 queries with their values written in, one feature each |
+| `parameterised/` | `luc` | 26 queries in which every value is a sqlib parameter; `tools.json` types each parameter and gives the example arguments the test uses |
 | `scripts/sqlib_libraries.py` | | Loads both libraries into sqlib, and runs and times every query |
 
-The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
+The queries cover `luc:query` (text, field restriction, Lucene syntax, CQL2-JSON filters, spatial filters, sorting, offset and cursor paging, `?totalHits` and `?rank`), `luc:facet` (flat, range, hierarchical and nested-hierarchy facets, sideways and drill-down counts), `luc:match`, `luc:nestedMatch`, `luc:fields`, `luc:config` and `luc:stats`. The first comment in each `.rq` file says what it shows. The fork's property functions are described in its SPARQL API reference, `docs/02-sparql-api.md` in the fork.
 
 ## Run it
 
@@ -42,7 +42,5 @@ None of the queries reads `rdfs:label`. A page that shows these results takes la
 
 ## Not covered
 
-- Sideways facet counts. The fork lists `DrillSideways` as future work, and the demo image (revision `3928057`) has no sideways option.
-- Cursor paging. `luc:query` pages by offset only; `25-paging-second-page.rq` and the `offset` parameters show it.
 - `luc:match` returning a typed or language-tagged literal. Every field that has such values is `idx:stored false` on the demo image, so `37-match-unstored-field.rq` shows the unbound `?value` instead.
 - `luc:nestedMatch` over the assay records of the fork's own demo queries. The demo image has no `analyte` field, so `38-nested-match-records.rq` uses qualified attributions.

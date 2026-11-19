@@ -79,7 +79,11 @@
       "name": "Commodity",
       "control": "terms",
       "source": {
-        "@type": "wb:DistinctValues"
+        "@type": "wb:ReferenceIndex",
+        "refField": "urn:jena:lucene:field#scheme",
+        "refValue": [
+          "http://example.org/mining/commodities"
+        ]
       }
     },
     {
@@ -106,7 +110,11 @@
       "name": "Operator",
       "control": "terms",
       "source": {
-        "@type": "wb:DistinctValues"
+        "@type": "wb:ReferenceIndex",
+        "refField": "urn:jena:lucene:field#scheme",
+        "refValue": [
+          "http://example.org/mining/operators"
+        ]
       }
     },
     {

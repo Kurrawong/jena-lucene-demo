@@ -23,6 +23,8 @@ export WRYBILL_ORIGIN := env("WRYBILL_ORIGIN", site)
 export SQLIB_SEED_PORT := env("SQLIB_SEED_PORT", "3000")
 seed_sqlib := "http://127.0.0.1:" + SQLIB_SEED_PORT
 export DEMO_CPUS := env("DEMO_CPUS", "0-9")
+# The fork's demo image, pinned: revision ff15690 is the first with sideways facet counts.
+export FUSEKI_IMAGE := env("FUSEKI_IMAGE", "ghcr.io/kurrawong/fuseki-lucene-shacl-demo:sha-ff15690")
 run := "taskset -c " + DEMO_CPUS + " nice -n 10"
 
 compose := "docker compose --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
@@ -30,7 +32,7 @@ seed := compose + " -f compose/compose.seed.yaml"
 
 # wrybill is built from a local checkout at this commit, which carries base-path support and
 # wrybill.json. Its build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "458811eb4f915bad76cc147ac8d6ff547dff5f9c"
+wrybill_rev := "9e9d8bb0180ffa2de309b20364653cff86c410d8"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
@@ -59,6 +61,7 @@ test:
 
 # Print the URLs the stack serves.
 open:
+    @echo "Start page     {{site}}/start/"
     @echo "Search app     {{site}}/demo"
     @echo "wrybill        {{site}}/wrybill/"
     @echo "SPARQL         {{site}}/mining/query"

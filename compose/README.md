@@ -4,6 +4,7 @@
 
 | Path | Served by | Notes |
 | --- | --- | --- |
+| `/start/` | Caddy, from `compose/start/` | Links to everything here and to the fork's documentation |
 | `/demo` | `ghcr.io/kurrawong/fuseki-lucene-shacl-demo` | The fork's faceted search app |
 | `/mining/query` | the same container | SPARQL query, including `luc:query` and `luc:facet` |
 | `/` | the same container | Fuseki UI. `/$/**` is closed by the image's `shiro.ini` apart from `/$/ping`, `/$/server` and `/$/stats` |

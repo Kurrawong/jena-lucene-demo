@@ -28,8 +28,9 @@ just up
 
 | URL | Serves |
 | --- | --- |
+| http://localhost:8080/start/ | A page that links everything below, the example queries for each feature, and the fork's documentation. The Fuseki UI keeps `/` |
 | http://localhost:8080/demo | The fork's faceted search app |
-| http://localhost:8080/wrybill/ | wrybill's Jena-Lucene search over the mining data, with the form from `wrybill/mining-search.jsonld`; **Edit form** opens its designer |
+| http://localhost:8080/wrybill/ | wrybill's Jena-Lucene search over the `instance` index, with the form from `wrybill/mining-search.jsonld`. The Commodity and Operator lists take their terms from the `reference` index. **Edit form** opens the designer |
 | http://localhost:8080/mining/query | SPARQL query |
 | http://localhost:8080/sqlib/ | sqlib, read-only; MCP at `/sqlib/mcp/luc`, `/sqlib/mcp/luc-raw` and `/sqlib/mcp/index-config` |
 
@@ -40,6 +41,29 @@ just up
 | `just down` | Stops the stack and keeps sqlib's volume |
 | `just reset` | Stops the stack and deletes its volumes |
 
-Settings come from the environment or `compose/.env`; [compose/example.env](compose/example.env) lists them. `HTTP_PORT` moves the site off 8080, and `SQLIB_SEED_PORT` moves the writable sqlib off 3000 while `up` runs. The containers run on CPUs 0 to 9 (`DEMO_CPUS`). [compose/README.md](compose/README.md) lists what each path serves and what is refused. [infra/README.md](infra/README.md) deploys the same stack to an Azure VM.
+The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet counts; `FUSEKI_IMAGE` changes it. Settings come from the environment or `compose/.env`; [compose/example.env](compose/example.env) lists them. `HTTP_PORT` moves the site off 8080, and `SQLIB_SEED_PORT` moves the writable sqlib off 3000 while `up` runs. The containers run on CPUs 0 to 9 (`DEMO_CPUS`). [compose/README.md](compose/README.md) lists what each path serves and what is refused. [infra/README.md](infra/README.md) deploys the same stack to an Azure VM.
 
-`just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers. The index-config tools write to an Oxigraph store held by sqlib, which a read-only sqlib still updates, so visitors to the stack share one store of index definitions.
+`just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers.
+
+The index-config MCP tools at `/sqlib/mcp/index-config` work against the read-only stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. So everyone who reaches the stack shares one store of index definitions, and `just test` empties it.
+
+### Where each feature is shown
+
+| Feature | wrybill | Example query in `queries/raw/` |
+| --- | --- | --- |
+| `luc:query` text search and ranking | Search box, Relevance | `01` |
+| Field restriction | Default fields menu | `02` |
+| CQL2-JSON filters | Ticked terms | `07`, `10` |
+| Ranges | Year, Depth | `08`, `09` |
+| Sorting | Relevance menu | `22` |
+| Total hit count | Hit count | `25` |
+| Offset paging | Pager | `25` |
+| Cursor paging | | `45` |
+| `luc:facet` flat | Type, Status | `26` |
+| Range facets | Year, Depth histograms | `29` |
+| Hierarchical facets | State ▸ Commodity | `31`, `32` |
+| Sideways counts | A ticked list keeps its other terms | `46` |
+| `luc:match` | Matched fields on each card | `35` |
+| `luc:config` | Indexes | `40`, `42` |
+
+The start page links each example query to sqlib's tool route, which returns its results. wrybill computes a list's sideways counts with one `luc:facet` call per list, so the counts on the page do not show which mode the server used; `46-facet-sideways.rq` runs both modes.

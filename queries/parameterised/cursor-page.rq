@@ -1,0 +1,14 @@
+# One page of a search, paged by cursor. ?after is "*" for the first page, then the
+# ?cursor of the last hit shown. ?rank continues across pages.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?rank ?cursor
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?after { UNDEF }
+  (?hit ?entity ?score ?totalHits ?rank ?cursor)
+    luc:query (?index "default" ?text "" "" ?pageSize 0 ?after) .
+}
+ORDER BY ?rank

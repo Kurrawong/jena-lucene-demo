@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jena SHACL search</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f4; --fg: #1b1b1a; --muted: #5f5f5a; --line: #dcdcd6; --link: #2747c4; --code: #ecece7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #a3a39c; --line: #34342f; --link: #93a8ff; --code: #22221f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 32px 0 8px; }
+  .sub { color: var(--muted); margin: 0; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+  code { font: .85rem ui-monospace, "SF Mono", Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-top: 1px solid var(--line); }
+  th { font-weight: 500; white-space: nowrap; }
+  td a + a { margin-left: 12px; }
+  .docs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  thead th { border-top: 0; color: var(--muted); font-size: .8rem; font-weight: 600; }
+  @media (max-width: 560px) {
+    .features thead { display: none; }
+    .features tr { display: block; padding: 6px 0; border-top: 1px solid var(--line); }
+    .features th, .features td { display: block; border: 0; padding: 2px 0; white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Jena SHACL search</h1>
+  <p class="sub"><a href="https://github.com/Kurrawong/jena">Kurrawong/jena</a> · mining dataset · read-only</p>
+
+  <h2>Search</h2>
+  <table>
+    <tr><th><a href="/wrybill/search?scope=lucene" title="Edit form opens the designer">wrybill</a></th><td>Search page and form designer</td></tr>
+    <tr><th><a href="/demo">Search Tester</a></th><td>The fork's demo app</td></tr>
+  </table>
+
+  <h2>SPARQL</h2>
+  <table>
+    <tr><th><a href="/">Fuseki</a></th><td>Fuseki UI</td></tr>
+    <tr><th>Endpoint</th><td><code>/mining/query</code></td></tr>
+  </table>
+
+  <h2>Query libraries</h2>
+  <table>
+    <thead><tr><th>Library</th><th>MCP</th><th>Tools</th></tr></thead>
+    <tr><th>Raw</th><td><code>/sqlib/mcp/luc-raw</code></td><td><a href="/sqlib/tools/luc-raw/openapi.json">OpenAPI</a></td></tr>
+    <tr><th>Parameterised</th><td><code>/sqlib/mcp/luc</code></td><td><a href="/sqlib/tools/luc/openapi.json">OpenAPI</a></td></tr>
+    <tr><th>Index configuration</th><td><code>/sqlib/mcp/index-config</code></td><td><a href="/sqlib/tools/index-config/openapi.json">OpenAPI</a></td></tr>
+  </table>
+
+  <h2>Features</h2>
+  <table class="features">
+    <thead><tr><th>Feature</th><th>wrybill</th><th>Example query</th></tr></thead>
+    <tr><th><code>luc:query</code> text, ranking</th><td>Search box, Relevance</td><td><a href="/sqlib/tools/luc-raw/01-text-search">01</a></td></tr>
+    <tr><th>Field restriction</th><td>Default fields</td><td><a href="/sqlib/tools/luc-raw/02-field-restricted-search">02</a></td></tr>
+    <tr><th>Filters (CQL2-JSON)</th><td>Lists</td><td><a href="/sqlib/tools/luc-raw/07-filter-in">07</a><a href="/sqlib/tools/luc-raw/10-filter-or-not">10</a></td></tr>
+    <tr><th>Ranges</th><td>Year, Depth</td><td><a href="/sqlib/tools/luc-raw/08-filter-numeric-range">08</a><a href="/sqlib/tools/luc-raw/09-filter-date-between">09</a></td></tr>
+    <tr><th>Sorting</th><td>Relevance menu</td><td><a href="/sqlib/tools/luc-raw/22-sort-descending">22</a></td></tr>
+    <tr><th>Total hits</th><td>Hit count</td><td><a href="/sqlib/tools/luc-raw/25-paging-second-page">25</a></td></tr>
+    <tr><th>Offset paging</th><td>Pager</td><td><a href="/sqlib/tools/luc-raw/25-paging-second-page">25</a></td></tr>
+    <tr><th>Cursor paging</th><td></td><td><a href="/sqlib/tools/luc-raw/45-cursor-paging">45</a></td></tr>
+    <tr><th><code>luc:facet</code> flat</th><td>Type, Status</td><td><a href="/sqlib/tools/luc-raw/26-facet-flat">26</a></td></tr>
+    <tr><th>Range facets</th><td>Year, Depth</td><td><a href="/sqlib/tools/luc-raw/29-facet-numeric-ranges">29</a></td></tr>
+    <tr><th>Hierarchical facets</th><td>State ▸ Commodity</td><td><a href="/sqlib/tools/luc-raw/31-facet-hierarchy-top-level">31</a><a href="/sqlib/tools/luc-raw/32-facet-hierarchy-drill-down">32</a></td></tr>
+    <tr><th>Sideways counts</th><td>Status, Type</td><td><a href="/sqlib/tools/luc-raw/46-facet-sideways">46</a></td></tr>
+    <tr><th><code>luc:match</code></th><td>Matched fields on each card</td><td><a href="/sqlib/tools/luc-raw/35-match-details">35</a></td></tr>
+    <tr><th><code>luc:config</code></th><td>Indexes</td><td><a href="/sqlib/tools/luc-raw/40-config-fields">40</a><a href="/sqlib/tools/luc-raw/42-config-construct">42</a></td></tr>
+  </table>
+
+  <h2>Documentation</h2>
+  <ul class="docs">
+    <li><a href="https://github.com/Kurrawong/jena/blob/main/docs/01-user-guide.md">User guide</a></li>
+    <li><a href="https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md">SPARQL API</a></li>
+    <li><a href="https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md">Configuration</a></li>
+    <li><a href="https://github.com/Kurrawong/jena/tree/main/docs">All documents</a></li>
+  </ul>
+</main>
+</body>
+</html>

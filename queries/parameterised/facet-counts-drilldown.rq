@@ -1,0 +1,16 @@
+# Facet counts under the whole filter, for charts and summaries of the result set:
+# a field the filter selects on keeps only its selected values. ?filter is a
+# CQL2-JSON filter, or "" for none. facet-counts.rq counts sideways, the default.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?facetField { UNDEF }
+  VALUES ?filter { UNDEF }
+  BIND(CONCAT('["', STR(?facetField), '"]') AS ?fields)
+  (?field ?value ?low ?high ?count)
+    luc:facet (?index "default" ?text ?fields ?filter 20 1 "drilldown") .
+}
+ORDER BY DESC(?count)

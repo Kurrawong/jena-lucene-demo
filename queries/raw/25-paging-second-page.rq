@@ -1,6 +1,6 @@
 # Offset paging: the second page of ten boreholes sorted by depth. ?rank continues
-# from 10, and ?totalHits gives the number of pages. The fork pages by offset only;
-# Lucene collects offset + limit hits, so a deep page costs more than a shallow one.
+# from 10, and ?totalHits gives the number of pages. Lucene collects offset + limit
+# hits, so a deep page costs more than a shallow one; 45-cursor-paging.rq does not.
 PREFIX luc: <urn:jena:lucene:index#>
 
 SELECT ?entity ?totalHits ?rank

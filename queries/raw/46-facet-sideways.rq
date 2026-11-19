@@ -1,0 +1,25 @@
+# Sideways and drill-down counts for the same filter, status = Historical. Sideways,
+# the default, counts the status field without its own selection, so every status
+# keeps its count and can be added to the selection. Drill-down counts under the
+# full filter, so only Historical is left. The eighth argument chooses the mode.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?mode ?value ?count
+WHERE {
+  {
+    (?field ?value ?low ?high ?count)
+      luc:facet ("instance" "default" "*" '["urn:jena:lucene:field#status"]'
+                 '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'
+                 10 1 "sideways") .
+    BIND("sideways" AS ?mode)
+  }
+  UNION
+  {
+    (?field ?value ?low ?high ?count)
+      luc:facet ("instance" "default" "*" '["urn:jena:lucene:field#status"]'
+                 '{"op":"=","args":[{"property":"urn:jena:lucene:field#status"},"http://example.org/mining/status/Historical"]}'
+                 10 1 "drilldown") .
+    BIND("drilldown" AS ?mode)
+  }
+}
+ORDER BY ?mode DESC(?count)

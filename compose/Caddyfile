@@ -6,6 +6,13 @@
 		reverse_proxy sqlib:3000
 	}
 
+	# The landing page, mounted from compose/start/. The Fuseki UI keeps /.
+	redir /start /start/
+	handle_path /start/* {
+		root * /srv/start
+		file_server
+	}
+
 	# Static wrybill build, mounted from compose/wrybill/.
 	redir /wrybill /wrybill/
 	handle_path /wrybill/* {
