@@ -1,0 +1,26 @@
+# Range facet counts on one numeric field. ?boundaries are the bucket edges in any
+# order; the query sorts them. The first and last buckets are open-ended.
+#
+# The open ends are written into the query as null: a parameter cannot carry a JSON
+# null, so a closed-ended first or last bucket needs a different query.
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?field ?low ?high ?count
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?rangeField { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  {
+    SELECT (CONCAT('[null,', GROUP_CONCAT(STR(?edge); separator=','), ',null]') AS ?ranges)
+    WHERE {
+      { SELECT (xsd:decimal(?boundary) AS ?edge) WHERE { VALUES ?boundary { UNDEF } } ORDER BY ?edge }
+    }
+  }
+  BIND(CONCAT('[{"field":"', STR(?rangeField), '","ranges":', ?ranges, '}]') AS ?facets)
+  (?field ?value ?low ?high ?count)
+    luc:facet (?index "default" ?text ?facets "" ?maxValues ?minCount) .
+}
+ORDER BY ?low

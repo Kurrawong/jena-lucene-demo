@@ -1,0 +1,12 @@
+# Drill down one level in the state_commodity hierarchy: a filter on the first level
+# (state = WA) makes the same request return the commodities within WA.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  (?field ?value ?low ?high ?count)
+    luc:facet ("instance" "default" "*" '["state_commodity"]'
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/WA"]}'
+               20 1) .
+}
+ORDER BY DESC(?count)

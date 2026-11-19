@@ -1,0 +1,22 @@
+# Full-text search, one page at a time. ?text is a Lucene classic query string.
+# ?fields optionally names the fields to search by IRI; with none, the index's
+# default search fields are searched. Returns each hit's relevance score, the total
+# number of hits and the hit's rank.
+#
+# "default" is the luc:query keyword for the default search fields, not a value.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?rank
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  {
+    SELECT (IF(COUNT(?field) = 0, "default",
+               CONCAT('["', GROUP_CONCAT(STR(?field); separator='","'), '"]')) AS ?fieldSpec)
+    WHERE { VALUES ?field { UNDEF } }
+  }
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query (?index ?fieldSpec ?text "" "" ?pageSize ?offset) .
+}

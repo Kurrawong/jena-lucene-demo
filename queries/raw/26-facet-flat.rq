@@ -1,0 +1,14 @@
+# Flat facet counts for a search: how the hits for "copper" divide among
+# commodities, states and operators. Flat facet rows bind ?value and leave ?low and
+# ?high unbound. The last two arguments are the maximum values per field and the
+# minimum count.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  (?field ?value ?low ?high ?count)
+    luc:facet ("instance" "default" "copper"
+               '["urn:jena:lucene:field#commodity","urn:jena:lucene:field#state","urn:jena:lucene:field#operator"]'
+               "" 10 1) .
+}
+ORDER BY ?field DESC(?count)

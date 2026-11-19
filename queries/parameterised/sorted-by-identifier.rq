@@ -1,0 +1,22 @@
+# Entities of one type sorted by the value of their identifier of one type, using a
+# nested sort selector. The selector chooses which identifier supplies the sort key;
+# entities without an identifier of that type are kept and placed last.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?rank
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?entityType { UNDEF }
+  VALUES ?identifierType { UNDEF }
+  VALUES ?order { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]}') AS ?filter)
+  BIND(CONCAT('{"field":"urn:jena:lucene:field#identifierValueExact",',
+              '"selector":{"field":"urn:jena:lucene:field#identifierType","eq":"',
+                REPLACE(REPLACE(STR(?identifierType), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"},',
+              '"order":"', REPLACE(REPLACE(STR(?order), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '",',
+              '"missing":"last"}') AS ?sortSpec)
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query (?index "default" "*" ?filter ?sortSpec ?pageSize ?offset) .
+}

@@ -1,0 +1,12 @@
+# Text search narrowed by a CQL2-JSON equality filter on a keyword field: copper
+# entities in Queensland. The filter restricts the result set and does not affect
+# the score.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "copper"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#state"},"http://example.org/mining/state/QLD"]}'
+               "" 10 0) .
+}

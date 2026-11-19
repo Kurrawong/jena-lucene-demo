@@ -1,0 +1,12 @@
+# Two clauses on one idx:nested block (qualified identifiers) are matched against
+# the same child record: an entity is returned only when ONE of its identifiers has
+# type "company" AND value "Bellbird".
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierType"},"company"]},{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierValueExact"},"Bellbird"]}]}'
+               "" 10 0) .
+}

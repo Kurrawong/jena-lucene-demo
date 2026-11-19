@@ -1,0 +1,12 @@
+# Same-child filter mixing an exact type with an edge-n-gram text match: entities
+# with an "mnumber" identifier whose value starts with "bro". text_query lowercases
+# through the field's analyzer, so case does not matter.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"and","args":[{"op":"=","args":[{"property":"urn:jena:lucene:field#identifierType"},"mnumber"]},{"op":"text_query","args":[{"property":"urn:jena:lucene:field#identifierValueText"},"bro"]}]}'
+               "" 10 0) .
+}

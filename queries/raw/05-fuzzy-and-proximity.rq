@@ -1,0 +1,9 @@
+# A fuzzy term (one edit away, so the misspelling "coper" finds "copper") OR'd with
+# a proximity phrase (the two words within three positions of each other).
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" 'coper~1 OR "drilling results"~3' "" "" 10 0) .
+}

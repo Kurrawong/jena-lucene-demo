@@ -1,0 +1,23 @@
+# Facet counts for a search restricted to one or more states: the counts a search
+# page shows after the user selects states.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  {
+    SELECT (CONCAT('["', GROUP_CONCAT(STR(?facetField); separator='","'), '"]') AS ?facets)
+    WHERE { VALUES ?facetField { UNDEF } }
+  }
+  {
+    SELECT (CONCAT('{"op":"in","args":[{"property":"urn:jena:lucene:field#state"},["',
+                   GROUP_CONCAT(STR(?state); separator='","'), '"]]}') AS ?filter)
+    WHERE { VALUES ?state { UNDEF } }
+  }
+  (?field ?value ?low ?high ?count)
+    luc:facet (?index "default" ?text ?facets ?filter ?maxValues ?minCount) .
+}
+ORDER BY ?field DESC(?count)

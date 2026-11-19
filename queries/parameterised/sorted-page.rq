@@ -1,0 +1,20 @@
+# One page of the entities of one type, sorted on any sortable field. ?order is
+# "asc" or "desc". Entities with no value for the field come last. Page with
+# ?offset; ?totalHits gives the number of pages.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits ?rank
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?entityType { UNDEF }
+  VALUES ?sortField { UNDEF }
+  VALUES ?order { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]}') AS ?filter)
+  BIND(CONCAT('{"field":"', STR(?sortField), '","order":"',
+              REPLACE(REPLACE(STR(?order), '\\\\', '\\\\\\\\'), '"', '\\\\"'),
+              '","missing":"last"}') AS ?sortSpec)
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query (?index "default" "*" ?filter ?sortSpec ?pageSize ?offset) .
+}

@@ -1,0 +1,13 @@
+# Offset paging: the second page of ten boreholes sorted by depth. ?rank continues
+# from 10, and ?totalHits gives the number of pages. The fork pages by offset only;
+# Lucene collects offset + limit hits, so a deep page costs more than a shallow one.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits ?rank
+WHERE {
+  (?hit ?entity ?score ?totalHits ?rank)
+    luc:query ("instance" "default" "*"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"http://example.org/mining/Borehole"]}'
+               '{"field":"urn:jena:lucene:field#depth","order":"asc"}'
+               10 10) .
+}

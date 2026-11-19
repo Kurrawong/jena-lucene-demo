@@ -1,0 +1,13 @@
+# luc:match reports, for each hit, which field the text query matched and the
+# stored value it matched. It joins to luc:query through ?hit, and is computed only
+# when a query asks for it.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?field ?value
+WHERE {
+  (?hit ?entity ?score)
+    luc:query ("instance" '["urn:jena:lucene:field#title","urn:jena:lucene:field#description"]'
+               "copper" "" "" 10 0) .
+  (?hit ?field ?value) luc:match () .
+}
+ORDER BY DESC(?score)

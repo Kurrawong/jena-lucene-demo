@@ -1,0 +1,10 @@
+# A hierarchical facet requested by its dimension name. With no filter on the first
+# level, the state_commodity hierarchy returns its top level: counts per state.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  (?field ?value ?low ?high ?count)
+    luc:facet ("instance" "default" "*" '["state_commodity"]' "" 20 1) .
+}
+ORDER BY DESC(?count)

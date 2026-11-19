@@ -8,7 +8,7 @@ Demonstrations of the SHACL entity indexing and faceted search in [Kurrawong/jen
 | --- | --- |
 | `infra/` | Bicep for the Azure VM that hosts the read-only example |
 | `compose/` | The docker compose file and Caddy configuration, used on the VM and locally |
-| `queries/raw/` | Example SPARQL queries with their values written in |
+| `queries/raw/` | Example SPARQL queries with their values written in. [queries/README.md](queries/README.md) says how to load and test them |
 | `queries/parameterised/` | The same kinds of query as sqlib parameterised queries |
 | `index-config/` | A sqlib library that builds and validates a `text:shapes` index definition |
 | `tutorial/` | From an index definition to a search page |

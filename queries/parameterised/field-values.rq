@@ -1,0 +1,15 @@
+# One stored field's values for a page of entities of one type, read from the index
+# with luc:fields and not from the graph.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?value
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?entityType { UNDEF }
+  VALUES ?valueField { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"=","args":[{"property":"urn:jena:lucene:field#entityType"},"', STR(?entityType), '"]}') AS ?filter)
+  (?hit ?entity) luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+  (?hit ?valueField ?value) luc:fields () .
+}

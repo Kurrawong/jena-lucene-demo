@@ -1,0 +1,12 @@
+# Filter on a field indexed through a SHACL sequence path (ex:authoredBy/ex:name):
+# reports by one author, although the author's name is a property of the author
+# and not of the report.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"=","args":[{"property":"urn:jena:lucene:field#authorName"},"Dr Sarah Jones"]}'
+               "" 10 0) .
+}

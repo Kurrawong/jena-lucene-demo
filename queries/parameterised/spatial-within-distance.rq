@@ -1,0 +1,19 @@
+# Entities whose geometry lies within a distance in metres of a point (CQL2
+# s_dwithin, an extension to the standard).
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?longitude { UNDEF }
+  VALUES ?latitude { UNDEF }
+  VALUES ?metres { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"s_dwithin","args":[{"property":"urn:jena:lucene:field#location"},',
+              '{"type":"Point","coordinates":[', STR(xsd:decimal(?longitude)), ',', STR(xsd:decimal(?latitude)), ']},',
+              STR(xsd:decimal(?metres)), ']}') AS ?filter)
+  (?hit ?entity ?score ?totalHits)
+    luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+}

@@ -1,0 +1,21 @@
+# Facet counts for a search over the default fields. ?facetFields lists the fields
+# to count by IRI. ?filter is an optional CQL2-JSON object passed whole. ?maxValues
+# caps the values per field (0 for all) and ?minCount drops smaller counts.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?text { UNDEF }
+  VALUES ?filter { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  {
+    SELECT (CONCAT('["', GROUP_CONCAT(STR(?facetField); separator='","'), '"]') AS ?facets)
+    WHERE { VALUES ?facetField { UNDEF } }
+  }
+  BIND(COALESCE(?filter, "") AS ?cql)
+  (?field ?value ?low ?high ?count)
+    luc:facet (?index "default" ?text ?facets ?cql ?maxValues ?minCount) .
+}
+ORDER BY ?field DESC(?count)

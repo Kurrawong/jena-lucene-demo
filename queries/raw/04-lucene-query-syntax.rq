@@ -1,0 +1,10 @@
+# The query string uses Lucene's classic syntax: a phrase, a required term (+),
+# an excluded term (-) and a prefix wildcard. This finds gold reports that mention
+# production and do not mention exploration.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" '+gold +produc* -exploration' "" "" 10 0) .
+}

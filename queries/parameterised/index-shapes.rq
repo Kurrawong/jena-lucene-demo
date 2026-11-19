@@ -1,0 +1,15 @@
+# The SHACL shapes of an index: each shape's target class, and the path that feeds
+# each of its fields.
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX sh:  <http://www.w3.org/ns/shacl#>
+
+SELECT ?shape ?class ?field ?path
+WHERE {
+  VALUES ?index { UNDEF }
+  (?shape sh:targetClass ?class) luc:config (?index) .
+  (?shape sh:property ?occurrence) luc:config (?index) .
+  (?occurrence idx:field ?field) luc:config (?index) .
+  (?occurrence sh:path ?path) luc:config (?index) .
+}
+ORDER BY ?shape ?field

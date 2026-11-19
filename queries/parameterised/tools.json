@@ -1,0 +1,249 @@
+{
+  "search": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "field": {"kind": "iri", "list": true, "description": "Field IRIs to search; none for the default fields"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "copper", "field": ["urn:jena:lucene:field#title"], "pageSize": 10, "offset": 0}
+  },
+  "search-with-filter": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "filter": {"kind": "string", "description": "CQL2-JSON object"},
+      "sort": {"kind": "string", "description": "JSON sort object or array"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {
+      "index": "instance",
+      "text": "copper",
+      "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"urn:jena:lucene:field#state\"},\"http://example.org/mining/state/QLD\"]}",
+      "sort": "{\"field\":\"urn:jena:lucene:field#year\",\"order\":\"desc\"}",
+      "pageSize": 10,
+      "offset": 0
+    }
+  },
+  "search-in-states": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "state": {"kind": "iri", "list": true, "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "gold", "state": ["http://example.org/mining/state/TAS", "http://example.org/mining/state/VIC"], "pageSize": 10, "offset": 0}
+  },
+  "published-between": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "entityType": {"kind": "iri", "required": true},
+      "from": {"kind": "date", "required": true},
+      "to": {"kind": "date", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "entityType": "http://example.org/mining/MiningReport", "from": "2023-01-01", "to": "2024-12-31", "pageSize": 10, "offset": 0}
+  },
+  "deeper-than": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "entityType": {"kind": "iri", "required": true},
+      "minDepth": {"kind": "integer", "required": true, "description": "Metres"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "entityType": "http://example.org/mining/Borehole", "minDepth": 400, "pageSize": 10, "offset": 0}
+  },
+  "sorted-page": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "entityType": {"kind": "iri", "required": true},
+      "sortField": {"kind": "iri", "required": true, "description": "A sortable field"},
+      "order": {"kind": "string", "required": true, "description": "asc or desc"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "entityType": "http://example.org/mining/Borehole", "sortField": "urn:jena:lucene:field#depth", "order": "desc", "pageSize": 10, "offset": 10}
+  },
+  "sorted-by-identifier": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "entityType": {"kind": "iri", "required": true},
+      "identifierType": {"kind": "string", "required": true},
+      "order": {"kind": "string", "required": true, "description": "asc or desc"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "entityType": "http://example.org/mining/MiningReport", "identifierType": "company", "order": "asc", "pageSize": 10, "offset": 0}
+  },
+  "spatial-bbox": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "relation": {"kind": "string", "required": true, "description": "s_intersects, s_within, s_contains or s_disjoint"},
+      "west": {"kind": "decimal", "required": true},
+      "south": {"kind": "decimal", "required": true},
+      "east": {"kind": "decimal", "required": true},
+      "north": {"kind": "decimal", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "relation": "s_within", "west": 120.5, "south": -31.5, "east": 122.5, "north": -30.0, "pageSize": 20, "offset": 0}
+  },
+  "spatial-within-distance": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "longitude": {"kind": "decimal", "required": true},
+      "latitude": {"kind": "decimal", "required": true},
+      "metres": {"kind": "decimal", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "longitude": 121.60, "latitude": -30.95, "metres": 60000, "pageSize": 20, "offset": 0}
+  },
+  "attribution-records": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "role": {"kind": "string", "required": true},
+      "agent": {"kind": "string", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "role": "Principal Investigator", "agent": "Dr Sarah Jones", "pageSize": 10, "offset": 0}
+  },
+  "identifier-exact": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "identifierType": {"kind": "string", "required": true},
+      "identifierValue": {"kind": "string", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "identifierType": "company", "identifierValue": "Bellbird", "pageSize": 10, "offset": 0}
+  },
+  "identifier-typeahead": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "identifierType": {"kind": "string", "required": true},
+      "prefix": {"kind": "string", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "identifierType": "mnumber", "prefix": "bro", "pageSize": 10, "offset": 0}
+  },
+  "author-name-like": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "pattern": {"kind": "string", "required": true, "description": "CQL2 like pattern"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "pattern": "Prof %", "pageSize": 10, "offset": 0}
+  },
+  "facet-counts": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "facetField": {"kind": "iri", "list": true, "required": true},
+      "filter": {"kind": "string", "description": "CQL2-JSON object"},
+      "maxValues": {"kind": "integer", "required": true, "description": "0 for all"},
+      "minCount": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "copper", "facetField": ["urn:jena:lucene:field#commodity", "urn:jena:lucene:field#state", "urn:jena:lucene:field#operator"], "maxValues": 10, "minCount": 1}
+  },
+  "facet-counts-in-states": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "facetField": {"kind": "iri", "list": true, "required": true},
+      "state": {"kind": "iri", "list": true, "required": true},
+      "maxValues": {"kind": "integer", "required": true, "description": "0 for all"},
+      "minCount": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "gold", "facetField": ["urn:jena:lucene:field#operator", "urn:jena:lucene:field#commodity"], "state": ["http://example.org/mining/state/WA"], "maxValues": 10, "minCount": 1}
+  },
+  "range-facet": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "rangeField": {"kind": "iri", "required": true, "description": "A numeric facetable field"},
+      "boundary": {"kind": "decimal", "list": true, "required": true},
+      "maxValues": {"kind": "integer", "required": true, "description": "0 for all"},
+      "minCount": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "*", "rangeField": "urn:jena:lucene:field#year", "boundary": [2020, 2000, 1990], "maxValues": 0, "minCount": 0}
+  },
+  "hierarchy-facet": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "dimension": {"kind": "string", "required": true, "description": "Hierarchy dimension name or IRI"},
+      "parentField": {"kind": "iri", "description": "The hierarchy's first-level field"},
+      "parent": {"kind": "term", "description": "A first-level value to drill into"},
+      "maxValues": {"kind": "integer", "required": true, "description": "0 for all"},
+      "minCount": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "*", "dimension": "state_commodity", "parentField": "urn:jena:lucene:field#state", "parent": {"iri": "http://example.org/mining/state/WA"}, "maxValues": 20, "minCount": 1}
+  },
+  "search-page": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "facetField": {"kind": "iri", "list": true, "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true},
+      "maxValues": {"kind": "integer", "required": true, "description": "0 for all"},
+      "minCount": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "iron ore", "facetField": ["urn:jena:lucene:field#state", "urn:jena:lucene:field#status"], "pageSize": 10, "offset": 0, "maxValues": 10, "minCount": 1}
+  },
+  "match-details": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "searchField": {"kind": "iri", "list": true, "description": "Field IRIs to search; none for the default fields"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "copper", "searchField": ["urn:jena:lucene:field#title", "urn:jena:lucene:field#description"], "pageSize": 10, "offset": 0}
+  },
+  "match-in-field": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "text": {"kind": "string", "required": true, "description": "Lucene classic query string"},
+      "matchField": {"kind": "iri", "required": true},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "text": "copper", "matchField": "urn:jena:lucene:field#title", "pageSize": 10, "offset": 0}
+  },
+  "field-values": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "entityType": {"kind": "iri", "required": true},
+      "valueField": {"kind": "iri", "required": true, "description": "A stored root field"},
+      "pageSize": {"kind": "integer", "required": true},
+      "offset": {"kind": "integer", "required": true}
+    },
+    "example": {"index": "instance", "entityType": "http://example.org/mining/Site", "valueField": "urn:jena:lucene:field#title", "pageSize": 20, "offset": 0}
+  },
+  "index-fields": {
+    "params": {"index": {"kind": "string", "required": true}},
+    "example": {"index": "instance"}
+  },
+  "index-shapes": {
+    "params": {"index": {"kind": "string", "required": true}},
+    "example": {"index": "instance"}
+  },
+  "index-stats": {
+    "params": {
+      "index": {"kind": "string", "required": true},
+      "1": {"kind": "integer", "description": "Rows per page"},
+      "2": {"kind": "integer", "description": "Rows to skip"}
+    },
+    "example": {"index": "instance", "1": 20, "2": 0}
+  }
+}

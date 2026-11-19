@@ -1,0 +1,11 @@
+# A GeoJSON query polygon with an interior ring. Geometries inside the hole do not
+# match: remove the second ring and two more sites are returned.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" "default" "*"
+               '{"op":"s_intersects","args":[{"property":"urn:jena:lucene:field#location"},{"type":"Polygon","coordinates":[[[121.40,-31.30],[121.80,-31.30],[121.80,-30.70],[121.40,-30.70],[121.40,-31.30]],[[121.60,-31.25],[121.72,-31.25],[121.72,-31.15],[121.60,-31.15],[121.60,-31.25]]]}]}'
+               "" 20 0) .
+}

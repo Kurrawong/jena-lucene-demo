@@ -1,0 +1,16 @@
+# Entities whose author name matches a CQL2 "like" pattern, where % matches any run
+# of characters and _ one character. The author name reaches the report through a
+# SHACL sequence path.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?pattern { UNDEF }
+  VALUES ?pageSize { UNDEF }
+  VALUES ?offset { UNDEF }
+  BIND(CONCAT('{"op":"like","args":[{"property":"urn:jena:lucene:field#authorName"},"',
+              REPLACE(REPLACE(STR(?pattern), '\\\\', '\\\\\\\\'), '"', '\\\\"'), '"]}') AS ?filter)
+  (?hit ?entity ?score ?totalHits)
+    luc:query (?index "default" "*" ?filter "" ?pageSize ?offset) .
+}

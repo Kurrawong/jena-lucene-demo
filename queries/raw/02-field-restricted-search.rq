@@ -1,0 +1,10 @@
+# Search one field only. The second argument names the field by IRI, so "copper"
+# is matched against titles and not descriptions; compare ?totalHits with
+# 01-text-search.rq.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (?hit ?entity ?score ?totalHits)
+    luc:query ("instance" '["urn:jena:lucene:field#title"]' "copper" "" "" 10 0) .
+}

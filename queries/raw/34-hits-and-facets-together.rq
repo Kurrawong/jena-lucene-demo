@@ -1,0 +1,15 @@
+# One request for a search page: a page of hits and the facet counts for the same
+# search, joined by UNION. Both property functions share one Lucene execution, and
+# the result has hit rows plus facet rows, not their cross product.
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?field ?value ?count
+WHERE {
+  { (?hit ?entity ?score ?totalHits)
+      luc:query ("instance" "default" "iron ore" "" "" 10 0) . }
+  UNION
+  { (?field ?value ?low ?high ?count)
+      luc:facet ("instance" "default" "iron ore"
+                 '["urn:jena:lucene:field#state","urn:jena:lucene:field#status"]'
+                 "" 10 1) . }
+}
