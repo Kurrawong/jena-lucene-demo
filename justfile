@@ -41,7 +41,7 @@ seed := compose + " -f compose/compose.seed.yaml"
 # (`site`, `sqlib`: home and docs pages, query pages), dev mode and doc links (`docs`) from the
 # branches site/one-website, site/dev-mode and site/docs-links, and the index builder from
 # index-builder (wrybill#14) stacked on them. When those merge, set this to the merge commit.
-wrybill_rev := "c6b5251ef78e0ac5161e81b543775eec6cab5721"
+wrybill_rev := "768ec102f16c2b237357efadd8a9ae75a6a3c959"
 # sqlib's runtime packages, @sparql-query-lib/runtime and runtime-oxigraph, which wrybill links
 # from ../sqlib, are built from sqlib at this commit: the head of sqlib#232, whose runtime runs a
 # library's exported updates, as the index builder needs. They are not on npm yet. When #232 is
