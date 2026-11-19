@@ -42,7 +42,7 @@ seed := compose + " -f compose/compose.seed.yaml"
 # dev mode and doc links (`docs`) stacked on it from the branches site/one-website,
 # site/dev-mode and site/docs-links. When those merge, set this to the merge commit. The
 # build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "bcc2ed33b81d16cb4b39ee57d1aeee1713af5f0a"
+wrybill_rev := "e783bff10feb0c16eb1560a49ab8cdfda7413632"
 # sqlib's web UI, built from the sqlib checkout at this commit for the path /sqlib-ui/. The
 # published sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
 sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
@@ -90,7 +90,7 @@ test:
 # Print the URLs the stack serves.
 open:
     @echo "Site           {{site}}/"
-    @echo "Index config   {{site}}/index-config"
+    @echo "Index config   {{site}}/index-builder  (form: {{site}}/index-config)"
     @echo "Search         {{site}}/search?scope=lucene"
     @echo "Queries        {{site}}/queries"
     @echo "SPARQL         {{site}}/mining/query"
@@ -119,6 +119,12 @@ wrybill:
         echo "  pnpm --filter @sparql-query-lib/runtime --filter @sparql-query-lib/runtime-oxigraph build" >&2
         exit 1
       fi
+      # The index builder runs index-config's updates in the page: the runtime must export them
+      # (recalcitrantsupplant/sqlib#232; drop this check when it is merged).
+      if ! grep -q updateNames "{{sqlib_dir}}/packages/runtime/dist/library.d.ts"; then
+        echo "wrybill's index builder needs sqlib's runtime with exported updates (sqlib#232) at {{sqlib_dir}}" >&2
+        exit 1
+      fi
       echo "Building wrybill {{wrybill_rev}} from {{wrybill_dir}}"
       rm -rf "{{build}}/wrybill" "{{build}}/dist"
       mkdir -p "{{build}}"
@@ -136,6 +142,7 @@ wrybill:
       echo "{{wrybill_rev}}" > "$out/.rev"
     fi
     cp wrybill/wrybill.json wrybill/mining-search.jsonld wrybill/home.html wrybill/docs.html "$out/"
+    cp index-config/bundle.json "$out/index-config.bundle.json"
     # The requirements copy is served in dev mode only; Caddy also answers 404 for /dev/ without it.
     rm -rf "$out/dev"
     if [ "$DEMO_DEV" = 1 ]; then mkdir -p "$out/dev" && cp req/requirements.json "$out/dev/"; fi

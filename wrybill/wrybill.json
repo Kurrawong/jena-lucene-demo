@@ -4,7 +4,8 @@
   "nav": [
     "search",
     "browse",
-    "resource"
+    "resource",
+    "index-builder"
   ],
   "sqlib": "/sqlib",
   "site": {
@@ -16,8 +17,7 @@
       },
       {
         "label": "Index configuration",
-        "href": "/index-config",
-        "library": "index-config"
+        "href": "/index-builder"
       },
       {
         "label": "Search",
@@ -82,5 +82,8 @@
     "fixed": true,
     "pageSize": 10,
     "designer": true
+  },
+  "indexBuilder": {
+    "bundle": "index-config.bundle.json"
   }
 }

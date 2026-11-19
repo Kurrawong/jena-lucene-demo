@@ -10,7 +10,8 @@ Demonstrations of the SHACL entity indexing and faceted search in [Kurrawong/jen
 | `compose/` | The docker compose file and Caddy configuration, used on the VM and locally |
 | `queries/raw/` | Example SPARQL queries with their values written in. [queries/README.md](queries/README.md) says how to load and test them |
 | `queries/parameterised/` | The same kinds of query as sqlib parameterised queries |
-| `index-config/` | A sqlib library that builds and validates a `text:shapes` index definition |
+| `index-config/` | A sqlib library that builds and validates a `text:shapes` index definition, and `bundle.json`, its export with updates, which the site's index builder runs in the page |
+| `docs/` | [index-builder.md](docs/index-builder.md), the design of the Index configuration page's index builder |
 | `wrybill/` | The site's settings, home and Docs pages, and mining search form, which `just up` puts beside the wrybill build |
 | `req/` | The site's copy of the pm3 requirements for dev mode, the marks map, and the script that writes the copy |
 | `tutorial/` | From an index definition to a search page |
@@ -32,7 +33,8 @@ The site is one website with one header on every page:
 | Page | Path |
 | --- | --- |
 | Home, with the feature table | http://localhost:8180/ |
-| Index configuration: a form that builds a `text:shapes` definition (index, shapes, fields, bindings) with the index-config tools, shows its check and downloads a whole Fuseki configuration file for it | http://localhost:8180/index-config |
+| Index configuration: the index builder, which lists the mining sample's classes, profiles their properties on request and builds a `text:shapes` definition from them in the browser, with the index-config library's updates and checks run in the page, and downloads a whole Fuseki configuration file ([docs/index-builder.md](docs/index-builder.md)) | http://localhost:8180/index-builder |
+| The index-config form: the same definition built with the index-config tools on the sqlib server | http://localhost:8180/index-config |
 | Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` and its designer open; `design=0` hides the designer, and `/search/design` redirects here | http://localhost:8180/search?scope=lucene |
 | Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
 | Reference data, the reference schemes | http://localhost:8180/browse |
@@ -60,7 +62,7 @@ The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet 
 
 `just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers.
 
-The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the site leaves out the Index configuration link, its row on Home and its MCP path on Docs when the library is absent; the page itself then says it is not on this server.
+The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the site leaves out the index-config MCP path on Docs when the library is absent; the form at `/index-config` then says it is not on this server. The Index configuration link stays: the index builder runs the library from `index-config.bundle.json` in the browser and needs nothing from sqlib.
 
 ### Where each feature is shown
 

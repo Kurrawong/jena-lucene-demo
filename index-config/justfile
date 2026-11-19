@@ -22,6 +22,11 @@ load: up load-library
 load-library:
     {{run}} scripts/load_library.py --url {{sqlib}}
 
+# Write bundle.json, the library with its updates, for wrybill's index builder. The sqlib at
+# `sqlib` must export updates (recalcitrantsupplant/sqlib#232) and hold the library.
+bundle: load-library
+    {{run}} scripts/export_bundle.py --url {{sqlib}}
+
 # Delete every definition from the library's store, so that demo and refusals start from nothing.
 clear-definitions:
     {{run}} scripts/clear_definitions.py --url {{sqlib}}
