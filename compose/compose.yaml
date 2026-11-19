@@ -9,7 +9,8 @@ name: jena-lucene-demo
 
 services:
   # One process: in-memory dataset, in-memory Lucene index rebuilt on every start,
-  # the Fuseki UI at /, the search app at /demo and SPARQL query at /mining/query.
+  # the Fuseki UI and SPARQL query at /mining/query. Caddy serves the UI at /fuseki/
+  # and does not serve the image's search app (/demo).
   # The image's config.ttl declares only a query endpoint, and its shiro.ini denies
   # /$/** apart from /$/ping, /$/server and /$/stats. No port is published here;
   # Caddy is the only way in.
@@ -34,8 +35,8 @@ services:
       HTTP_PORT: "3000"
       SQLIB_READ_ONLY: ${SQLIB_READ_ONLY:-true}
       SQLIB_AUTH_MODE: disabled
-      # The browser origin that wrybill is served from. Caddy serves it from the
-      # same site at /wrybill/, so this is the site's own origin.
+      # The browser origin that wrybill and sqlib's web UI are served from. Caddy
+      # serves both from the same site, so this is the site's own origin.
       SQLIB_CORS_ORIGINS: ${WRYBILL_ORIGIN:-http://localhost:8080}
       # The image turns every flag on. These run caller-supplied SQL, call a paid
       # model provider, or publish routes this example does not use.
@@ -55,16 +56,26 @@ services:
       # ":80" serves plain HTTP on every host name. A domain name, such as the
       # VM's Azure DNS name, makes Caddy obtain a certificate and serve HTTPS.
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # 1 serves the dev pages and the requirements copy (`just dev`).
+      DEMO_DEV: ${DEMO_DEV:-0}
+    # Dev mode is for this machine only: with a domain name as the site address, Caddy
+    # does not start in dev mode.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        if [ "$$DEMO_DEV" = 1 ] && [ "$$SITE_ADDRESS" != ":80" ]; then
+        echo "DEMO_DEV=1 is refused with SITE_ADDRESS=$$SITE_ADDRESS: dev mode serves only a local site" >&2; exit 1; fi;
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     ports:
       - "${HTTP_PORT:-8080}:80"
       - "${HTTPS_PORT:-8443}:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Slot for the static wrybill build, which other work produces. Copy the
-      # built files into compose/wrybill/; Caddy serves them at /wrybill/.
+      # The site: the static wrybill build with the site's pages and settings, which
+      # `just up` writes into compose/wrybill/. Caddy serves it at /.
       - ./wrybill:/srv/wrybill:ro
-      # The landing page that links everything, at /start/.
-      - ./start:/srv/start:ro
+      # sqlib's web UI, which `just sqlib-ui` builds into compose/sqlib-ui/, at /sqlib-ui/.
+      - ./sqlib-ui:/srv/sqlib-ui:ro
       - caddy-data:/data
       - caddy-config:/config
 

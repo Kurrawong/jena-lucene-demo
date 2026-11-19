@@ -1,0 +1,24 @@
+{
+  "project": "jena-facet",
+  "requirements": [
+    "demo-is-one-website",
+    "example-queries-as-pages",
+    "configure-index-in-the-site",
+    "trace-demo-ui-to-requirements",
+    "link-ui-to-fork-docs"
+  ],
+  "parts": [
+    { "part": "site-nav", "req": ["demo-is-one-website"], "path": "/" },
+    { "part": "not-found", "req": ["demo-is-one-website"], "path": "/demo" },
+    { "part": "query-list", "req": ["example-queries-as-pages"], "path": "/queries" },
+    { "part": "query-page", "req": ["example-queries-as-pages"], "path": "/queries/luc-raw/01-text-search" },
+    { "part": "tool-page", "req": ["configure-index-in-the-site"], "path": "/index-config" },
+    { "part": "tool-check", "req": ["configure-index-in-the-site"], "path": "/index-config" },
+    { "part": "tool-export", "req": ["configure-index-in-the-site"], "path": "/index-config" },
+    { "part": "search-bar", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
+    { "part": "search-form", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
+    { "part": "search-results", "req": ["link-ui-to-fork-docs"], "path": "/search?scope=lucene" },
+    { "part": "search-box-fields", "req": ["link-ui-to-fork-docs"], "path": "/search/design?scope=lucene" },
+    { "part": "dev-requirements", "req": ["trace-demo-ui-to-requirements"], "path": "/dev/requirements" }
+  ]
+}

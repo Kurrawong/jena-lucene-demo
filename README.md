@@ -11,33 +11,49 @@ Demonstrations of the SHACL entity indexing and faceted search in [Kurrawong/jen
 | `queries/raw/` | Example SPARQL queries with their values written in. [queries/README.md](queries/README.md) says how to load and test them |
 | `queries/parameterised/` | The same kinds of query as sqlib parameterised queries |
 | `index-config/` | A sqlib library that builds and validates a `text:shapes` index definition |
-| `wrybill/` | The wrybill settings and mining search form that `just up` puts beside the wrybill build |
+| `wrybill/` | The site's settings, home and Docs pages, and mining search form, which `just up` puts beside the wrybill build |
+| `req/` | The site's copy of the pm3 requirements for dev mode, the marks map, and the script that writes the copy |
 | `tutorial/` | From an index definition to a search page |
 
 Each directory is filled by its own piece of work and may still be empty.
 
 ## Run the example locally
 
-Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, and, to build wrybill, Node 26, pnpm, and checkouts of [wrybill](https://github.com/recalcitrantsupplant/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) side by side, with sqlib's runtime packages built. `WRYBILL_DIR` and `SQLIB_DIR` give their paths when they are not beside this repository.
+Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, and, to build wrybill, Node 26, pnpm, and checkouts of [wrybill](https://github.com/recalcitrantsupplant/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) side by side, with sqlib's runtime packages built. `WRYBILL_DIR` and `SQLIB_DIR` give their paths when they are not beside this repository. sqlib's web UI is built from the sqlib checkout with Docker.
 
 ```bash
 just up
 ```
 
-`just up` builds wrybill at the commit named in the [justfile](justfile) into `compose/wrybill/`, skipping the build when that commit is already there, and copies [wrybill/wrybill.json](wrybill/wrybill.json) and [wrybill/mining-search.jsonld](wrybill/mining-search.jsonld) beside it. It then starts the stack with sqlib writable on 127.0.0.1, loads the two query libraries from `queries/`, the index-definition library from `index-config/` and a backend for the demo Fuseki, and restarts sqlib read-only, which also publishes the libraries' tools. It ends by checking that sqlib refuses a write and that Caddy refuses a SPARQL update, and prints the URLs:
+`just up` builds wrybill at the commit named in the [justfile](justfile) into `compose/wrybill/`, and sqlib's web UI at the commit named there into `compose/sqlib-ui/`, skipping each build when that commit is already there. It copies the site's files from [wrybill/](wrybill/) beside the wrybill build. It then starts the stack with sqlib writable on 127.0.0.1, loads the two query libraries from `queries/`, the index-definition library from `index-config/` and a backend for the demo Fuseki, and restarts sqlib read-only, which also publishes the libraries' tools. The loaders store each query's example arguments in sqlib as its browser default, which the site's query pages start from. `up` ends by checking that sqlib refuses a write and that Caddy refuses a SPARQL update, and prints the URLs.
 
-| URL | Serves |
+The site is one website with one header on every page:
+
+| Page | Path |
 | --- | --- |
-| http://localhost:8180/start/ | A page that links everything below, the example queries for each feature, and the fork's documentation. The Fuseki UI keeps `/` |
-| http://localhost:8180/demo | The fork's faceted search app |
-| http://localhost:8180/wrybill/search?scope=lucene | wrybill's Jena-Lucene search over the `instance` index, with the form from `wrybill/mining-search.jsonld`. The Commodity and Operator lists take their terms from the `reference` index. **Edit form** opens the designer |
-| http://localhost:8180/mining/query | SPARQL query |
-| http://localhost:8180/sqlib/ | sqlib, read-only; MCP at `/sqlib/mcp/luc`, `/sqlib/mcp/luc-raw` and `/sqlib/mcp/index-config` |
+| Home, with the feature table | http://localhost:8180/ |
+| Search, over the `instance` index, with the form from `wrybill/mining-search.jsonld` | http://localhost:8180/search?scope=lucene |
+| Search design, the form's designer | http://localhost:8180/search/design?scope=lucene |
+| Index configuration, which builds a `text:shapes` definition with the index-config tools, shows its check and exports its Turtle | http://localhost:8180/index-config |
+| Example queries, both libraries, with a page per query that shows its SPARQL and runs it with its example arguments | http://localhost:8180/queries |
+| Reference data, the reference schemes | http://localhost:8180/browse |
+| Docs, the fork's documentation and the tools below | http://localhost:8180/docs |
+| sqlib's own UI, read-only | http://localhost:8180/sqlib-ui/ |
+
+| Tool | Path |
+| --- | --- |
+| Fuseki UI | http://localhost:8180/fuseki/ |
+| SPARQL query | http://localhost:8180/mining/query |
+| sqlib API, and MCP at `/sqlib/mcp/luc`, `/sqlib/mcp/luc-raw` and `/sqlib/mcp/index-config` | http://localhost:8180/sqlib/ |
+
+Each page's path names it, and its state, such as a query's arguments, the search text and filters, the scheme in Reference data or the index being configured, is in the address, so back, reload and a copied link return to it. The fork's search app (`/demo`) is not served, and `/start/` redirects to `/`. wrybill's [docs/site.md](https://github.com/recalcitrantsupplant/wrybill/blob/main/docs/site.md) describes the site settings in [wrybill/wrybill.json](wrybill/wrybill.json).
 
 | Command | Does |
 | --- | --- |
 | `just test` | Runs every query in `queries/` and the index-config MCP calls (`demo`, `refusals`) against the running stack through Caddy, then the read-only checks |
 | `just open` | Prints the URLs |
+| `just dev` | `just up` in dev mode: a **Marks** toggle that shows which part of each page serves which requirement, and http://localhost:8180/dev/requirements. Without dev mode `/dev/` answers 404, and Caddy refuses dev mode when `SITE_ADDRESS` is a domain name |
+| `just req-sync` | Writes `req/requirements.json` from pm3 with `req/sync.py`. It needs the URL of pm3's `show` tool route in `PM3_SHOW_URL` and a bearer token in `PM3_TOKEN` |
 | `just down` | Stops the stack and keeps sqlib's volume |
 | `just reset` | Stops the stack and deletes its volumes |
 
@@ -45,11 +61,11 @@ The fork's demo image is pinned to `sha-ff15690`, the first with sideways facet 
 
 `just test` leaves out two index-config tests, `check-rules` and `export-test`, because they register a backend or a data graph in sqlib, which a read-only sqlib refuses; `export-test` also needs its own Fuseki. `just -f index-config/justfile all` runs `export-test` with index-config's own containers.
 
-The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the start page leaves out the index-config row when the library is absent.
+The index-config MCP tools at `/sqlib/mcp/index-config` work against the local stack: read-only sqlib refuses writes to its own libraries, queries and backends, and still runs updates on a backend whose store accepts them, here the library's Oxigraph store. `just test` empties that store. The hosted example leaves the index-config library out, so that nothing in it accepts a write: `just seed` in `infra/` loads only the two query libraries, and the site leaves out the Index configuration link, its row on Home and its MCP path on Docs when the library is absent; the page itself then says it is not on this server.
 
 ### Where each feature is shown
 
-| Feature | wrybill | Example query in `queries/raw/` |
+| Feature | Search page | Example query in `queries/raw/` |
 | --- | --- | --- |
 | `luc:query` text search and ranking | Search box, Relevance | `01` |
 | Field restriction | Default fields menu | `02` |
@@ -68,4 +84,4 @@ The index-config MCP tools at `/sqlib/mcp/index-config` work against the local s
 | Reference-index search | Commodity and Operator lists, which list the terms of a scheme from the `reference` index; Browse (`/wrybill/browse`) shows the reference data itself | `47` |
 | `luc:config` | Indexes | `40`, `42` |
 
-The start page links each example query to sqlib's tool route, which returns its results. wrybill computes a list's sideways counts with one `luc:facet` call per list, so the counts on the page do not show which mode the server used; `46-facet-sideways.rq` runs both modes.
+Home links each example query to its page in the site. wrybill computes a list's sideways counts with one `luc:facet` call per list, so the counts on the page do not show which mode the server used; `46-facet-sideways.rq` runs both modes.

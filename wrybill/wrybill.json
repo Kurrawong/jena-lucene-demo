@@ -1,11 +1,105 @@
 {
-  "endpoint": "../mining/query",
-  "start": "/search?scope=lucene",
+  "endpoint": "/mining/query",
   "labelCache": "",
-  "nav": [
-    "search",
-    "browse"
-  ],
+  "sqlib": "/sqlib",
+  "site": {
+    "title": "Jena SHACL search",
+    "nav": [
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Search",
+        "href": "/search?scope=lucene"
+      },
+      {
+        "label": "Search design",
+        "href": "/search/design?scope=lucene"
+      },
+      {
+        "label": "Index configuration",
+        "href": "/index-config",
+        "library": "index-config"
+      },
+      {
+        "label": "Example queries",
+        "href": "/queries"
+      },
+      {
+        "label": "Reference data",
+        "href": "/browse"
+      },
+      {
+        "label": "Docs",
+        "href": "/docs"
+      },
+      {
+        "label": "sqlib",
+        "href": "/sqlib-ui/"
+      }
+    ],
+    "pages": {
+      "/": "home.html",
+      "/docs": "docs.html"
+    },
+    "libraries": [
+      "luc-raw",
+      "luc"
+    ],
+    "tools": [
+      {
+        "path": "/index-config",
+        "title": "Index configuration",
+        "library": "index-config",
+        "groups": [
+          {
+            "label": "Index",
+            "tools": [
+              "put-index"
+            ]
+          },
+          {
+            "label": "Shapes",
+            "tools": [
+              "add-shape",
+              "add-target-class",
+              "remove-shape"
+            ]
+          },
+          {
+            "label": "Fields",
+            "tools": [
+              "put-field",
+              "remove-field"
+            ]
+          },
+          {
+            "label": "Bindings",
+            "tools": [
+              "bind-field",
+              "unbind-field"
+            ]
+          }
+        ],
+        "check": "check-definition",
+        "export": "export-definition",
+        "file": "index-definition.ttl",
+        "key": "index"
+      }
+    ]
+  },
+  "docs": {
+    "lucene.match": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#lucmatch",
+    "lucene.defaultFields": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#field-properties",
+    "lucene.facet.flat": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#lucfacet",
+    "lucene.facet.range": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#facetfields",
+    "lucene.facet.hierarchy": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#naming-a-facet-hierarchy",
+    "lucene.sort": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#sort-specs",
+    "lucene.paging": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#paging",
+    "lucene.source.query": "",
+    "lucene.source.schemes": ""
+  },
   "lucene": {
     "instance": "instance",
     "reference": "reference",

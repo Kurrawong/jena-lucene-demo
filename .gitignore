@@ -5,3 +5,6 @@ node_modules/
 /compose/wrybill/*
 !/compose/wrybill/.gitkeep
 /.build/
+# sqlib's web UI, which `just up` builds for /sqlib-ui/.
+/compose/sqlib-ui/*
+!/compose/sqlib-ui/.gitkeep

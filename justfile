@@ -1,8 +1,10 @@
 # The whole example on this machine: the compose stack in compose/, sqlib loaded with the
-# query libraries in queries/ and the index-definition library in index-config/, and
-# wrybill at /wrybill/ with the mining search design in wrybill/.
+# query libraries in queries/ and the index-definition library in index-config/, and the
+# site at /: wrybill with the site's settings and pages in wrybill/.
 #
-#   just up      build wrybill if needed, start the stack, load sqlib, return it to read-only
+#   just up        build wrybill and sqlib's UI if needed, start the stack, load sqlib, return it to read-only
+#   just dev       the same, in dev mode: requirement marks and /dev/requirements
+#   just req-sync  write req/requirements.json from pm3
 #   just test    run the query and index-config tests against the running stack
 #   just open    print the URLs
 #   just down    stop the stack, keeping sqlib's volume
@@ -35,12 +37,15 @@ project := env("DEMO_PROJECT", "jena-lucene-demo")
 compose := "docker compose -p " + project + " --project-directory compose -f compose/compose.yaml -f compose/compose.cpus.yaml"
 seed := compose + " -f compose/compose.seed.yaml"
 
-# wrybill is built from a local checkout at this commit: wrybill#4 (base path, wrybill.json,
-# Lucene page fixes), #5 (cursor paging), #6 (shareable addresses, labelled hierarchy,
-# highlighting, `nav`, `lucene.fixed`, `lucene.pageSize`), #7 (Browse on narrow windows, no
-# favicon request) and #8 (sideways counts from luc:facet, in one call), stacked in that
-# order. Its build links a sqlib checkout beside it for @sparql-query-lib/runtime.
-wrybill_rev := "e1af35b8f4172dc1e3577785ed63403d79d195a6"
+# wrybill is built from a local checkout at this commit: main after wrybill#10 (value sources),
+# with the site (`site`, `sqlib`: home and docs pages, query pages, the index-config page),
+# dev mode and doc links (`docs`) stacked on it from the branches site/one-website,
+# site/dev-mode and site/docs-links. When those merge, set this to the merge commit. The
+# build links a sqlib checkout beside it for @sparql-query-lib/runtime.
+wrybill_rev := "5b954e6d6a820ff38f357efe2b7152382d44c445"
+# sqlib's web UI, built from the sqlib checkout at this commit for the path /sqlib-ui/. The
+# published sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
+sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
 wrybill_dir := env("WRYBILL_DIR", parent_directory(justfile_directory()) / "wrybill")
 sqlib_dir := env("SQLIB_DIR", parent_directory(wrybill_dir) / "sqlib")
 build := justfile_directory() / ".build"
@@ -48,9 +53,12 @@ build := justfile_directory() / ".build"
 default:
     @just --list
 
-# Build wrybill if needed, start the stack, load sqlib's libraries, then return sqlib to read-only.
+# Dev mode serves /dev/requirements and the requirement marks (compose/Caddyfile). Only `just dev` sets it.
+export DEMO_DEV := env("DEMO_DEV", "0")
+
+# Build wrybill and sqlib's UI if needed, start the stack, load sqlib's libraries, then return sqlib to read-only.
 [no-exit-message]
-up: wrybill
+up: wrybill sqlib-ui
     @just _port HTTP_PORT {{HTTP_PORT}}
     @just _port HTTPS_PORT {{HTTPS_PORT}}
     @just _port SQLIB_SEED_PORT {{SQLIB_SEED_PORT}}
@@ -65,6 +73,14 @@ up: wrybill
     just _check-read-only
     @just open
 
+# `just up` in dev mode: the requirement marks and /dev/requirements. Refused on a public site address.
+dev:
+    DEMO_DEV=1 just up
+
+# Write req/requirements.json from pm3: `pm3` is the URL of pm3's `show` tool route, and PM3_TOKEN its bearer token.
+req-sync pm3=env("PM3_SHOW_URL", ""):
+    python3 req/sync.py --pm3 '{{pm3}}'
+
 # Run the query and index-config tests against the running stack, through Caddy.
 test:
     just -f queries/justfile sqlib_url={{site}}/sqlib endpoint={{site}}/mining/query test
@@ -73,12 +89,15 @@ test:
 
 # Print the URLs the stack serves.
 open:
-    @echo "Start page     {{site}}/start/"
-    @echo "Search app     {{site}}/demo"
-    @echo "wrybill        {{site}}/wrybill/"
+    @echo "Site           {{site}}/"
+    @echo "Search         {{site}}/search?scope=lucene"
+    @echo "Queries        {{site}}/queries"
+    @echo "Index config   {{site}}/index-config"
     @echo "SPARQL         {{site}}/mining/query"
-    @echo "Fuseki UI      {{site}}/"
+    @echo "Fuseki UI      {{site}}/fuseki/"
+    @echo "sqlib UI       {{site}}/sqlib-ui/"
     @echo "sqlib API      {{site}}/sqlib/"
+    @if [ "$DEMO_DEV" = 1 ]; then echo "Requirements   {{site}}/dev/requirements"; fi
     @echo "MCP            {{site}}/sqlib/mcp/luc  {{site}}/sqlib/mcp/luc-raw  {{site}}/sqlib/mcp/index-config"
 
 # Stop the stack. sqlib's volume, with the loaded libraries, is kept.
@@ -89,7 +108,7 @@ down:
 reset:
     {{compose}} down -v
 
-# Build wrybill at wrybill_rev into compose/wrybill/ and add the mining design. Skips the build when that commit is already there.
+# Build wrybill at wrybill_rev into compose/wrybill/ and add the site's settings, pages and search design. Skips the build when that commit is already there.
 wrybill:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -110,13 +129,39 @@ wrybill:
       cd "{{build}}/wrybill"
       {{run}} pnpm install --frozen-lockfile --reporter=silent
       cd packages/app
-      {{run}} pnpm exec vite build --base /wrybill/ --outDir "{{build}}/dist" --emptyOutDir --logLevel error
+      {{run}} pnpm exec vite build --base / --outDir "{{build}}/dist" --emptyOutDir --logLevel error
       cd "{{justfile_directory()}}"
       find "$out" -mindepth 1 ! -name .gitkeep -delete
       cp -r "{{build}}/dist/." "$out/"
       echo "{{wrybill_rev}}" > "$out/.rev"
     fi
-    cp wrybill/wrybill.json wrybill/mining-search.jsonld "$out/"
+    cp wrybill/wrybill.json wrybill/mining-search.jsonld wrybill/home.html wrybill/docs.html "$out/"
+    # The requirements copy is served in dev mode only; Caddy also answers 404 for /dev/ without it.
+    rm -rf "$out/dev"
+    if [ "$DEMO_DEV" = 1 ]; then mkdir -p "$out/dev" && cp req/requirements.json "$out/dev/"; fi
+
+# Build sqlib's web UI at sqlib_ui_rev for /sqlib-ui/ into compose/sqlib-ui/. Skips the build when that commit is already there.
+sqlib-ui:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=compose/sqlib-ui
+    if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{sqlib_ui_rev}}" ] || [ ! -f "$out/index.html" ]; then
+      echo "Building sqlib's web UI {{sqlib_ui_rev}} from {{sqlib_dir}}"
+      rm -rf "{{build}}/sqlib-src"
+      mkdir -p "{{build}}"
+      git clone --quiet --no-checkout "{{sqlib_dir}}" "{{build}}/sqlib-src"
+      git -C "{{build}}/sqlib-src" checkout --quiet "{{sqlib_ui_rev}}"
+      tag="{{project}}-sqlib-ui:{{sqlib_ui_rev}}"
+      {{run}} docker build --quiet -f "{{build}}/sqlib-src/Dockerfile.web" --build-arg NUXT_APP_BASE_URL=/sqlib-ui/ \
+        --build-arg SOURCE_COMMIT={{sqlib_ui_rev}} -t "$tag" "{{build}}/sqlib-src" >/dev/null
+      find "$out" -mindepth 1 ! -name .gitkeep -delete
+      id=$(docker create "$tag")
+      docker cp "$id":/site/. "$out/"
+      docker rm "$id" >/dev/null
+      echo "{{sqlib_ui_rev}}" > "$out/.rev"
+    fi
+    # Caddy answers /sqlib-ui/config.json with this site's origin (compose/Caddyfile).
+    rm -f "$out/config.json"
 
 # Expect sqlib to refuse a write, and Caddy to refuse a SPARQL update.
 _check-read-only:

@@ -1,0 +1,41 @@
+<!-- The site's home page (wrybill site.ts draws it at /). Links to paths the site draws navigate in place. -->
+<header class="doc-head">
+  <h1>Jena SHACL search</h1>
+  <p class="meta"><a href="https://github.com/Kurrawong/jena">Kurrawong/jena</a> · mining dataset · read-only</p>
+</header>
+
+<section aria-labelledby="h-search" data-req="demo-is-one-website">
+  <h2 id="h-search">Search</h2>
+  <table class="table">
+    <tr><th><a href="/search?scope=lucene">Search</a></th><td>Full text, filters and facets over the <code>instance</code> index</td></tr>
+    <tr><th><a href="/search/design?scope=lucene">Search design</a></th><td>The search form's designer</td></tr>
+    <tr><th><a href="/browse">Reference data</a></th><td>The controlled terms, by scheme</td></tr>
+    <tr data-library="index-config"><th><a href="/index-config">Index configuration</a></th><td>A <code>text:shapes</code> index definition, checked and exported as Turtle</td></tr>
+  </table>
+</section>
+
+<section aria-labelledby="h-features" data-req="example-queries-as-pages">
+  <h2 id="h-features">Features</h2>
+  <table class="table features">
+    <thead><tr><th>Feature</th><th>Search page</th><th>Example query</th></tr></thead>
+    <tbody>
+      <tr><th><code>luc:query</code> text, ranking</th><td>Search box, Relevance</td><td><a href="/queries/luc-raw/01-text-search">01</a></td></tr>
+      <tr><th>Field restriction</th><td>Default fields</td><td><a href="/queries/luc-raw/02-field-restricted-search">02</a></td></tr>
+      <tr><th>Filters (CQL2-JSON)</th><td>Lists</td><td><a href="/queries/luc-raw/07-filter-in">07</a><a href="/queries/luc-raw/10-filter-or-not">10</a></td></tr>
+      <tr><th>Ranges</th><td>Year, Depth</td><td><a href="/queries/luc-raw/08-filter-numeric-range">08</a><a href="/queries/luc-raw/09-filter-date-between">09</a></td></tr>
+      <tr><th>Sorting</th><td>Relevance menu</td><td><a href="/queries/luc-raw/22-sort-descending">22</a></td></tr>
+      <tr><th>Total hits</th><td>Hit count</td><td><a href="/queries/luc-raw/25-paging-second-page">25</a></td></tr>
+      <tr><th>Offset paging</th><td></td><td><a href="/queries/luc-raw/25-paging-second-page">25</a></td></tr>
+      <tr><th>Cursor paging</th><td>Pager</td><td><a href="/queries/luc-raw/45-cursor-paging">45</a></td></tr>
+      <tr><th><code>luc:facet</code> flat</th><td>Type, Status</td><td><a href="/queries/luc-raw/26-facet-flat">26</a></td></tr>
+      <tr><th>Range facets</th><td>Year, Depth</td><td><a href="/queries/luc-raw/29-facet-numeric-ranges">29</a></td></tr>
+      <tr><th>Hierarchical facets</th><td>State ▸ Commodity</td><td><a href="/queries/luc-raw/31-facet-hierarchy-top-level">31</a><a href="/queries/luc-raw/32-facet-hierarchy-drill-down">32</a></td></tr>
+      <tr><th>Sideways counts</th><td>Status, Type</td><td><a href="/queries/luc-raw/46-facet-sideways">46</a></td></tr>
+      <tr><th><code>luc:match</code></th><td>Matches on each hit</td><td><a href="/queries/luc-raw/35-match-details">35</a></td></tr>
+      <tr><th><code>luc:nestedMatch</code></th><td></td><td><a href="/queries/luc-raw/38-nested-match-records">38</a></td></tr>
+      <tr><th>Reference-index search</th><td>Commodity, Operator</td><td><a href="/queries/luc-raw/47-reference-search">47</a></td></tr>
+      <tr><th><code>luc:config</code></th><td>Indexes</td><td><a href="/queries/luc-raw/40-config-fields">40</a><a href="/queries/luc-raw/42-config-construct">42</a></td></tr>
+    </tbody>
+  </table>
+  <p><a href="/queries">All example queries</a></p>
+</section>

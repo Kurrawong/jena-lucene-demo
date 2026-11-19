@@ -1,0 +1,152 @@
+{
+  "written": "2026-11-19T02:16:17+00:00",
+  "project": "jena-facet",
+  "source": "pm3",
+  "requirements": [
+    {
+      "slug": "demo-is-one-website",
+      "title": "Serve the demo as one website with shared navigation",
+      "state": "proposed",
+      "description": "Owner, 2026-11-19: the start page lists everything, but wrybill, the Search Tester and sqlib are \"separate sites\". Wanted: \"integrate it all so that it's all one ... clean website where you can just do everything, use your back button, use your query params and ... the path, so that we know where we are\". Headings and a shared nav. The fork's Search Tester (`/demo`) is dropped: \"the search page and form designer replaces that\". sqlib's own human UI is linked, beside MCP and OpenAPI.",
+      "metWhen": "every demo page shows the same header nav (Home, Search, Search design, Index configuration, Example queries, Reference data, Docs, and sqlib); the path names the current page; back, reload and a copied URL return to the same page and state; there is no link to the Search Tester; and sqlib's UI is one click from the header."
+    },
+    {
+      "slug": "example-queries-as-pages",
+      "title": "Show each example query as a page people can run",
+      "state": "proposed",
+      "description": "Owner, 2026-11-19: clicking an example query on the start page \"loads XML ... we're executing the queries there with default or no arguments ... which is definitely not what I want\". The links pointed at sqlib's tool route, which runs the query.",
+      "metWhen": "clicking an example opens a page in the demo site that shows the query's name, what it demonstrates, its SPARQL text and its parameters with example values; Run executes it with those values and shows the results as a table; and no link in the site returns raw XML or JSON to a person."
+    },
+    {
+      "slug": "configure-index-in-the-site",
+      "title": "Let a person build an index definition in the site",
+      "state": "proposed",
+      "description": "Owner, 2026-11-19: the index-config library is there for MCP and OpenAPI clients \u2014 \"for our machine clients or chat clients. Great, awesome. How about a human UI for it?\" A page in the demo site, built with wrybill forms on the index-config library's tools, creates an index, shapes, fields and their bindings, shows the check results, and exports the assembler Turtle. It works on the local stack; the hosted stack stays read-only.",
+      "metWhen": "on the local stack the owner builds a shape with two fields on the Index configuration page, sees the check pass, downloads the Turtle, and Fuseki starts from it; and on the hosted stack the page is read-only."
+    },
+    {
+      "slug": "trace-demo-ui-to-requirements",
+      "title": "Show which demo screen parts serve which requirement",
+      "state": "proposed",
+      "description": "how-we-work traceability, which the demo missed. Owner, 2026-11-19: \"is there like a dev view where I can see which parts of the interface correspond to which requirements? Because I can't see that either.\" Parts of each demo screen carry `data-req` marks with the requirement slug from `req/requirements.json`, a copy of pm3. A dev mode adds a toggle that shows the marks as chips and a `/dev/requirements` page; the server refuses dev mode in production. Build it generically in wrybill.",
+      "metWhen": "in dev mode the owner turns on the marks, each marked part shows a chip with the requirement's title, the chip opens its `/dev/requirements` entry, and the entry links back to each marked part; without dev mode the dev page returns 404."
+    },
+    {
+      "slug": "link-ui-to-fork-docs",
+      "title": "Link each feature control to the fork's documentation",
+      "state": "proposed",
+      "description": "Owner, 2026-11-19: where the search page says Matches, link to the `luc:match` docs \"so that people know ... if I want to retrieve matches for a hit, I need to use this\"; on the designer's default-fields pick list, add a docs link beside the `idx:defaultSearch` tooltip. A deployment maps controls to doc URLs; the mechanism is generic in wrybill. The default-fields choice is one of the few runtime overrides of the index config, so the designer shows which fields are index defaults and that the choice applies at query time.",
+      "metWhen": "Matches, the default-fields pick list, each facet kind, sorting and paging each have a docs link icon that opens the matching section of the fork's docs, and the designer marks index-default fields apart from fields chosen at query time."
+    }
+  ],
+  "marks": [
+    {
+      "part": "site-nav",
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/"
+    },
+    {
+      "part": "not-found",
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/demo"
+    },
+    {
+      "part": "query-list",
+      "req": [
+        "example-queries-as-pages"
+      ],
+      "path": "/queries"
+    },
+    {
+      "part": "query-page",
+      "req": [
+        "example-queries-as-pages"
+      ],
+      "path": "/queries/luc-raw/01-text-search"
+    },
+    {
+      "part": "tool-page",
+      "req": [
+        "configure-index-in-the-site"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-check",
+      "req": [
+        "configure-index-in-the-site"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "tool-export",
+      "req": [
+        "configure-index-in-the-site"
+      ],
+      "path": "/index-config"
+    },
+    {
+      "part": "search-bar",
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-form",
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-results",
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "search-box-fields",
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/search/design?scope=lucene"
+    },
+    {
+      "part": "dev-requirements",
+      "req": [
+        "trace-demo-ui-to-requirements"
+      ],
+      "path": "/dev/requirements"
+    },
+    {
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/"
+    },
+    {
+      "req": [
+        "example-queries-as-pages"
+      ],
+      "path": "/"
+    },
+    {
+      "req": [
+        "link-ui-to-fork-docs"
+      ],
+      "path": "/docs"
+    },
+    {
+      "req": [
+        "demo-is-one-website"
+      ],
+      "path": "/docs"
+    }
+  ]
+}
