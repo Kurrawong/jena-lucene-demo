@@ -15,17 +15,13 @@
         "href": "/"
       },
       {
-        "label": "Search",
-        "href": "/search?scope=lucene"
-      },
-      {
-        "label": "Search design",
-        "href": "/search/design?scope=lucene"
-      },
-      {
         "label": "Index configuration",
         "href": "/index-config",
         "library": "index-config"
+      },
+      {
+        "label": "Search",
+        "href": "/search?scope=lucene"
       },
       {
         "label": "Example queries",
@@ -84,6 +80,7 @@
     "reference": "reference",
     "form": "mining-search.jsonld",
     "fixed": true,
-    "pageSize": 10
+    "pageSize": 10,
+    "designer": true
   }
 }

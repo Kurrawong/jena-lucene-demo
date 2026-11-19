@@ -1,5 +1,5 @@
 {
-  "written": "2026-11-19T03:15:58+00:00",
+  "written": "2026-11-19T04:56:51+00:00",
   "project": "jena-facet",
   "source": "pm3",
   "requirements": [
@@ -105,22 +105,6 @@
       "path": "/no-such-page"
     },
     {
-      "part": "query-list",
-      "req": [
-        "example-queries-as-pages",
-        "publish-example-queries"
-      ],
-      "path": "/queries"
-    },
-    {
-      "part": "query-page",
-      "req": [
-        "example-queries-as-pages",
-        "publish-example-queries"
-      ],
-      "path": "/queries/luc-raw/01-text-search"
-    },
-    {
       "part": "tool-page",
       "req": [
         "configure-index-in-the-site",
@@ -167,7 +151,7 @@
         "host-example",
         "link-ui-to-fork-docs"
       ],
-      "path": "/search?scope=lucene"
+      "path": "/search?scope=lucene&design=0"
     },
     {
       "part": "search-results",
@@ -185,14 +169,30 @@
         "designer-value-sources-three-kinds",
         "link-ui-to-fork-docs"
       ],
-      "path": "/search/design?scope=lucene"
+      "path": "/search?scope=lucene"
     },
     {
       "part": "search-box-fields",
       "req": [
         "link-ui-to-fork-docs"
       ],
-      "path": "/search/design?scope=lucene"
+      "path": "/search?scope=lucene"
+    },
+    {
+      "part": "query-list",
+      "req": [
+        "example-queries-as-pages",
+        "publish-example-queries"
+      ],
+      "path": "/queries"
+    },
+    {
+      "part": "query-page",
+      "req": [
+        "example-queries-as-pages",
+        "publish-example-queries"
+      ],
+      "path": "/queries/luc-raw/01-text-search"
     },
     {
       "part": "dev-requirements",

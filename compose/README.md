@@ -12,7 +12,7 @@
 | `/$/` | the same container | Fuseki's admin API, closed by the image's `shiro.ini` apart from `/$/ping`, `/$/server` and `/$/stats` |
 | `/dev/` | Caddy | 404, unless the stack runs in dev mode (`DEMO_DEV=1`, `just dev`): then the site's requirement page and `/dev/requirements.json` |
 
-`/demo`, the image's search app, answers 404, and `/start/` redirects to `/`.
+`/demo`, the image's search app, answers 404, `/start/` redirects to `/`, and `/search/design` redirects to `/search` with its query string.
 
 ## What is read-only, and how
 

@@ -55,6 +55,9 @@
 	# The start page moved to the site's home page.
 	redir /start / permanent
 	redir /start/ / permanent
+	# Search and its designer are one page; the designer is open there unless design=0.
+	@searchDesign path /search/design /search/design/
+	redir @searchDesign /search{?query}
 
 	# Dev pages and the requirements copy (wrybill's dev mode) exist only when the stack runs
 	# with DEMO_DEV=1 (`just dev`). compose.yaml refuses DEMO_DEV=1 on a public site address.
