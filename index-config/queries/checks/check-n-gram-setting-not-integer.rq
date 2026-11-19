@@ -1,0 +1,21 @@
+# check-n-gram-setting-not-integer: text:minGram or text:maxGram on a field's analyzer is not an integer literal.
+# Enforced at load by EdgeNGramAnalyzerAssembler.open in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: field
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/(idx:property|(idx:externalSource/idx:column))))/idx:field ?field .
+  ?field idx:analyzer|idx:queryAnalyzer ?analyzer .
+  ?analyzer ?property ?value .
+  FILTER(?property IN (text:minGram, text:maxGram))
+  FILTER(!isLiteral(?value) || datatype(?value) NOT IN (xsd:integer, xsd:int, xsd:long, xsd:short, xsd:byte, xsd:nonNegativeInteger, xsd:positiveInteger))
+  BIND("nGramSettingNotInteger" AS ?rule)
+  BIND(?field AS ?focus)
+  BIND(CONCAT(STR(?property), " must be an integer.") AS ?detail)
+}

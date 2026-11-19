@@ -40,26 +40,42 @@ To connect an MCP client, run `just load` and point the client at `http://localh
 | `unbind-field` | Removes a field's occurrences from a shape |
 | `remove-field` | Deletes a field that no shape binds |
 | `remove-shape` | Removes a shape from its index and deletes it with its occurrences |
-| `check-definition` | Returns one row for each breach of an assembler rule |
+| `check-definition` | Returns one row for each breach of any rule in `queries/checks/` |
 | `export-definition` | Returns the index, shapes, occurrences and fields as RDF |
 
 The tool descriptions and the message for each refusal are in [`library.json`](library.json). Each query in [`queries/`](queries/) is a sqlib parameterised query, and every value it takes is a `VALUES ?x { UNDEF }` parameter.
 
 ## Rules
 
-[`queries/check-definition.rq`](queries/check-definition.rq) reports 24 rules, each read from `ShaclIndexAssembler`, `ShaclIndexMapping`, `ShaclTextIndexAssembler` or `TextDatasetAssembler` in the fork. The updates refuse input that would break the rules within their reach, with sqlib's `FILTER(?ok)` refusal form. Two tests cover the rules:
+Each file in [`queries/checks/`](queries/checks/) checks one rule that the fork's assembler enforces when Fuseki loads an index, and returns one row per breach with `?index ?rule ?focus ?detail`. Its first comment line says what it checks, and the second names the fork class that refuses the breach. Each query takes `?index` as its only parameter and runs every index when it is left out. The checks use SPARQL only; there are no SHACL shapes.
+
+The loader stores each check as a query named after its file, such as `check-field-name-missing`, and tags it `check` and its config part:
+
+| Part | Rules |
+| --- | --- |
+| `index` | 9 |
+| `shape` | 19, including `idx:nested`, `idx:externalSource` and `idx:facetHierarchy` |
+| `occurrence` | 16, including `sh:node` steps and `idx:column` bindings |
+| `field` | 10, including analyzers and `text:minGram` / `text:maxGram` |
+
+A rule that compares two items, such as `docIdFieldDiffers`, has the part of the item it reports.
+
+The checks are not published as tools. The `check-definition` tool runs them all: the loader builds its query from the files in `queries/checks/`, one `UNION` branch per check, so adding a file adds a rule without changing the tool. A sqlib query group cannot do this, because a group's end node merges RDF results only, not SELECT rows. To see the built query without loading it, run `python3 scripts/load_library.py --print-combined`.
+
+The updates refuse input that would break the rules within their reach, with sqlib's `FILTER(?ok)` refusal form. Two tests cover the rules:
 
 ```bash
 just check-rules
 just agreement
 ```
 
-`check-rules` loads every definition in [`test/breaches.py`](test/breaches.py), each breaking one rule, and expects `check-definition` to report exactly that rule. `agreement` starts the fork's Fuseki on each of those definitions alone and expects it to refuse with the assembler's message.
+[`test/rule_cases.py`](test/rule_cases.py) holds a failing and a passing definition for each rule. `check-rules` loads all of them into one graph and expects each check query to report its own failing definition and nothing else, and `check-definition` to return the rows of all the checks together. `agreement` starts the fork's Fuseki on each definition alone: it must refuse each failing one with the assembler's message and serve each passing one.
 
 ## Limits
 
 - A path has at most three predicate steps, each of which may be inverse. The length of a sequence path is part of the query text, so it cannot be a parameter; [`queries/bind-field.rq`](queries/bind-field.rq) says so in a comment.
 - `sh:alternativePath` is not offered. Binding a field once for each alternative feeds it from every path.
 - An analyzer is written as a resource of the given class with no settings, so `text:tokenized`, `text:minGram` and `text:maxGram` cannot be set.
-- The tools do not write `idx:nested`, `idx:facetHierarchy`, `idx:externalSource`, `idx:docIdField`, `text:analyzer` on the index, or value constraints other than `sh:class`, `sh:datatype` and `sh:nodeKind`. `check-definition` still checks the nested occurrences it can reach.
+- The tools do not write `idx:nested`, `idx:facetHierarchy`, `idx:externalSource`, `idx:docIdField`, `text:analyzer` on the index, or value constraints other than `sh:class`, `sh:datatype` and `sh:nodeKind`. The checks cover those parts all the same.
+- No check covers these refusals of the assembler: `idx:delta`, `idx:onError` and `idx:delimiter` values, a column bound by position while `idx:headerless` is false or the reverse, one field bound to two columns, a step that leads back to its own shape, and occurrences inside a step's `sh:node` shape.
 - `remove-field` and `remove-shape` keep field definitions that other shapes use; there is no tool that deletes an index.

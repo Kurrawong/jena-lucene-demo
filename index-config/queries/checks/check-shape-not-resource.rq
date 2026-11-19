@@ -1,0 +1,15 @@
+# check-shape-not-resource: A text:shapes item is a literal.
+# Enforced at load by ShaclIndexAssembler.parseShapes in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: shape
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?shape .
+  FILTER(isLiteral(?shape))
+  BIND("shapeNotResource" AS ?rule)
+  BIND(?shape AS ?focus)
+  BIND("A text:shapes item is a literal." AS ?detail)
+}

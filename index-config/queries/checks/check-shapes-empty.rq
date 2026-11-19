@@ -1,0 +1,15 @@
+# check-shapes-empty: text:shapes is missing or an empty list.
+# Enforced at load by ShaclTextIndexAssembler.open, ShaclIndexAssembler.parseShapes in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: index
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl .
+  FILTER NOT EXISTS { ?index text:shapes ?list . ?list rdf:first ?anyShape }
+  BIND("shapesEmpty" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND("text:shapes is missing or an empty list." AS ?detail)
+}

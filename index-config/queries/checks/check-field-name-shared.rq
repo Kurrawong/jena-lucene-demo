@@ -1,0 +1,20 @@
+# check-field-name-shared: One idx:fieldName is claimed by two field IRIs in one index.
+# Enforced at load by ShaclIndexMapping.validateFieldNameUniqueness in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: field
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl .
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/(idx:property|(idx:externalSource/idx:column))))/idx:field ?field1, ?field2 .
+  ?field1 idx:fieldName ?fieldName .
+  ?field2 idx:fieldName ?fieldName .
+  FILTER(STR(?field1) < STR(?field2))
+  BIND("fieldNameShared" AS ?rule)
+  BIND(?field2 AS ?focus)
+  BIND(CONCAT("idx:fieldName \"", STR(?fieldName), "\" is claimed by two field IRIs.") AS ?detail)
+}

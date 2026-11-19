@@ -1,0 +1,16 @@
+# check-index-analyzer-type-unknown: text:analyzer or text:queryAnalyzer on the index has no analyzer class.
+# Enforced at load by the Jena assembler, opening the analyzer in the Kurrawong/jena fork.
+# Returns one row per breach. Every value is a parameter.
+# part: index
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; ?property ?analyzer .
+  FILTER(?property IN (text:analyzer, text:queryAnalyzer) && !isLiteral(?analyzer))
+  FILTER NOT EXISTS { ?analyzer a ?class FILTER(?class IN (text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer, text:LocalizedAnalyzer, text:ConfigurableAnalyzer, text:GenericAnalyzer, text:DefinedAnalyzer)) }
+  BIND("indexAnalyzerTypeUnknown" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND(CONCAT(STR(?property), " names a resource with no text: analyzer class.") AS ?detail)
+}
