@@ -14,6 +14,9 @@ Fuseki and sqlib have their own hosts. This script:
   index.html with a script first in its head that does what compose/Caddyfile's routes do:
   the old addresses and /fuseki/ redirect, and a path under sqlib-ui/ loads sqlib's web UI
   from its 200.html in place of the app;
+- moves the files in wrybill.json `site.pages` into site-pages/. Pages answers /docs with
+  docs.html when that file exists, which would serve the bare page fragment in place of the
+  app on a reload or a Back from another site;
 - writes .nojekyll, so Pages serves the files as they are.
 """
 import json
@@ -28,10 +31,16 @@ def main() -> None:
     cfg = json.loads(path.read_text())
     cfg["endpoint"] = f"{fuseki}/birds/sparql"
     cfg["sqlib"] = sqlib
+    pages = cfg.get("site", {}).get("pages", {})
+    (site / "site-pages").mkdir(exist_ok=True)
+    for route, file in pages.items():
+        moved = f"site-pages/{Path(file).name}"
+        (site / file).rename(site / moved)
+        pages[route] = moved
     path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
     (site / "sqlib-ui" / "config.json").write_text(json.dumps({"apiBaseUrl": sqlib}) + "\n")
 
-    docs = site / "docs.html"
+    docs = site / "site-pages" / "docs.html"
     text = docs.read_text()
     for old, new in [('>/sqlib/', f'>{sqlib}/'),
                      ('<code>/birds/sparql</code>', f'<code>{fuseki}/birds/sparql</code>'),
