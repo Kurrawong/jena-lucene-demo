@@ -73,6 +73,9 @@ sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
 wrybill_src := env("WRYBILL_DIR", "https://github.com/recalcitrantsupplant/wrybill.git")
 sqlib_src := env("SQLIB_DIR", "https://github.com/recalcitrantsupplant/sqlib.git")
 build := justfile_directory() / ".build"
+# The path the site is served under: / for the compose stack, /jena-lucene-demo/ on GitHub Pages
+# (pages/). wrybill and sqlib's web UI are rebuilt when it changes; each build's .base records it.
+export SITE_BASE := env("SITE_BASE", "/")
 
 default:
     @just --list
@@ -162,7 +165,7 @@ wrybill:
     #!/usr/bin/env bash
     set -euo pipefail
     out=compose/wrybill
-    if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{wrybill_rev}}" ] || [ ! -f "$out/index.html" ]; then
+    if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{wrybill_rev}}" ] || [ "$(cat "$out/.base" 2>/dev/null || echo /)" != "{{SITE_BASE}}" ] || [ ! -f "$out/index.html" ]; then
       echo "Building wrybill {{wrybill_rev}} from {{wrybill_src}}, with sqlib's runtime {{sqlib_runtime_rev}} from {{sqlib_src}}"
       rm -rf "{{build}}/wrybill" "{{build}}/sqlib" "{{build}}/dist"
       just _fetch "{{wrybill_src}}" {{wrybill_rev}} "{{build}}/wrybill"
@@ -174,11 +177,12 @@ wrybill:
       cd "{{build}}/wrybill"
       {{run}} pnpm install --frozen-lockfile --reporter=silent
       cd packages/app
-      {{run}} pnpm exec vite build --base / --outDir "{{build}}/dist" --emptyOutDir --logLevel error
+      {{run}} pnpm exec vite build --base "{{SITE_BASE}}" --outDir "{{build}}/dist" --emptyOutDir --logLevel error
       cd "{{justfile_directory()}}"
       find "$out" -mindepth 1 ! -name .gitkeep -delete
       cp -r "{{build}}/dist/." "$out/"
       echo "{{wrybill_rev}}" > "$out/.rev"
+      echo "{{SITE_BASE}}" > "$out/.base"
     fi
     cp wrybill/wrybill.json wrybill/birds-search.jsonld wrybill/home.html wrybill/docs.html "$out/"
     cp index-config/bundle.json "$out/index-config.bundle.json"
@@ -217,18 +221,19 @@ sqlib-ui:
     #!/usr/bin/env bash
     set -euo pipefail
     out=compose/sqlib-ui
-    if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{sqlib_ui_rev}}" ] || [ ! -f "$out/index.html" ]; then
+    if [ "$(cat "$out/.rev" 2>/dev/null)" != "{{sqlib_ui_rev}}" ] || [ "$(cat "$out/.base" 2>/dev/null || echo /)" != "{{SITE_BASE}}" ] || [ ! -f "$out/index.html" ]; then
       echo "Building sqlib's web UI {{sqlib_ui_rev}} from {{sqlib_src}}"
       rm -rf "{{build}}/sqlib-src"
       just _fetch "{{sqlib_src}}" {{sqlib_ui_rev}} "{{build}}/sqlib-src"
       tag="{{project}}-sqlib-ui:{{sqlib_ui_rev}}"
-      {{run}} docker build --quiet -f "{{build}}/sqlib-src/Dockerfile.web" --build-arg NUXT_APP_BASE_URL=/sqlib-ui/ \
+      {{run}} docker build --quiet -f "{{build}}/sqlib-src/Dockerfile.web" --build-arg NUXT_APP_BASE_URL={{SITE_BASE}}sqlib-ui/ \
         --build-arg SOURCE_COMMIT={{sqlib_ui_rev}} -t "$tag" "{{build}}/sqlib-src" >/dev/null
       find "$out" -mindepth 1 ! -name .gitkeep -delete
       id=$(docker create "$tag")
       docker cp "$id":/site/. "$out/"
       docker rm "$id" >/dev/null
       echo "{{sqlib_ui_rev}}" > "$out/.rev"
+      echo "{{SITE_BASE}}" > "$out/.base"
     fi
     # Caddy answers /sqlib-ui/config.json with this site's origin (compose/Caddyfile).
     rm -f "$out/config.json"

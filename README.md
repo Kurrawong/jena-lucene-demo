@@ -15,8 +15,13 @@ Demonstrations of the SHACL entity indexing and faceted search in [Kurrawong/jen
 | `wrybill/` | The site's settings, home and Docs pages, and birds search form, which `just up` puts beside the wrybill build |
 | `req/` | The site's copy of the pm3 requirements for dev mode, the marks map, and the script that writes the copy |
 | `tutorial/` | From an index definition to a search page |
+| `pages/` | `configure.py`, which turns the build into the GitHub Pages site; [.github/workflows/pages.yml](.github/workflows/pages.yml) builds and deploys it |
 
 Each directory is filled by its own piece of work and may still be empty.
+
+## The hosted site
+
+https://kurrawong.github.io/jena-lucene-demo/ is this site on GitHub Pages. A push to `main` builds it with `SITE_BASE=/jena-lucene-demo/` and deploys it ([.github/workflows/pages.yml](.github/workflows/pages.yml)). Its queries go to a read-only Fuseki and sqlib hosted on Azure Container Apps, named by the repository variables `FUSEKI_URL` and `SQLIB_URL`. Pages has no server routes, so `404.html` loads the app for each page's path, and its first script sends the old addresses and `/fuseki/` on and loads sqlib's web UI for paths under `/sqlib-ui/` ([pages/configure.py](pages/configure.py)).
 
 ## Run the example locally
 

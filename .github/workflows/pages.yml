@@ -1,0 +1,63 @@
+name: Pages
+
+# Builds the site (wrybill at the justfile's wrybill_rev, the site's files from wrybill/, the birds
+# release's files for the index builder, and sqlib's web UI) for the path /<repository>/, points
+# it at the hosted Fuseki and sqlib (pages/configure.py), and deploys it to GitHub Pages.
+# The repository's Pages source must be "GitHub Actions" (Settings > Pages).
+# FUSEKI_URL and SQLIB_URL are repository variables; the defaults are the hosted demo on Azure.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  SITE_BASE: /${{ github.event.repository.name }}/
+  FUSEKI_URL: ${{ vars.FUSEKI_URL || 'https://jena-lucene-demo-fuseki.wonderfuldesert-623c4343.australiaeast.azurecontainerapps.io' }}
+  SQLIB_URL: ${{ vars.SQLIB_URL || 'https://jena-lucene-demo-sqlib.wonderfuldesert-623c4343.australiaeast.azurecontainerapps.io' }}
+  DEMO_CPUS: 0-3
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v3
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.1.2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Build the site
+        run: just birds wrybill sqlib-ui
+      - name: Point the site at Fuseki and sqlib
+        run: |
+          rm -rf _site && cp -r compose/wrybill _site
+          rm -rf _site/dev _site/.gitkeep
+          cp -r compose/sqlib-ui _site/sqlib-ui && rm -f _site/sqlib-ui/.gitkeep
+          python3 pages/configure.py _site "${SITE_BASE}" "${FUSEKI_URL}" "${SQLIB_URL}"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
