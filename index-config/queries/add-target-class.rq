@@ -1,0 +1,14 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX text: <http://jena.apache.org/text#>
+INSERT {
+  ?shape sh:targetClass ?targetClass .
+}
+WHERE {
+  VALUES ?shape { UNDEF }
+  VALUES ?targetClass { UNDEF }
+  BIND(EXISTS { ?index text:shapes/rdf:rest*/rdf:first ?shape } AS ?ok_shape)
+  BIND(COALESCE(isIRI(?targetClass), false) AS ?ok_targetClass)
+  BIND(?ok_shape && ?ok_targetClass AS ?ok)
+  FILTER(?ok)
+}

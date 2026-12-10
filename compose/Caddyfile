@@ -1,0 +1,89 @@
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# sqlib REST API, and MCP at /sqlib/mcp.
+	handle_path /sqlib/* {
+		reverse_proxy sqlib:3000
+	}
+
+	# sqlib's web UI, built for this path by `just sqlib-ui`, mounted from compose/sqlib-ui/.
+	# A link to one record has no file of its own; the bundle's 200.html loads the app for it.
+	redir /sqlib-ui /sqlib-ui/
+	# The UI reads its API's address from config.json beside index.html, and builds request
+	# URLs with that address as a base, so it must be absolute: this site's own origin.
+	handle /sqlib-ui/config.json {
+		header Content-Type application/json
+		header Cache-Control no-cache
+		respond `{"apiBaseUrl": "{http.request.scheme}://{http.request.hostport}/sqlib"}` 200
+	}
+	handle /sqlib-ui/* {
+		root * /srv
+		@nuxt path /sqlib-ui/_nuxt/*
+		header @nuxt Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} {path}/index.html /sqlib-ui/200.html
+		file_server
+	}
+
+	# The fork's demo image: the Fuseki UI at /fuseki/, its admin API at /$/, and the
+	# birds dataset at /birds/ (SPARQL query at /birds/sparql). The Fuseki UI builds its API
+	# URLs from its own path, so under /fuseki/ it calls /fuseki/$/… and /fuseki/birds/….
+	# The image's search app at /demo is not served: the site's search page replaces it.
+	#
+	# Second guard on writes to Fuseki. The birds config.ttl has no update, upload or
+	# graph-store endpoint, so Fuseki refuses these itself; this keeps them shut if a later
+	# image adds one. A form-encoded `update=` body cannot be matched here and is left to Fuseki.
+	@write path_regexp ^(/fuseki)?/[^/]+/(update|upload|data)(/.*)?$
+	@updateBody header Content-Type application/sparql-update*
+	redir /fuseki /fuseki/
+	handle_path /fuseki/* {
+		respond @updateBody 403
+		@fwrite path_regexp ^/[^/]+/(update|upload|data)(/.*)?$
+		respond @fwrite 403
+		reverse_proxy fuseki:3030
+	}
+	@fuseki path /$/* /birds /birds/*
+	handle @fuseki {
+		respond @write 403
+		respond @updateBody 403
+		reverse_proxy fuseki:3030
+	}
+	@demo path /demo /demo/*
+	handle @demo {
+		respond 404
+	}
+
+	# The start page moved to the site's home page.
+	redir /start / permanent
+	redir /start/ / permanent
+	# Search and its designer are one page; the designer is closed there unless design=1.
+	@searchDesign path /search/design /search/design/
+	redir @searchDesign /search{?query}
+	# One Index configuration page: the index builder. The earlier form's address leads there.
+	@indexConfig path /index-config /index-config/
+	redir @indexConfig /index-builder
+
+	# Dev pages and the requirements copy (wrybill's dev mode) exist only when the stack runs
+	# with DEMO_DEV=1 (`just dev`). compose.yaml refuses DEMO_DEV=1 on a public site address.
+	@nodev {
+		path /dev /dev/*
+		expression `"{$DEMO_DEV:0}" != "1"`
+	}
+	handle @nodev {
+		respond 404
+	}
+
+	# Everything else is the site: the static wrybill build at /, mounted from compose/wrybill/,
+	# with the site's pages and settings beside it. Each app path answers with index.html.
+	handle {
+		root * /srv/wrybill
+		# The build's assets have content hashes in their names. The page and the files
+		# beside it (wrybill.json, the search form, the site's pages) are checked on every
+		# load, so a new build or design is seen at once.
+		@hashed path /assets/*
+		@unhashed not path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header @unhashed Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

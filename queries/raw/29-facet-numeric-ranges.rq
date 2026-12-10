@@ -1,0 +1,21 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?low ?high ?count
+WHERE {
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      "birds"    # index
+      "default"  # fields
+      "*"        # query
+      '[{"field":"https://example.org/birds/index/field#year","ranges":[null,2020,2025,null]},{"field":"https://example.org/birds/index/field#mass","ranges":[0,100,1000,10000,null]}]'  # facet fields
+      ""         # filter
+      20         # max values
+      0          # min count
+  ) .
+}
+ORDER BY ?field ?low

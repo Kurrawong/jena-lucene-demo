@@ -1,0 +1,19 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      'wrybil~1 OR "migrates flocks"~2'  # query
+      ""         # filter
+      ""         # sort
+      10         # limit
+      0          # offset
+  ) .
+}

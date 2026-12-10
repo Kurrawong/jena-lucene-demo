@@ -1,0 +1,18 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first ?shape .
+  ?shape idx:nested? ?owner .
+  ?owner idx:facetHierarchy ?hierarchy .
+  FILTER(!isLiteral(?hierarchy))
+  OPTIONAL { ?hierarchy idx:levels ?levels }
+  BIND(COALESCE(?levels, ?hierarchy) AS ?list)
+  FILTER(!isLiteral(?list))
+  FILTER NOT EXISTS { ?list rdf:rest/rdf:first ?secondLevel }
+  BIND("hierarchyTooShort" AS ?rule)
+  BIND(?owner AS ?focus)
+  BIND("A facet hierarchy needs at least two levels." AS ?detail)
+}

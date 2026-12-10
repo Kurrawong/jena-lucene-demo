@@ -1,0 +1,74 @@
+<!-- The site's Docs page (wrybill site.ts draws it at /docs). -->
+<header class="doc-head">
+  <h1>Docs</h1>
+</header>
+
+<ul class="ib-intro">
+  <li>Documents for the Kurrawong/jena fork, on GitHub.</li>
+  <li>The services behind this site, each read-only.</li>
+  <li>Where each feature appears on this site, and the search terms it uses.</li>
+</ul>
+
+<section aria-labelledby="h-fork" data-req="link-ui-to-fork-docs">
+  <h2 id="h-fork">Kurrawong/jena</h2>
+  <table class="table">
+    <tr><th><a href="https://github.com/Kurrawong/jena/blob/main/docs/01-user-guide.md">User guide</a></th><td>Fields, shapes and the first query</td></tr>
+    <tr><th><a href="https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md">SPARQL API</a></th><td><code>luc:query</code>, <code>luc:facet</code>, <code>luc:match</code>, <code>luc:config</code></td></tr>
+    <tr><th><a href="https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md">Configuration</a></th><td><code>text:shapes</code>, <code>idx:</code> field properties</td></tr>
+    <tr><th><a href="https://github.com/Kurrawong/jena/blob/main/docs/10-suggested-configuration.md">Suggested configuration</a></th><td>Field settings by kind of value</td></tr>
+    <tr><th><a href="https://github.com/Kurrawong/jena/tree/main/docs">All documents</a></th><td></td></tr>
+  </table>
+</section>
+
+<section aria-labelledby="h-tools" data-req="demo-is-one-website">
+  <h2 id="h-tools">Tools</h2>
+  <table class="table">
+    <tr><th><a href="https://github.com/recalcitrantsupplant/birds-dataset">Birds dataset</a></th><td>The data, its <code>fuseki/config.ttl</code>, sources and licences</td></tr>
+    <tr><th><a href="/canvas">Reference data</a></th><td>The vocabularies in the <code>vocab</code> index, on a canvas and in <a href="/browse">Stepped</a> columns</td></tr>
+    <tr><th><a href="/fuseki/">Fuseki</a></th><td>Fuseki UI, with a query editor on the <code>birds</code> dataset</td></tr>
+    <tr><th>SPARQL endpoint</th><td><code>/birds/sparql</code></td></tr>
+    <tr><th><a href="/sqlib-ui/queries?library={library:luc-raw}">sqlib</a></th><td>The query libraries in sqlib's own UI, read-only</td></tr>
+    <tr><th>sqlib API</th><td><code>/sqlib/</code></td></tr>
+    <tr><th>MCP</th><td><code>/sqlib/mcp/luc-raw</code> <code>/sqlib/mcp/luc</code> <code data-library="index-config">/sqlib/mcp/index-config</code></td></tr>
+    <tr><th>OpenAPI</th><td><code>/sqlib/tools/luc-raw/openapi.json</code> <code>/sqlib/tools/luc/openapi.json</code></td></tr>
+  </table>
+</section>
+
+<section aria-labelledby="h-features" data-req="example-queries-as-pages publish-example-queries">
+  <h2 id="h-features">Features on this site</h2>
+  <table class="table features">
+    <thead><tr><th>Feature</th><th>Search page</th><th>Example query</th></tr></thead>
+    <tbody>
+      <tr><th><code>luc:query</code> text, ranking</th><td>Search box, Relevance</td><td><a href="/queries/luc-raw/01-text-search">01</a></td></tr>
+      <tr><th>Field restriction</th><td>Default fields</td><td><a href="/queries/luc-raw/02-field-restricted-search">02</a></td></tr>
+      <tr><th>Filters (CQL2-JSON)</th><td>Lists</td><td><a href="/queries/luc-raw/07-filter-in">07</a><a href="/queries/luc-raw/10-filter-or-not">10</a></td></tr>
+      <tr><th>Ranges</th><td>Year, Body mass</td><td><a href="/queries/luc-raw/08-filter-numeric-range">08</a><a href="/queries/luc-raw/09-filter-date-between">09</a></td></tr>
+      <tr><th>Sorting</th><td>Relevance menu</td><td><a href="/queries/luc-raw/22-sort-descending">22</a></td></tr>
+      <tr><th>Total hits</th><td>Hit count</td><td><a href="/queries/luc-raw/25-paging-second-page">25</a></td></tr>
+      <tr><th>Offset paging</th><td></td><td><a href="/queries/luc-raw/25-paging-second-page">25</a></td></tr>
+      <tr><th>Cursor paging</th><td>Pager</td><td><a href="/queries/luc-raw/45-cursor-paging">45</a></td></tr>
+      <tr><th><code>luc:facet</code> flat</th><td>Red List, Migration</td><td><a href="/queries/luc-raw/26-facet-flat">26</a></td></tr>
+      <tr><th>Range facets</th><td>Year, Body mass</td><td><a href="/queries/luc-raw/29-facet-numeric-ranges">29</a></td></tr>
+      <tr><th>Hierarchical facets</th><td>Order ▸ Family ▸ Genus, Region ▸ Subregion ▸ Country</td><td><a href="/queries/luc-raw/31-facet-hierarchy-top-level">31</a><a href="/queries/luc-raw/32-facet-hierarchy-drill-down">32</a></td></tr>
+      <tr><th>Sideways counts</th><td>Red List, Migration</td><td><a href="/queries/luc-raw/46-facet-sideways">46</a></td></tr>
+      <tr><th><code>luc:match</code></th><td>Matches on each hit</td><td><a href="/queries/luc-raw/35-match-details">35</a></td></tr>
+      <tr><th><code>luc:nestedMatch</code></th><td></td><td><a href="/queries/luc-raw/38-nested-match-records">38</a></td></tr>
+      <tr><th>Reference-index search</th><td>Order, Country</td><td><a href="/queries/luc-raw/47-reference-search">47</a></td></tr>
+      <tr><th><code>luc:config</code></th><td>Indexes</td><td><a href="/queries/luc-raw/40-config-fields">40</a><a href="/queries/luc-raw/42-config-construct">42</a></td></tr>
+    </tbody>
+  </table>
+  <p><a href="/queries">All example queries</a></p>
+</section>
+
+<section aria-labelledby="h-terms">
+  <h2 id="h-terms">Terminology</h2>
+  <ul>
+    <li><b>Analysis.</b> Text is split into words and normalised (lower case, accents folded, optionally stemmed) when indexed and when searched, so a query matches words written differently.</li>
+    <li><b>Relevance.</b> Hits are ranked by BM25, which scores rare words and short fields higher.</li>
+    <li><b>Text and keyword fields.</b> A text field is analysed for search. A keyword field keeps exact values, for filters, sorting and facets.</li>
+    <li><b>Filter.</b> A condition that keeps or drops hits and leaves their ranking alone.</li>
+    <li><b>Facet.</b> A field's values across all hits, each with its count. A filter panel shows them, so a user sees how many hits each choice leaves before choosing.</li>
+    <li><b>Sideways counts.</b> A facet's counts leave out that facet's own selection, so its other values stay visible and can be added.</li>
+    <li><b>Hierarchical and range facets.</b> Counts down a hierarchy (Order ▸ Family ▸ Genus), or per bucket of a number or date, drawn as a histogram.</li>
+  </ul>
+</section>

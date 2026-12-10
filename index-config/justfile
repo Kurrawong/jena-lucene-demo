@@ -1,0 +1,62 @@
+# Recipes for the index-config sqlib library. Run from index-config/.
+# Containers are pinned to CPUs 0-9 in compose.yaml; local scripts run under
+# taskset and nice for the same reason.
+
+sqlib := env("SQLIB_URL", "http://localhost:3240")
+run := "taskset -c 0-9 nice -n 10 python3"
+
+# Load the library, build the books definition through MCP, test refusals, and load the export into Fuseki.
+all: reset load demo structures refusals export-test
+
+# Start sqlib and wait until it answers.
+up:
+    docker compose up -d sqlib
+    @for i in $(seq 1 60); do curl -sf {{sqlib}}/health >/dev/null && exit 0; sleep 2; done; echo "sqlib did not start" >&2; exit 1
+
+# Load library.json into sqlib, then restart it so the tools are published at /mcp/index-config.
+load: up load-library
+    docker compose restart sqlib
+    @for i in $(seq 1 60); do curl -sf {{sqlib}}/health >/dev/null && exit 0; sleep 2; done; echo "sqlib did not restart" >&2; exit 1
+
+# Load library.json into the sqlib at `sqlib`, without starting or restarting anything.
+load-library:
+    {{run}} scripts/load_library.py --url {{sqlib}}
+
+# Write bundle.json, the library with its updates, for wrybill's index builder. The sqlib at
+# `sqlib` must export updates (recalcitrantsupplant/sqlib#232) and hold the library.
+bundle: load-library
+    {{run}} scripts/export_bundle.py --url {{sqlib}}
+
+# Delete every definition from the library's store, so that demo and refusals start from nothing.
+clear-definitions:
+    {{run}} scripts/clear_definitions.py --url {{sqlib}}
+
+# Build the books definition with MCP tool calls only, and write its export to test/out/books.ttl.
+demo:
+    mkdir -p test/out
+    {{run}} scripts/mcp_calls.py --url {{sqlib}} --list --export test/out/books.ttl examples/books.calls.json
+
+# Add an alternative path, facet hierarchies and nested blocks to the books definition through MCP, and start Fuseki on the result.
+structures:
+    {{run}} scripts/mcp_calls.py --url {{sqlib}} --export test/out/structures.ttl examples/structures.calls.json
+    {{run}} test/export_test.py --definition test/out/structures.ttl --sqlib-url {{sqlib}}
+
+# Make calls that each tool must refuse, through MCP.
+refusals:
+    {{run}} scripts/mcp_calls.py --url {{sqlib}} examples/refusals.calls.json
+
+# Start the fork's Fuseki on test/out/books.ttl and search it.
+export-test:
+    {{run}} test/export_test.py --definition test/out/books.ttl --sqlib-url {{sqlib}}
+
+# Stop everything and delete the stored library and definitions.
+reset:
+    docker compose --profile test down -v
+
+# Expect each check query to report its own failing example in test/rule_cases.py.
+check-rules:
+    {{run}} test/check_rules_test.py --sqlib-url {{sqlib}}
+
+# Expect the fork's Fuseki to refuse each failing example and serve each passing one in test/rule_cases.py at load.
+agreement:
+    {{run}} test/assembler_agreement_test.py

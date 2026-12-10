@@ -1,0 +1,19 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      "*"        # query
+      '{"op":"s_contains","args":[{"property":"https://example.org/birds/index/field#location"},{"bbox":[172.8,-40.55,172.9,-40.5]}]}'  # filter
+      ""         # sort
+      20         # limit
+      0          # offset
+  ) .
+}

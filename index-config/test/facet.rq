@@ -1,0 +1,21 @@
+PREFIX luc: <urn:jena:lucene:index#>
+SELECT ?field ?value ?count
+WHERE {
+  VALUES ?indexSelector { UNDEF }
+  VALUES ?fieldSpec { UNDEF }
+  VALUES ?queryString { UNDEF }
+  VALUES ?facetFields { UNDEF }
+  VALUES ?cqlFilter { UNDEF }
+  VALUES ?maxValues { UNDEF }
+  VALUES ?minCount { UNDEF }
+  (?field ?value ?low ?high ?count) luc:facet (
+    ?indexSelector  # index
+    ?fieldSpec      # fields
+    ?queryString    # query
+    ?facetFields    # facet fields
+    ?cqlFilter      # filter
+    ?maxValues      # max values
+    ?minCount       # min count
+  ) .
+}
+ORDER BY ?field ?value

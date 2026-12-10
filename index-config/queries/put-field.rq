@@ -1,0 +1,84 @@
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+DELETE {
+  ?field idx:fieldName ?oldName ;
+         idx:fieldType ?oldType ;
+         idx:stored ?oldStored ;
+         idx:indexed ?oldIndexed ;
+         idx:facetable ?oldFacetable ;
+         idx:sortable ?oldSortable ;
+         idx:multiValued ?oldMultiValued ;
+         idx:defaultSearch ?oldDefaultSearch ;
+         idx:storeLiteralMetadata ?oldStoreLiteralMetadata ;
+         idx:analyzer ?oldAnalyzer ;
+         idx:queryAnalyzer ?oldQueryAnalyzer ;
+         idx:normalizer ?oldNormalizer .
+  ?oldAnalyzer a ?oldAnalyzerClass .
+  ?oldQueryAnalyzer a ?oldQueryAnalyzerClass .
+  ?oldNormalizer a ?oldNormalizerClass .
+}
+INSERT {
+  ?field idx:fieldName ?fieldName ;
+         idx:fieldType ?fieldType ;
+         idx:stored ?stored ;
+         idx:indexed ?indexed ;
+         idx:facetable ?facetable ;
+         idx:sortable ?sortable ;
+         idx:multiValued ?multiValued ;
+         idx:defaultSearch ?defaultSearch ;
+         idx:analyzer ?analyzerNode ;
+         idx:queryAnalyzer ?queryAnalyzerNode ;
+         idx:normalizer ?normalizerNode .
+  ?analyzerNode a ?analyzer .
+  ?queryAnalyzerNode a ?queryAnalyzer .
+  ?normalizerNode a ?normalizer .
+}
+WHERE {
+  VALUES ?field { UNDEF }
+  VALUES ?fieldName { UNDEF }
+  VALUES ?fieldType { UNDEF }
+  VALUES ?stored { UNDEF }
+  VALUES ?indexed { UNDEF }
+  VALUES ?facetable { UNDEF }
+  VALUES ?sortable { UNDEF }
+  VALUES ?multiValued { UNDEF }
+  VALUES ?defaultSearch { UNDEF }
+  VALUES ?analyzer { UNDEF }
+  VALUES ?queryAnalyzer { UNDEF }
+  VALUES ?normalizer { UNDEF }
+  OPTIONAL { ?field idx:fieldName ?oldName }
+  OPTIONAL { ?field idx:fieldType ?oldType }
+  OPTIONAL { ?field idx:stored ?oldStored }
+  OPTIONAL { ?field idx:indexed ?oldIndexed }
+  OPTIONAL { ?field idx:facetable ?oldFacetable }
+  OPTIONAL { ?field idx:sortable ?oldSortable }
+  OPTIONAL { ?field idx:multiValued ?oldMultiValued }
+  OPTIONAL { ?field idx:defaultSearch ?oldDefaultSearch }
+  OPTIONAL { ?field idx:storeLiteralMetadata ?oldStoreLiteralMetadata }
+  OPTIONAL { ?field idx:analyzer ?oldAnalyzer OPTIONAL { ?oldAnalyzer a ?oldAnalyzerClass } }
+  OPTIONAL { ?field idx:queryAnalyzer ?oldQueryAnalyzer OPTIONAL { ?oldQueryAnalyzer a ?oldQueryAnalyzerClass } }
+  OPTIONAL { ?field idx:normalizer ?oldNormalizer OPTIONAL { ?oldNormalizer a ?oldNormalizerClass } }
+  BIND(IF(BOUND(?analyzer), BNODE(), ?unbound) AS ?analyzerNode)
+  BIND(IF(BOUND(?queryAnalyzer), BNODE(), ?unbound) AS ?queryAnalyzerNode)
+  BIND(IF(BOUND(?normalizer), BNODE(), ?unbound) AS ?normalizerNode)
+  BIND(COALESCE(?fieldType, idx:TextField) AS ?effectiveType)
+
+  BIND(COALESCE(isIRI(?field), false) AS ?ok_fieldIri)
+  BIND(COALESCE(STRLEN(?fieldName) > 0, false) AS ?ok_fieldName)
+  BIND(?effectiveType IN (idx:TextField, idx:KeywordField, idx:IntField, idx:LongField,
+                          idx:DoubleField, idx:TemporalField, idx:LatLonField) AS ?ok_fieldType)
+  BIND(!BOUND(?normalizer) || ?effectiveType = idx:KeywordField AS ?ok_normalizerKeyword)
+  BIND(COALESCE(?analyzer IN (text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer,
+                              text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer), true)
+       && COALESCE(?queryAnalyzer IN (text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer,
+                                      text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer), true)
+       && COALESCE(?normalizer IN (text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer,
+                                   text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer), true)
+       AS ?ok_analyzerKnown)
+  BIND(NOT EXISTS { ?other idx:fieldName ?fieldName FILTER(?other != ?field) } AS ?ok_fieldNameFree)
+  BIND(?effectiveType IN (idx:TextField, idx:KeywordField)
+       || NOT EXISTS { ?selfOccurrence idx:field ?field ; idx:self true } AS ?ok_selfBindable)
+  BIND(?ok_fieldIri && ?ok_fieldName && ?ok_fieldType
+       && ?ok_normalizerKeyword && ?ok_analyzerKnown && ?ok_fieldNameFree && ?ok_selfBindable AS ?ok)
+  FILTER(?ok)
+}

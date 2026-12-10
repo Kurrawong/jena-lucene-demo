@@ -1,0 +1,28 @@
+# Load queries/raw and queries/parameterised into sqlib and run every query against the
+# compose stack that `just up` at the repository root starts. Run from this directory, or
+# with `just -f queries/justfile <recipe>` from the repository root.
+#
+# The test runs on CPUs 0-9 under nice, so a run leaves the rest of the machine usable.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+cpus := "0-9"
+# sqlib's API as the scripts reach it, the SPARQL endpoint as sqlib reaches it, and as the
+# test reaches it. The defaults are the root stack on its default port; the repository's
+# root justfile overrides them with its own ports.
+sqlib_url := "http://localhost:8180/sqlib"
+backend_endpoint := "http://fuseki:3030/birds/sparql"
+endpoint := "http://localhost:8180/birds/sparql"
+
+# Run every query against the running stack.
+default: test
+
+# Create or update both libraries, their queries and the backend in sqlib. The stack's
+# sqlib is read-only once `just up` has finished, so pass the writable sqlib's URL.
+load:
+    python3 scripts/sqlib_libraries.py load --sqlib {{sqlib_url}} --endpoint {{backend_endpoint}}
+
+# Run every query and print its rows and times. Fails on an error or on zero rows.
+test repeat="5":
+    taskset -c {{cpus}} nice -n 10 python3 scripts/sqlib_libraries.py test \
+        --sqlib {{sqlib_url}} --endpoint {{endpoint}} --repeat {{repeat}}

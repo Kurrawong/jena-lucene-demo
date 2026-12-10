@@ -1,0 +1,16 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/(idx:property|(idx:externalSource/idx:column))))/idx:field ?field .
+  ?field idx:fieldType ?fieldType .
+  FILTER(?fieldType NOT IN (idx:TextField, idx:KeywordField, idx:IntField, idx:LongField,
+                            idx:DoubleField, idx:TemporalField, idx:LatLonField,
+                            idx:DateField, idx:DateTimeField))
+  BIND("fieldTypeUnknown" AS ?rule)
+  BIND(?field AS ?focus)
+  BIND(CONCAT("Unknown idx:fieldType ", STR(?fieldType), ".") AS ?detail)
+}

@@ -1,0 +1,1284 @@
+{
+  "endpoint": "/birds/sparql",
+  "labelCache": "",
+  "nav": [
+    "search",
+    "browse",
+    "canvas",
+    "resource",
+    "index-builder"
+  ],
+  "sqlib": "/sqlib",
+  "site": {
+    "title": "Jena Faceted Search",
+    "nav": [
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Index configuration",
+        "href": "/index-builder"
+      },
+      {
+        "label": "Search",
+        "href": "/search?scope=lucene"
+      },
+      {
+        "label": "Example queries",
+        "href": "/queries"
+      },
+      {
+        "label": "Docs",
+        "href": "/docs"
+      }
+    ],
+    "sqlibUi": "/sqlib-ui",
+    "browseNote": {
+      "text": "For context",
+      "title": "The birds dataset's vocabularies, to explore what the search filters on. The index itself is set up on the Index configuration page."
+    },
+    "pages": {
+      "/": "home.html",
+      "/docs": "docs.html"
+    },
+    "libraries": [
+      {
+        "slug": "luc-raw",
+        "label": "Raw"
+      },
+      {
+        "slug": "luc",
+        "label": "Parameterised"
+      }
+    ],
+    "tools": []
+  },
+  "docs": {
+    "lucene.match": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#lucmatch",
+    "lucene.defaultFields": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#field-properties",
+    "lucene.facet.flat": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#lucfacet",
+    "lucene.facet.range": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#facetfields",
+    "lucene.facet.hierarchy": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#naming-a-facet-hierarchy",
+    "lucene.sort": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#sort-specs",
+    "lucene.paging": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md#paging",
+    "lucene.source.query": "",
+    "lucene.source.schemes": "",
+    "index.flags": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#field-properties",
+    "index.analyzer": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#choosing-an-analyzer-for-a-text-field",
+    "index.queryAnalyzer": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#choosing-an-analyzer-for-a-text-field",
+    "index.normalizer": "https://github.com/Kurrawong/jena/blob/main/docs/03-configuration.md#field-properties",
+    "index.overview": "/docs",
+    "lucene.overview": "/docs"
+  },
+  "lucene": {
+    "instance": "birds",
+    "reference": "vocab",
+    "form": "birds-search.jsonld",
+    "fixed": true,
+    "pageSize": 10,
+    "designer": false
+  },
+  "indexBuilder": {
+    "bundle": "index-config.bundle.json",
+    "config": "birds-config.ttl",
+    "data": [
+      "birds-data/ontology/birds.ttl",
+      "birds-data/ontology/shapes.ttl",
+      "birds-data/vocab/concepts.ttl",
+      "birds-data/vocab/former-genera.ttl",
+      "birds-data/vocab/regions.ttl",
+      "birds-data/vocab/taxonomy.ttl",
+      "birds-data/data/banded-birds.ttl",
+      "birds-data/data/food-web.ttl",
+      "birds-data/data/monthly-counts.ttl",
+      "birds-data/data/names.ttl",
+      "birds-data/data/occurrences.ttl",
+      "birds-data/data/sites.ttl",
+      "birds-data/data/species.ttl",
+      "birds-data/catalogue.ttl",
+      "birds-data/rules/expected/flyways.ttl",
+      "birds-data/rules/expected/food-web.ttl",
+      "birds-data/rules/expected/name-resolution.ttl",
+      "birds-data/rules/expected/seasonal-status.ttl",
+      "birds-data/rules/expected/trait-inheritance-species.ttl",
+      "birds-data/rules/expected/trait-inheritance.ttl"
+    ]
+  },
+  "brand": {
+    "logo": false
+  },
+  "tours": {
+    "/index-builder": [
+      {
+        "target": ".ib-intro",
+        "title": "Index configuration",
+        "side": "bottom",
+        "text": [
+          "These points say what the page configures.",
+          "Edits stay in this browser. A reload starts again from the full example."
+        ]
+      },
+      {
+        "target": ".ib-inst .ib-card[data-class=\"https://example.org/birds/def/Site\"] .ib-label",
+        "title": "Select a class",
+        "side": "right",
+        "text": [
+          "This is the birds index the Search page runs.",
+          "bird:Site is selected: its fields are on the right, with a line from each path to its field."
+        ],
+        "before": {
+          "action": "select",
+          "class": "https://example.org/birds/def/Site"
+        }
+      },
+      {
+        "target": ".ib-fieldcol [data-field-name=\"country\"] .ib-fname",
+        "title": "Select a field",
+        "side": "left",
+        "text": [
+          "The country field is selected: every class and path that feeds it is on the left.",
+          "Several classes can feed one field by different paths."
+        ],
+        "before": {
+          "action": "select",
+          "field": "country"
+        }
+      },
+      {
+        "target": ".ib-tutorials",
+        "title": "Tutorials",
+        "side": "bottom",
+        "before": {
+          "action": "filter",
+          "text": ""
+        },
+        "text": [
+          "Tutorials lists them. Each builds one kind of field from an empty index, step by step.",
+          "Reset brings this configuration back."
+        ]
+      }
+    ],
+    "/search": [
+      {
+        "target": ".ib-intro",
+        "title": "Search page",
+        "side": "bottom",
+        "text": "A search page over the birds index: full text, filters and facets."
+      },
+      {
+        "target": ".s-input",
+        "title": "Search box",
+        "text": "Full-text search over the index. Try a bird name, such as godwit."
+      },
+      {
+        "target": ".q-hits .q-tab",
+        "title": "SPARQL",
+        "text": "The queries that the page runs. Search SPARQL, on the right edge, holds the luc:query query; Facet SPARQL, on the left edge, holds the luc:facet query. Click a tab to open it.",
+        "doc": "https://github.com/Kurrawong/jena/blob/main/docs/02-sparql-api.md"
+      },
+      {
+        "target": ".l-mode",
+        "title": "Designer",
+        "text": "Open the designer to choose what the search box searches, the filters, and what each result shows. Changes stay in this browser."
+      }
+    ]
+  },
+  "tutorials": {
+    "/index-builder": [
+      {
+        "title": "Two label properties",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Site Country"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] .ib-choice",
+            "title": "Index Site",
+            "text": [
+              "Index makes each site a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Site"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"http://www.w3.org/2000/01/rdf-schema#label\"]",
+            "title": "rdfs:label",
+            "text": [
+              "Sites are named by rdfs:label.",
+              "Tick it to index it as a text field, label."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Site",
+              "path": [
+                "http://www.w3.org/2000/01/rdf-schema#label"
+              ],
+              "field": "label",
+              "type": "TextField"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"http://www.w3.org/2000/01/rdf-schema#label\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"label\"] .ib-feditor",
+            "title": "Field definition",
+            "side": "left",
+            "before": {
+              "action": "edit",
+              "field": "label"
+            },
+            "text": [
+              "Name, type, and whether the field is facetable, sortable or in the default search.",
+              "The defaults are usually right for the kind of value."
+            ]
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"label\"] .ix-more > summary",
+            "title": "More",
+            "side": "left",
+            "text": [
+              "More holds the analyzers and the other flags, for finer control.",
+              "Each doc icon opens its part of the configuration reference."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Country\"] .ib-choice",
+            "title": "Index Country",
+            "text": [
+              "Countries become Lucene documents too."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Country"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Country\"].indexed",
+            "before": {
+              "action": "filter",
+              "text": "Country"
+            }
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Country\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#prefLabel\"]",
+            "title": "skos:prefLabel",
+            "text": [
+              "Countries are named by skos:prefLabel.",
+              "The same field, label, takes it, so one search finds sites and countries."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Country",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#prefLabel"
+              ],
+              "field": "label"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Country\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#prefLabel\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"label\"]",
+            "title": "Fields",
+            "text": [
+              "label is fed by two paths, one per class."
+            ],
+            "side": "left",
+            "before": {
+              "action": "select",
+              "field": "label"
+            }
+          },
+          {
+            "target": ".ib-ttl",
+            "title": "config.ttl",
+            "side": "left",
+            "text": [
+              "The Fuseki configuration as built; Download saves it.",
+              "Reset loads the complete configuration at any time."
+            ],
+            "before": {
+              "action": "ttl"
+            }
+          },
+          {
+            "target": ".ib-prefix-fab",
+            "title": "Prefixes",
+            "side": "top",
+            "text": [
+              "This page writes IRIs with prefixes, such as bird: and text:.",
+              "Prefixes lists every prefix and the namespace it stands for."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Country\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Geometry",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Site"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] .ib-choice",
+            "title": "Index Site",
+            "text": [
+              "Index makes each site a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Site"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] [data-step=\"https://example.org/birds/def/Site|http://www.opengis.net/ont/geosparql#hasGeometry\"]",
+            "title": "Follow the link",
+            "text": [
+              "A site's geometry is a node of its own, reached by geo:hasGeometry.",
+              "Follow shows that node's properties."
+            ],
+            "side": "left",
+            "do": {
+              "action": "follow",
+              "class": "https://example.org/birds/def/Site",
+              "path": [
+                "http://www.opengis.net/ont/geosparql#hasGeometry"
+              ]
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"] [data-step=\"https://example.org/birds/def/Site|http://www.opengis.net/ont/geosparql#hasGeometry\"][aria-expanded=\"true\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"http://www.opengis.net/ont/geosparql#hasGeometry http://www.opengis.net/ont/geosparql#asWKT\"]",
+            "title": "Tick the WKT",
+            "text": [
+              "Tick geo:asWKT under the link; the path becomes hasGeometry › asWKT.",
+              "Leave geo:hasGeometry itself unticked: it would index the node's IRI.",
+              "Leave the geometry class unindexed too. Geometry nodes are often blank nodes, and blank nodes cannot be Lucene documents."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Site",
+              "path": [
+                "http://www.opengis.net/ont/geosparql#hasGeometry",
+                "http://www.opengis.net/ont/geosparql#asWKT"
+              ],
+              "field": "location",
+              "type": "LatLonField"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"http://www.opengis.net/ont/geosparql#hasGeometry http://www.opengis.net/ont/geosparql#asWKT\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"location\"]",
+            "title": "Fields",
+            "side": "left",
+            "text": [
+              "location is a geometry field: map and bounding-box filters use it."
+            ],
+            "before": {
+              "action": "select",
+              "field": "location"
+            }
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Facet",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Species"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-choice",
+            "title": "Index Species",
+            "text": [
+              "Index makes each species a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/redListCategory\"]",
+            "title": "Red List category",
+            "text": [
+              "The category is an IRI from a small set of terms.",
+              "A facetable keyword field counts how many species are in each category."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "https://example.org/birds/def/redListCategory"
+              ],
+              "field": "redList",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/redListCategory\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"redList\"]",
+            "title": "Fields",
+            "side": "left",
+            "text": [
+              "redList: keyword, facetable."
+            ],
+            "before": {
+              "action": "select",
+              "field": "redList"
+            }
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Hierarchy",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Species"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-choice",
+            "title": "Index Species",
+            "text": [
+              "Index makes each species a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader\"]",
+            "title": "Genus",
+            "text": [
+              "A species' skos:broader is its genus."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#broader"
+              ],
+              "field": "genus",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader\"].bound"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] [data-step=\"https://example.org/birds/def/Species|http://www.w3.org/2004/02/skos/core#broader\"]",
+            "title": "Up one level",
+            "text": [
+              "Follow skos:broader to reach the genus's own broader: its family."
+            ],
+            "side": "left",
+            "do": {
+              "action": "follow",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#broader"
+              ]
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] [data-step=\"https://example.org/birds/def/Species|http://www.w3.org/2004/02/skos/core#broader\"][aria-expanded=\"true\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"]",
+            "title": "Family",
+            "text": [
+              "broader › broader is the family."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#broader",
+                "http://www.w3.org/2004/02/skos/core#broader"
+              ],
+              "field": "family",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"].bound"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] [data-step=\"https://example.org/birds/def/Species|http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"]",
+            "title": "Up again",
+            "text": [
+              "One more skos:broader reaches the order."
+            ],
+            "side": "left",
+            "do": {
+              "action": "follow",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#broader",
+                "http://www.w3.org/2004/02/skos/core#broader"
+              ]
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] [data-step=\"https://example.org/birds/def/Species|http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"][aria-expanded=\"true\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"]",
+            "title": "Order",
+            "text": [
+              "broader › broader › broader is the order."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "http://www.w3.org/2004/02/skos/core#broader",
+                "http://www.w3.org/2004/02/skos/core#broader",
+                "http://www.w3.org/2004/02/skos/core#broader"
+              ],
+              "field": "order",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader http://www.w3.org/2004/02/skos/core#broader\"].bound"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] [data-hadd]",
+            "title": "Hierarchy",
+            "side": "left",
+            "text": [
+              "A facet hierarchy orders the three fields: order › family › genus.",
+              "A search page then counts orders first, and families within the order a user picks."
+            ],
+            "do": {
+              "action": "hierarchy",
+              "class": "https://example.org/birds/def/Species",
+              "levels": [
+                "order",
+                "family",
+                "genus"
+              ],
+              "name": "taxonomy"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] .ib-hier"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Nested records",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Species"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-choice",
+            "title": "Index Species",
+            "text": [
+              "Index makes each species a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] [data-inv]",
+            "title": "Linked from",
+            "side": "left",
+            "text": [
+              "Linked from lists the properties of other resources that point at a species.",
+              "Each monthly count points at its species by bird:species."
+            ],
+            "do": {
+              "action": "inverse",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] [data-inv][aria-expanded=\"true\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] [data-nest=\"https://example.org/birds/def/Species|^https://example.org/birds/def/species\"]",
+            "title": "Nest",
+            "side": "left",
+            "text": [
+              "A monthly count is the number of GBIF records of one species in one country in one month.",
+              "Nest makes those counts nested records of the species: each one is its own Lucene document in the species' block.",
+              "The species' occurrences point at it by bird:species too. They become records without a count."
+            ],
+            "do": {
+              "action": "nest",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "^https://example.org/birds/def/species"
+              ]
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested [data-prop=\"https://example.org/birds/def/country\"]",
+            "title": "Country",
+            "side": "left",
+            "text": [
+              "Index the country of each monthly count as recordCountry."
+            ],
+            "do": {
+              "action": "bind-nested",
+              "class": "https://example.org/birds/def/Species",
+              "join": [
+                "^https://example.org/birds/def/species"
+              ],
+              "property": "https://example.org/birds/def/country",
+              "field": "recordCountry",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested li.bound [data-prop=\"https://example.org/birds/def/country\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested [data-prop=\"https://example.org/birds/def/month\"]",
+            "title": "Month",
+            "side": "left",
+            "text": [
+              "Index the month of each monthly count as recordMonth, a number from 1 to 12."
+            ],
+            "do": {
+              "action": "bind-nested",
+              "class": "https://example.org/birds/def/Species",
+              "join": [
+                "^https://example.org/birds/def/species"
+              ],
+              "property": "https://example.org/birds/def/month",
+              "field": "recordMonth",
+              "type": "IntField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested li.bound [data-prop=\"https://example.org/birds/def/month\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested [data-prop=\"https://example.org/birds/def/recordCount\"]",
+            "title": "Record count",
+            "side": "left",
+            "text": [
+              "Index the number of records as recordCount."
+            ],
+            "do": {
+              "action": "bind-nested",
+              "class": "https://example.org/birds/def/Species",
+              "join": [
+                "^https://example.org/birds/def/species"
+              ],
+              "property": "https://example.org/birds/def/recordCount",
+              "field": "recordCount",
+              "type": "IntField",
+              "flags": {
+                "facetable": true,
+                "sortable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested li.bound [data-prop=\"https://example.org/birds/def/recordCount\"]"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-nested",
+            "title": "Same record",
+            "side": "left",
+            "text": [
+              "A filter's clauses on these three fields must hold on one monthly count.",
+              "Kenya, March and at least 1,000 records finds 2 species. If the three values could come from different counts, 8 species would match.",
+              "Example query 14 runs this filter."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Date",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Occurrence"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Occurrence\"] .ib-choice",
+            "title": "Index Occurrence",
+            "text": [
+              "Index makes each occurrence a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Occurrence"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Occurrence\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Occurrence\"] li[data-path=\"http://rs.tdwg.org/dwc/terms/eventDate\"]",
+            "title": "Event date",
+            "text": [
+              "dwc:eventDate holds full dates (xsd:date).",
+              "A temporal field gives date ranges and sorting by date.",
+              "A year on its own suits a keyword facet better."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Occurrence",
+              "path": [
+                "http://rs.tdwg.org/dwc/terms/eventDate"
+              ],
+              "field": "date",
+              "type": "TemporalField",
+              "flags": {
+                "sortable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Occurrence\"] li[data-path=\"http://rs.tdwg.org/dwc/terms/eventDate\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"date\"]",
+            "title": "Fields",
+            "side": "left",
+            "text": [
+              "date: temporal, sortable."
+            ],
+            "before": {
+              "action": "select",
+              "field": "date"
+            }
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Occurrence\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Number range",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Species"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-choice",
+            "title": "Index Species",
+            "text": [
+              "Index makes each species a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/bodyMass\"]",
+            "title": "Body mass",
+            "text": [
+              "bodyMass is a decimal number of grams.",
+              "A double field gives range filters and sorting.",
+              "Facetable adds counts per range, such as under 100 g and 100–1,000 g."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "https://example.org/birds/def/bodyMass"
+              ],
+              "field": "mass",
+              "type": "DoubleField",
+              "flags": {
+                "sortable": true,
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/bodyMass\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"mass\"]",
+            "title": "Fields",
+            "side": "left",
+            "text": [
+              "mass: double, sortable, facetable."
+            ],
+            "before": {
+              "action": "select",
+              "field": "mass"
+            }
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Type-ahead",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Species"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-choice",
+            "title": "Index Species",
+            "text": [
+              "Index makes each species a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Species"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/scientificName\"]",
+            "title": "Scientific name",
+            "text": [
+              "A user types the start of a scientific name, such as Anarh for Anarhynchus frontalis.",
+              "Index scientificName as a text field, scientificNamePrefix."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Species",
+              "path": [
+                "https://example.org/birds/def/scientificName"
+              ],
+              "field": "scientificNamePrefix",
+              "type": "TextField"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Species\"] li[data-path=\"https://example.org/birds/def/scientificName\"].bound"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] [data-edit-field]",
+            "title": "Edit the field",
+            "side": "left",
+            "text": [
+              "Edit opens the field's definition."
+            ],
+            "do": {
+              "action": "edit",
+              "field": "scientificNamePrefix"
+            },
+            "done": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] .ib-feditor"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] .ix-more > summary",
+            "title": "More",
+            "side": "left",
+            "text": [
+              "The analyzers are under More."
+            ],
+            "do": {
+              "action": "more",
+              "field": "scientificNamePrefix"
+            },
+            "done": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] .ix-more[open]"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] input[name=\"analyzer\"]",
+            "title": "Analyzer",
+            "side": "left",
+            "text": [
+              "Set the analyzer to text:EdgeNGramAnalyzer.",
+              "It indexes every beginning of the value, so typing Anarh finds Anarhynchus frontalis."
+            ],
+            "do": {
+              "action": "set",
+              "field": "scientificNamePrefix",
+              "name": "analyzer",
+              "value": "text:EdgeNGramAnalyzer"
+            }
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] .ib-feditor button[type=submit]",
+            "title": "Save",
+            "side": "left",
+            "text": [
+              "Save field writes the analyzer into config.ttl."
+            ],
+            "do": {
+              "action": "save",
+              "field": "scientificNamePrefix"
+            },
+            "done": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"] .ib-fhead .tag[title=\"idx:analyzer\"]"
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"scientificNamePrefix\"]",
+            "title": "Fields",
+            "side": "left",
+            "text": [
+              "scientificNamePrefix: text with an edge n-gram analyzer."
+            ]
+          },
+          {
+            "target": ".ib-prefix-fab",
+            "title": "Prefixes",
+            "side": "top",
+            "text": [
+              "This page writes IRIs with prefixes, such as bird: and text:.",
+              "Prefixes lists every prefix and the namespace it stands for."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Species\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Reference terms",
+        "start": [
+          {
+            "action": "clear"
+          },
+          {
+            "action": "filter",
+            "text": "Site"
+          }
+        ],
+        "steps": [
+          {
+            "target": ".ib-inst",
+            "title": "Lucene documents",
+            "side": "right",
+            "text": [
+              "Each Lucene document is one instance from the data.",
+              "Typically the instances are those of a class, found by rdf:type.",
+              "The filter shows the classes this tutorial uses."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] .ib-choice",
+            "title": "Index Site",
+            "text": [
+              "Index makes each site a Lucene document."
+            ],
+            "side": "left",
+            "do": {
+              "action": "index",
+              "class": "https://example.org/birds/def/Site"
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"].indexed"
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"https://example.org/birds/def/country\"]",
+            "title": "Country IRI",
+            "text": [
+              "A site's country is a term IRI.",
+              "The instance index keeps the IRI in a keyword field, for exact filters and counts."
+            ],
+            "side": "top",
+            "do": {
+              "action": "bind",
+              "class": "https://example.org/birds/def/Site",
+              "path": [
+                "https://example.org/birds/def/country"
+              ],
+              "field": "country",
+              "type": "KeywordField",
+              "flags": {
+                "facetable": true
+              }
+            },
+            "done": "[data-class=\"https://example.org/birds/def/Site\"] li[data-path=\"https://example.org/birds/def/country\"].bound"
+          },
+          {
+            "target": ".ib-which",
+            "title": "Reference index",
+            "side": "bottom",
+            "before": {
+              "action": "index-view",
+              "which": "ref"
+            },
+            "text": [
+              "The reference index is a second index, for the vocabulary's terms.",
+              "Its documents are the terms, searched by their labels."
+            ]
+          },
+          {
+            "target": ".ib-left",
+            "title": "Index the terms",
+            "side": "right",
+            "text": [
+              "One step indexes every scheme's terms with their labels."
+            ],
+            "do": {
+              "action": "reference"
+            },
+            "done": ".ref-mode .ib-card.indexed[data-class=\"http://www.w3.org/2004/02/skos/core#Concept\"]"
+          },
+          {
+            "target": ".ib-fieldcol",
+            "title": "How they meet",
+            "side": "left",
+            "text": [
+              "A search form can look a country up here, by label, and take the term's IRI.",
+              "It then filters the instance field country by that IRI.",
+              "Nothing in the configuration links the two indexes; the search page's design pairs them."
+            ]
+          },
+          {
+            "target": ".ib-fieldcol [data-field-name=\"country\"]",
+            "title": "Back to the instances",
+            "side": "left",
+            "before": {
+              "action": "index-view",
+              "which": "inst"
+            },
+            "text": [
+              "country holds the IRIs that the reference look-up returns.",
+              "The Terms chip names the term set those IRIs are in, worked out from the data."
+            ]
+          },
+          {
+            "target": "[data-class=\"https://example.org/birds/def/Site\"] .ib-cedit",
+            "title": "Done",
+            "side": "left",
+            "before": {
+              "action": "close"
+            },
+            "text": [
+              "Done closes the class's property list.",
+              "The cards and the fields column show what the tutorial built. Edit opens the list again."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

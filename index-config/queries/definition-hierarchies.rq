@@ -1,0 +1,25 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?owner ?hierarchy ?dimension ?position ?level
+WHERE {
+  ?owner idx:facetHierarchy ?hierarchy .
+  OPTIONAL {
+    ?hierarchy idx:levels ?levels .
+    BIND(?hierarchy AS ?dimension)
+  }
+  BIND(COALESCE(?levels, ?hierarchy) AS ?list)
+  OPTIONAL {
+    {
+      SELECT ?list ?level (COUNT(?mid) AS ?position)
+      WHERE {
+        ?list rdf:rest* ?mid .
+        ?mid rdf:rest* ?node .
+        ?node rdf:first ?level .
+      }
+      GROUP BY ?list ?node ?level
+    }
+  }
+}
+ORDER BY STR(?owner) STR(?hierarchy) ?position

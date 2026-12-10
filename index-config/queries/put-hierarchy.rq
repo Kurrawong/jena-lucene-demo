@@ -1,0 +1,55 @@
+# The number of levels cannot be a parameter: the length of the RDF list is part of the query
+# text. This query takes two to five. The new list's nodes are made once, in a subquery, so the
+# rows that list a replaced dimension's old cells all insert the same list.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+DELETE {
+  ?oldDimension idx:levels ?oldHead .
+  ?oldCell rdf:first ?oldLevel ; rdf:rest ?oldRest .
+}
+INSERT {
+  ?owner idx:facetHierarchy ?hierarchy .
+  ?dimension idx:levels ?cell1 .
+  ?cell1 rdf:first ?level1 ; rdf:rest ?cell2 .
+  ?cell2 rdf:first ?level2 ; rdf:rest ?rest2 .
+  ?cell3 rdf:first ?level3 ; rdf:rest ?rest3 .
+  ?cell4 rdf:first ?level4 ; rdf:rest ?rest4 .
+  ?cell5 rdf:first ?level5 ; rdf:rest rdf:nil .
+}
+WHERE {
+  VALUES ?owner { UNDEF }
+  VALUES ?dimension { UNDEF }
+  VALUES ?level1 { UNDEF }
+  VALUES ?level2 { UNDEF }
+  VALUES ?level3 { UNDEF }
+  VALUES ?level4 { UNDEF }
+  VALUES ?level5 { UNDEF }
+  { SELECT (BNODE() AS ?cell1) (BNODE() AS ?cell2) (BNODE() AS ?new3) (BNODE() AS ?new4) (BNODE() AS ?new5) WHERE {} }
+  OPTIONAL {
+    ?oldDimension idx:levels ?oldHead .
+    ?oldHead rdf:rest* ?oldCell .
+    ?oldCell rdf:first ?oldLevel ; rdf:rest ?oldRest .
+    FILTER(?oldDimension = ?dimension)
+  }
+  BIND(IF(BOUND(?level3), ?new3, rdf:nil) AS ?rest2)
+  BIND(IF(BOUND(?level3), ?new3, ?unbound) AS ?cell3)
+  BIND(IF(BOUND(?level4), ?new4, IF(BOUND(?level3), rdf:nil, ?unbound)) AS ?rest3)
+  BIND(IF(BOUND(?level4), ?new4, ?unbound) AS ?cell4)
+  BIND(IF(BOUND(?level5), ?new5, IF(BOUND(?level4), rdf:nil, ?unbound)) AS ?rest4)
+  BIND(IF(BOUND(?level5), ?new5, ?unbound) AS ?cell5)
+  BIND(COALESCE(?dimension, ?cell1) AS ?hierarchy)
+
+  BIND(EXISTS { ?index text:shapes/rdf:rest*/rdf:first ?owner }
+       || EXISTS { ?index text:shapes/rdf:rest*/rdf:first/idx:nested ?owner } AS ?ok_owner)
+  BIND(!BOUND(?dimension) || isIRI(?dimension) AS ?ok_dimension)
+  BIND(BOUND(?level1) && BOUND(?level2) AS ?ok_two)
+  BIND((BOUND(?level3) || !BOUND(?level4)) && (BOUND(?level4) || !BOUND(?level5)) AS ?ok_order)
+  BIND(EXISTS { ?level1 idx:fieldName ?n1 } && EXISTS { ?level2 idx:fieldName ?n2 }
+       && (!BOUND(?level3) || EXISTS { ?level3 idx:fieldName ?n3 })
+       && (!BOUND(?level4) || EXISTS { ?level4 idx:fieldName ?n4 })
+       && (!BOUND(?level5) || EXISTS { ?level5 idx:fieldName ?n5 }) AS ?ok_fields)
+  BIND(?ok_owner && ?ok_dimension && ?ok_two && ?ok_order && ?ok_fields AS ?ok)
+  FILTER(?ok)
+}

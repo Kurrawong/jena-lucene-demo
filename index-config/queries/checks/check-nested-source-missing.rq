@@ -1,0 +1,13 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/idx:nested ?nested .
+  FILTER(!isLiteral(?nested))
+  FILTER NOT EXISTS { ?nested idx:joinPath|idx:externalSource ?source }
+  BIND("nestedSourceMissing" AS ?rule)
+  BIND(?nested AS ?focus)
+  BIND("The idx:nested block needs idx:joinPath or idx:externalSource." AS ?detail)
+}

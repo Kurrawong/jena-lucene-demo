@@ -1,0 +1,38 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?shape ?nested ?position ?step ?inverse
+WHERE {
+  ?shape idx:nested ?nested .
+  OPTIONAL {
+    {
+      ?nested idx:joinPath ?path .
+      FILTER(isIRI(?path))
+      BIND(?path AS ?step)
+      BIND(1 AS ?position)
+      BIND(false AS ?inverse)
+    } UNION {
+      ?nested idx:joinPath ?path .
+      ?path sh:inversePath ?step .
+      BIND(1 AS ?position)
+      BIND(true AS ?inverse)
+    } UNION {
+      ?nested idx:joinPath ?path .
+      {
+        SELECT ?path ?item (COUNT(?mid) AS ?position)
+        WHERE {
+          ?path rdf:first ?head .
+          ?path rdf:rest* ?mid .
+          ?mid rdf:rest* ?node .
+          ?node rdf:first ?item .
+        }
+        GROUP BY ?path ?node ?item
+      }
+      OPTIONAL { ?item sh:inversePath ?inverted }
+      BIND(COALESCE(?inverted, ?item) AS ?step)
+      BIND(BOUND(?inverted) AS ?inverse)
+    }
+  }
+}
+ORDER BY STR(?shape) STR(?nested) ?position

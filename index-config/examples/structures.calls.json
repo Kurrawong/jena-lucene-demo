@@ -1,0 +1,244 @@
+[
+ {
+  "tool": "bind-field-alternatives",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "alternative1": "http://example.org/subtitle",
+   "alternative2": "http://example.org/seriesTitle",
+   "alternative4": "http://example.org/x"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-field-alternatives",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#title",
+   "alternative1": "http://example.org/subtitle",
+   "alternative2": "http://example.org/seriesTitle"
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#genre",
+   "fieldName": "genre",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "facetable": true
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#subgenre",
+   "fieldName": "subgenre",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "facetable": true
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#genre",
+   "path1": "http://example.org/genre",
+   "path2": "http://www.w3.org/2004/02/skos/core#broader"
+  }
+ },
+ {
+  "tool": "bind-field",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#subgenre",
+   "path1": "http://example.org/genre"
+  }
+ },
+ {
+  "tool": "put-hierarchy",
+  "arguments": {
+   "owner": "urn:example:shape:Book",
+   "dimension": "urn:jena:lucene:dimension#genre",
+   "level1": "urn:jena:lucene:field#genre",
+   "level2": "urn:jena:lucene:field#nope"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-hierarchy",
+  "arguments": {
+   "owner": "urn:example:shape:Book",
+   "dimension": "urn:jena:lucene:dimension#genre",
+   "level1": "urn:jena:lucene:field#subgenre",
+   "level2": "urn:jena:lucene:field#genre"
+  }
+ },
+ {
+  "tool": "put-hierarchy",
+  "arguments": {
+   "owner": "urn:example:shape:Book",
+   "dimension": "urn:jena:lucene:dimension#genre",
+   "level1": "urn:jena:lucene:field#genre",
+   "level2": "urn:jena:lucene:field#subgenre"
+  }
+ },
+ {
+  "tool": "add-nested",
+  "arguments": {
+   "shape": "urn:example:shape:None",
+   "nested": "urn:example:nested:reviews",
+   "path1": "http://example.org/book",
+   "inverse1": true
+  },
+  "expectError": true
+ },
+ {
+  "tool": "add-nested",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "nested": "urn:example:nested:reviews",
+   "path1": "http://example.org/book",
+   "inverse1": true
+  }
+ },
+ {
+  "tool": "add-nested",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "nested": "urn:example:nested:reviews",
+   "path1": "http://example.org/book",
+   "inverse1": true
+  },
+  "expectError": true
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#reviewer",
+   "fieldName": "reviewer",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "facetable": true
+  }
+ },
+ {
+  "tool": "put-field",
+  "arguments": {
+   "field": "urn:jena:lucene:field#reviewerCountry",
+   "fieldName": "reviewerCountry",
+   "fieldType": "urn:jena:lucene:index#KeywordField",
+   "facetable": true
+  }
+ },
+ {
+  "tool": "bind-nested-field",
+  "arguments": {
+   "nested": "urn:example:shape:Book",
+   "field": "urn:jena:lucene:field#reviewer",
+   "path1": "http://example.org/reviewer"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "bind-nested-field",
+  "arguments": {
+   "nested": "urn:example:nested:reviews",
+   "field": "urn:jena:lucene:field#reviewer",
+   "path1": "http://example.org/reviewer",
+   "path2": "http://example.org/name"
+  }
+ },
+ {
+  "tool": "bind-nested-field",
+  "arguments": {
+   "nested": "urn:example:nested:reviews",
+   "field": "urn:jena:lucene:field#reviewerCountry",
+   "path1": "http://example.org/reviewer",
+   "path2": "http://example.org/country"
+  }
+ },
+ {
+  "tool": "put-hierarchy",
+  "arguments": {
+   "owner": "urn:example:nested:reviews",
+   "level1": "urn:jena:lucene:field#reviewerCountry",
+   "level2": "urn:jena:lucene:field#reviewer"
+  }
+ },
+ {
+  "tool": "add-nested",
+  "arguments": {
+   "shape": "urn:example:shape:Book",
+   "nested": "urn:example:nested:scratch",
+   "path1": "http://example.org/chapter"
+  }
+ },
+ {
+  "tool": "bind-nested-field",
+  "arguments": {
+   "nested": "urn:example:nested:scratch",
+   "field": "urn:jena:lucene:field#title",
+   "path1": "http://example.org/title"
+  }
+ },
+ {
+  "tool": "put-hierarchy",
+  "arguments": {
+   "owner": "urn:example:nested:scratch",
+   "level1": "urn:jena:lucene:field#genre",
+   "level2": "urn:jena:lucene:field#subgenre"
+  }
+ },
+ {
+  "tool": "unbind-nested-field",
+  "arguments": {
+   "nested": "urn:example:nested:scratch",
+   "field": "urn:jena:lucene:field#genre"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "unbind-nested-field",
+  "arguments": {
+   "nested": "urn:example:nested:scratch",
+   "field": "urn:jena:lucene:field#title"
+  }
+ },
+ {
+  "tool": "remove-hierarchy",
+  "arguments": {
+   "owner": "urn:example:nested:scratch"
+  }
+ },
+ {
+  "tool": "remove-hierarchy",
+  "arguments": {
+   "owner": "urn:example:nested:scratch"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "remove-nested",
+  "arguments": {
+   "nested": "urn:example:nested:scratch"
+  }
+ },
+ {
+  "tool": "remove-nested",
+  "arguments": {
+   "nested": "urn:example:nested:scratch"
+  },
+  "expectError": true
+ },
+ {
+  "tool": "check-definition",
+  "arguments": {
+   "index": "urn:index:books"
+  }
+ },
+ {
+  "tool": "export-definition",
+  "arguments": {
+   "index": "urn:index:books"
+  }
+ }
+]

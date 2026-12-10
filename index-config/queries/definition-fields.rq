@@ -1,0 +1,27 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?field ?name ?type ?stored ?indexed ?facetable ?sortable ?multiValued ?defaultSearch ?analyzer ?analyzerClass ?queryAnalyzer ?queryAnalyzerClass ?normalizer ?normalizerClass
+WHERE {
+  {
+    SELECT DISTINCT ?field
+    WHERE {
+      { ?field idx:fieldName ?anyName }
+      UNION { ?owner sh:property|idx:property ?occurrence . ?occurrence idx:field ?field }
+      FILTER(isIRI(?field))
+    }
+  }
+  OPTIONAL { ?field idx:fieldName ?name }
+  OPTIONAL { ?field idx:fieldType ?type }
+  OPTIONAL { ?field idx:stored ?stored }
+  OPTIONAL { ?field idx:indexed ?indexed }
+  OPTIONAL { ?field idx:facetable ?facetable }
+  OPTIONAL { ?field idx:sortable ?sortable }
+  OPTIONAL { ?field idx:multiValued ?multiValued }
+  OPTIONAL { ?field idx:defaultSearch ?defaultSearch }
+  OPTIONAL { ?field idx:analyzer ?analyzer OPTIONAL { ?analyzer a ?analyzerClass } }
+  OPTIONAL { ?field idx:queryAnalyzer ?queryAnalyzer OPTIONAL { ?queryAnalyzer a ?queryAnalyzerClass } }
+  OPTIONAL { ?field idx:normalizer ?normalizer OPTIONAL { ?normalizer a ?normalizerClass } }
+}
+ORDER BY STR(?field)

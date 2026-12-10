@@ -1,0 +1,9 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?s ?p ?o
+WHERE {
+  VALUES ?index { UNDEF }
+  (?s ?p ?o)
+    luc:config
+  (?index) .
+}

@@ -1,0 +1,19 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?totalHits
+WHERE {
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      "*"        # query
+      '{"op":"and","args":[{"op":"text_query","args":[{"property":"https://example.org/birds/index/field#labelPrefix"},"Sti"]},{"op":"=","args":[{"property":"https://example.org/birds/index/field#recordCountry"},"https://example.org/birds/vocab/region/nz"]},{"op":">=","args":[{"property":"https://example.org/birds/index/field#recordCount"},100]}]}'  # filter
+      ""         # sort
+      10         # limit
+      0          # offset
+  ) .
+}

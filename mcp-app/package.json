@@ -1,0 +1,15 @@
+{
+  "name": "index-design-mcp",
+  "private": true,
+  "type": "module",
+  "description": "An MCP server that forwards sqlib's index-config tools and adds a view for designing a Jena text index in chat",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "n3": "2.13.12"
+  }
+}

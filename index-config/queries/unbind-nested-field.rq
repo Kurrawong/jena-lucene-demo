@@ -1,0 +1,26 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?nested idx:property ?occurrence .
+  ?occurrence ?occurrenceProperty ?occurrenceValue .
+  ?pathNode ?pathProperty ?pathValue .
+}
+WHERE {
+  VALUES ?nested { UNDEF }
+  VALUES ?field { UNDEF }
+  OPTIONAL {
+    ?nested idx:property ?occurrence .
+    ?occurrence idx:field ?field ;
+                ?occurrenceProperty ?occurrenceValue .
+    OPTIONAL {
+      ?occurrence sh:path ?path .
+      ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?pathNode .
+      FILTER(isBlank(?pathNode))
+      ?pathNode ?pathProperty ?pathValue .
+    }
+  }
+  BIND(BOUND(?occurrence) AS ?ok_bound)
+  BIND(?ok_bound AS ?ok)
+  FILTER(?ok)
+}

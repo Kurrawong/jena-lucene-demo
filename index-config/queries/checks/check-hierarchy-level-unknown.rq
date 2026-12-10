@@ -1,0 +1,20 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first ?shape .
+  ?shape idx:nested? ?owner .
+  ?owner idx:facetHierarchy ?hierarchy .
+  FILTER(!isLiteral(?hierarchy))
+  OPTIONAL { ?hierarchy idx:levels ?levels }
+  BIND(COALESCE(?levels, ?hierarchy) AS ?list)
+  ?list rdf:rest*/rdf:first ?level .
+  FILTER(!isIRI(?level)
+         || NOT EXISTS { ?owner (sh:property|idx:property|(idx:externalSource/idx:column))/idx:field ?level })
+  BIND("hierarchyLevelUnknown" AS ?rule)
+  BIND(?owner AS ?focus)
+  BIND(CONCAT("Hierarchy level ", STR(?level), " is not a field bound in the same scope.") AS ?detail)
+}

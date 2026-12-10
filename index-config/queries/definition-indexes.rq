@@ -1,0 +1,23 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?index ?position ?directory ?indexId ?storeValues
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl .
+  OPTIONAL {
+    SELECT ?index (COUNT(?mid) AS ?position)
+    WHERE {
+      ?dataset text:indexes ?list .
+      ?list rdf:rest* ?mid .
+      ?mid rdf:rest* ?node .
+      ?node rdf:first ?index .
+    }
+    GROUP BY ?index ?node
+  }
+  OPTIONAL { ?index text:directory ?directory }
+  OPTIONAL { ?index text:indexId ?indexId }
+  OPTIONAL { ?index text:storeValues ?storeValues }
+}
+ORDER BY (!BOUND(?position)) ?position STR(?index)

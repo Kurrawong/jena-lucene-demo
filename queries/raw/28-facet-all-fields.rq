@@ -1,0 +1,21 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?count
+WHERE {
+  (
+      ?field  # field
+      ?value  # value
+      ?low    # low
+      ?high   # high
+      ?count  # count
+  ) luc:facet (
+      "birds"  # index
+      "default"   # fields
+      "*"         # query
+      '["*"]'     # facet fields
+      ""          # filter
+      0           # max values
+      1           # min count
+  ) .
+}
+ORDER BY ?field DESC(?count)

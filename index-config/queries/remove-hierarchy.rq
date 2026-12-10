@@ -1,0 +1,31 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?owner idx:facetHierarchy ?hierarchy .
+  ?listCell rdf:first ?listLevel ; rdf:rest ?listRest .
+  ?hierarchy idx:levels ?levelsHead .
+  ?levelsCell rdf:first ?levelsLevel ; rdf:rest ?levelsRest .
+}
+WHERE {
+  VALUES ?owner { UNDEF }
+  VALUES ?dimension { UNDEF }
+  OPTIONAL {
+    ?owner idx:facetHierarchy ?hierarchy .
+    FILTER(IF(BOUND(?dimension), ?hierarchy = ?dimension, isBlank(?hierarchy)))
+    OPTIONAL {
+      FILTER(isBlank(?hierarchy))
+      ?hierarchy rdf:rest* ?listCell .
+      ?listCell rdf:first ?listLevel ; rdf:rest ?listRest .
+    }
+    OPTIONAL {
+      FILTER(!isBlank(?hierarchy))
+      FILTER NOT EXISTS { ?other idx:facetHierarchy ?hierarchy . FILTER(?other != ?owner) }
+      ?hierarchy idx:levels ?levelsHead .
+      ?levelsHead rdf:rest* ?levelsCell .
+      ?levelsCell rdf:first ?levelsLevel ; rdf:rest ?levelsRest .
+    }
+  }
+  BIND(BOUND(?hierarchy) AS ?ok_attached)
+  BIND(?ok_attached AS ?ok)
+  FILTER(?ok)
+}

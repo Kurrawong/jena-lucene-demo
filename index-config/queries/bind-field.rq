@@ -1,0 +1,67 @@
+# A sequence path of any length cannot be a parameter: the length of the
+# RDF list is part of the query text. This query stops at three steps.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+INSERT {
+  ?shape sh:property ?occurrence .
+  ?occurrence idx:field ?field ;
+              sh:path ?pathHead ;
+              idx:self ?selfTrue ;
+              sh:class ?class ;
+              sh:datatype ?datatype ;
+              sh:nodeKind ?nodeKind .
+  ?step1 sh:inversePath ?inversePredicate1 .
+  ?step2 sh:inversePath ?inversePredicate2 .
+  ?step3 sh:inversePath ?inversePredicate3 .
+  ?cell1 rdf:first ?step1 ; rdf:rest ?cell2 .
+  ?cell2 rdf:first ?step2 ; rdf:rest ?rest2 .
+  ?cell3 rdf:first ?step3 ; rdf:rest ?rest3 .
+}
+WHERE {
+  VALUES ?shape { UNDEF }
+  VALUES ?field { UNDEF }
+  VALUES ?path1 { UNDEF }
+  VALUES ?inverse1 { UNDEF }
+  VALUES ?path2 { UNDEF }
+  VALUES ?inverse2 { UNDEF }
+  VALUES ?path3 { UNDEF }
+  VALUES ?inverse3 { UNDEF }
+  VALUES ?self { UNDEF }
+  VALUES ?class { UNDEF }
+  VALUES ?datatype { UNDEF }
+  VALUES ?nodeKind { UNDEF }
+  BIND(COALESCE(?inverse1, false) AS ?isInverse1)
+  BIND(COALESCE(?inverse2, false) AS ?isInverse2)
+  BIND(COALESCE(?inverse3, false) AS ?isInverse3)
+  BIND(COALESCE(?self, false) AS ?isSelf)
+  BIND(IF(?isInverse1 && BOUND(?path1), BNODE(), ?path1) AS ?step1)
+  BIND(IF(?isInverse1, ?path1, ?unbound) AS ?inversePredicate1)
+  BIND(IF(?isInverse2 && BOUND(?path2), BNODE(), ?path2) AS ?step2)
+  BIND(IF(?isInverse2, ?path2, ?unbound) AS ?inversePredicate2)
+  BIND(IF(?isInverse3 && BOUND(?path3), BNODE(), ?path3) AS ?step3)
+  BIND(IF(?isInverse3, ?path3, ?unbound) AS ?inversePredicate3)
+  BIND(IF(BOUND(?path2), BNODE(), ?step1) AS ?pathHead)
+  BIND(IF(BOUND(?path2), ?pathHead, ?unbound) AS ?cell1)
+  BIND(IF(BOUND(?path2), BNODE(), ?unbound) AS ?cell2)
+  BIND(IF(BOUND(?path3), BNODE(), IF(BOUND(?path2), rdf:nil, ?unbound)) AS ?rest2)
+  BIND(IF(BOUND(?path3), ?rest2, ?unbound) AS ?cell3)
+  BIND(IF(BOUND(?path3), rdf:nil, ?unbound) AS ?rest3)
+  BIND(IF(?isSelf, true, ?unbound) AS ?selfTrue)
+  BIND(BNODE() AS ?occurrence)
+  OPTIONAL { ?field idx:fieldType ?fieldType }
+
+  BIND(EXISTS { ?index text:shapes/rdf:rest*/rdf:first ?shape } AS ?ok_shape)
+  BIND(EXISTS { ?field idx:fieldName ?fieldName } AS ?ok_field)
+  BIND(BOUND(?path1) != ?isSelf AS ?ok_pathOrSelf)
+  BIND((BOUND(?path2) || !BOUND(?path3)) && (BOUND(?path1) || !BOUND(?path2)) AS ?ok_pathOrder)
+  BIND((!?isInverse1 || BOUND(?path1)) && (!?isInverse2 || BOUND(?path2))
+       && (!?isInverse3 || BOUND(?path3)) AS ?ok_inverseHasStep)
+  BIND(!?isSelf || COALESCE(?fieldType, idx:TextField) IN (idx:TextField, idx:KeywordField) AS ?ok_selfType)
+  BIND(!BOUND(?nodeKind) || ?nodeKind IN (sh:IRI, sh:BlankNode, sh:Literal, sh:BlankNodeOrIRI,
+                                         sh:BlankNodeOrLiteral, sh:IRIOrLiteral) AS ?ok_nodeKind)
+  BIND(?ok_shape && ?ok_field && ?ok_pathOrSelf && ?ok_pathOrder && ?ok_inverseHasStep
+       && ?ok_selfType && ?ok_nodeKind AS ?ok)
+  FILTER(?ok)
+}

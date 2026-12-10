@@ -1,0 +1,12 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?value
+WHERE {
+  VALUES (?index ?filter ?valueField ?limit ?offset) { (UNDEF UNDEF UNDEF UNDEF UNDEF) }
+  (?hit ?entity)
+    luc:query
+  (?index "default" "*" ?filter "" ?limit ?offset) .
+  (?hit ?valueField ?value)
+    luc:fields
+  () .
+}

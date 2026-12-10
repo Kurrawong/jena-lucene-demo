@@ -1,0 +1,13 @@
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX idx: <urn:jena:lucene:index#>
+
+SELECT ?field ?distinctValues
+WHERE {
+  (?field idx:fieldType idx:KeywordField) luc:config (
+      "birds"  # index
+  ) .
+  (?field luc:termCount ?distinctValues) luc:stats (
+      "birds"  # index
+  ) .
+}
+ORDER BY DESC(?distinctValues)

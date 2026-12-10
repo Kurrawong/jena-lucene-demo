@@ -1,0 +1,15 @@
+.env
+*.local
+node_modules/
+# The wrybill build that `just up` writes; the slot itself is kept by .gitkeep.
+/compose/wrybill/*
+!/compose/wrybill/.gitkeep
+/.build/
+# sqlib's web UI, which `just up` builds for /sqlib-ui/.
+/compose/sqlib-ui/*
+!/compose/sqlib-ui/.gitkeep
+# The birds release that `just birds` unpacks for the fuseki-load service.
+/compose/birds/release/
+# sqlib's MCP Apps kit, which `just mcp-app-kit` copies for mcp-app/.
+/mcp-app/kit/
+/mcp-app/node_modules/

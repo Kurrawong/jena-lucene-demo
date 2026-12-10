@@ -1,0 +1,20 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?rank
+WHERE {
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+      ?rank       # rank
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      "*"        # query
+      '{"op":"=","args":[{"property":"https://example.org/birds/index/field#recordCountry"},"https://example.org/birds/vocab/region/ke"]}'  # filter
+      '{"field":"https://example.org/birds/index/field#recordCount","selector":{"field":"https://example.org/birds/index/field#recordCountry","eq":"https://example.org/birds/vocab/region/ke"},"order":"desc","missing":"last"}'  # sort
+      10         # limit
+      0          # offset
+  ) .
+}

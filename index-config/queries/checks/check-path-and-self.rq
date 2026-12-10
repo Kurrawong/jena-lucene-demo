@@ -1,0 +1,13 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+  ?occurrence idx:field ?field ; sh:path ?path ; idx:self ?self .
+  BIND("pathAndSelf" AS ?rule)
+  BIND(?occurrence AS ?focus)
+  BIND("The occurrence has both sh:path and idx:self." AS ?detail)
+}

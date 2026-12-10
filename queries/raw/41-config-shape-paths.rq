@@ -1,0 +1,20 @@
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX sh:  <http://www.w3.org/ns/shacl#>
+
+SELECT ?shape ?class ?field ?path
+WHERE {
+  (?shape sh:targetClass ?class) luc:config (
+      "birds"  # index
+  ) .
+  (?shape sh:property ?occurrence) luc:config (
+      "birds"  # index
+  ) .
+  (?occurrence idx:field ?field) luc:config (
+      "birds"  # index
+  ) .
+  (?occurrence sh:path ?path) luc:config (
+      "birds"  # index
+  ) .
+}
+ORDER BY ?shape ?field

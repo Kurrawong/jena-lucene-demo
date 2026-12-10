@@ -1,0 +1,15 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+  ?occurrence idx:self true ; idx:field ?field .
+  ?field idx:fieldType ?fieldType .
+  FILTER(?fieldType NOT IN (idx:TextField, idx:KeywordField))
+  BIND("selfFieldType" AS ?rule)
+  BIND(?occurrence AS ?focus)
+  BIND("A field fed by idx:self must be idx:TextField or idx:KeywordField." AS ?detail)
+}

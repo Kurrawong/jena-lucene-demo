@@ -1,0 +1,15 @@
+/* The index-design View, on sqlib's base.css tokens. */
+.shape-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; }
+.shape-head h2 { font-size: 14px; margin: 0; }
+.fields { width: 100%; }
+.fields td { vertical-align: middle; }
+.fields .path { color: var(--ink-secondary); overflow-wrap: anywhere; }
+.flags { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.flags label { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-sunken); color: var(--ink-secondary); }
+.pill.ok { color: var(--success); }
+.pill.bad { color: var(--danger); background: var(--danger-surface); }
+.breaches { margin: 0; padding-left: 18px; }
+details pre { margin: 6px 0 0; max-height: 50vh; overflow: auto; font: 12px/1.45 var(--font-mono); white-space: pre; }
+button.link { border: 0; background: none; padding: 0; color: var(--action); cursor: pointer; }
+button.link:disabled { color: var(--ink-muted); cursor: default; }

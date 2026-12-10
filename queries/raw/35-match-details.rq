@@ -1,0 +1,24 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?field ?value
+WHERE {
+  (
+      ?hit     # hit
+      ?entity  # entity
+      ?score   # score
+  ) luc:query (
+      "birds"   # index
+      '["https://example.org/birds/index/field#label","https://example.org/birds/index/field#text"]'  # fields
+      "godwit"  # query
+      ""        # filter
+      ""        # sort
+      10        # limit
+      0         # offset
+  ) .
+  (
+      ?hit    # hit
+      ?field  # field
+      ?value  # value
+  ) luc:match () .
+}
+ORDER BY DESC(?score)

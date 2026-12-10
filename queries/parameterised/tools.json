@@ -1,0 +1,473 @@
+{
+  "search": {
+    "description": "One page of hits from luc:query. Every argument is required: pass \"default\" for the index's default search fields, \"\" for no filter or no sort, and \"*\" as ?after for the first page. ?filter is a CQL2-JSON object and ?sort a JSON sort object or array, each built by the caller; the raw library shows each shape. Each hit binds ?cursor; pass the last one as ?after to continue after it, or page with ?offset.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "fields": {
+        "kind": "string",
+        "required": true,
+        "description": "\"default\", or a JSON list of field IRIs to search"
+      },
+      "text": {
+        "kind": "string",
+        "required": true,
+        "description": "Lucene classic query string; \"*\" for every entity"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object; \"\" for none"
+      },
+      "sort": {
+        "kind": "string",
+        "required": true,
+        "description": "JSON sort object or array; \"\" for relevance"
+      },
+      "limit": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits per page"
+      },
+      "offset": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits to skip"
+      },
+      "after": {
+        "kind": "string",
+        "required": true,
+        "description": "\"*\", or the ?cursor of the last hit on the previous page"
+      }
+    },
+    "example": {
+      "index": "birds",
+      "fields": "default",
+      "text": "godwit",
+      "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#country\"},\"https://example.org/birds/vocab/region/nz\"]}",
+      "sort": "{\"field\":\"https://example.org/birds/index/field#date\",\"order\":\"desc\"}",
+      "limit": 10,
+      "offset": 0,
+      "after": "*"
+    },
+    "cases": [
+      {
+        "label": "text only",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "godwit",
+          "filter": "",
+          "sort": "",
+          "limit": 10,
+          "offset": 0,
+          "after": "*"
+        }
+      },
+      {
+        "label": "fields restricted to label",
+        "arguments": {
+          "index": "birds",
+          "fields": "[\"https://example.org/birds/index/field#label\"]",
+          "text": "godwit",
+          "filter": "",
+          "sort": "",
+          "limit": 10,
+          "offset": 0,
+          "after": "*"
+        }
+      },
+      {
+        "label": "filter alone, sorted on mass descending",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#migration\"},\"https://example.org/birds/vocab/migration/migratory\"]}",
+          "sort": "{\"field\":\"https://example.org/birds/index/field#mass\",\"order\":\"desc\",\"missing\":\"last\"}",
+          "limit": 10,
+          "offset": 10,
+          "after": "*"
+        }
+      },
+      {
+        "label": "sorted on the record count of monthly counts in Kenya",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#recordCountry\"},\"https://example.org/birds/vocab/region/ke\"]}",
+          "sort": "{\"field\":\"https://example.org/birds/index/field#recordCount\",\"selector\":{\"field\":\"https://example.org/birds/index/field#recordCountry\",\"eq\":\"https://example.org/birds/vocab/region/ke\"},\"order\":\"desc\"}",
+          "limit": 10,
+          "offset": 0,
+          "after": "*"
+        }
+      },
+      {
+        "label": "filter value with a newline, a quote and a backslash",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "filter": "{\"op\":\"or\",\"args\":[{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#scientificName\"},\"line one\\nsaid \\\"hi\\\" in C:\\\\reports\"]},{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#scientificName\"},\"Anarhynchus frontalis\"]}]}",
+          "sort": "",
+          "limit": 10,
+          "offset": 0,
+          "after": "*"
+        },
+        "rows": 1
+      }
+    ]
+  },
+  "search-matches": {
+    "description": "As search, with the fields each hit matched in and, where the field stores it, the matched value, from luc:match. A hit has one row per matched field, and one row with no match columns when nothing matched in a stored field.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "fields": {
+        "kind": "string",
+        "required": true,
+        "description": "\"default\", or a JSON list of field IRIs to search"
+      },
+      "text": {
+        "kind": "string",
+        "required": true,
+        "description": "Lucene classic query string; \"*\" for every entity"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object; \"\" for none"
+      },
+      "sort": {
+        "kind": "string",
+        "required": true,
+        "description": "JSON sort object or array; \"\" for relevance"
+      },
+      "limit": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits per page"
+      },
+      "offset": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits to skip"
+      },
+      "after": {
+        "kind": "string",
+        "required": true,
+        "description": "\"*\", or the ?cursor of the last hit on the previous page"
+      }
+    },
+    "example": {
+      "index": "birds",
+      "fields": "[\"https://example.org/birds/index/field#label\",\"https://example.org/birds/index/field#text\"]",
+      "text": "godwit",
+      "filter": "",
+      "sort": "",
+      "limit": 10,
+      "offset": 0,
+      "after": "*"
+    },
+    "cases": [
+      {
+        "label": "matches in label only",
+        "arguments": {
+          "index": "birds",
+          "fields": "[\"https://example.org/birds/index/field#label\"]",
+          "text": "godwit",
+          "filter": "",
+          "sort": "",
+          "limit": 10,
+          "offset": 0,
+          "after": "*"
+        }
+      }
+    ]
+  },
+  "facets": {
+    "description": "Value counts from luc:facet over the entities a search selects. ?facets is a JSON list: a field IRI for value counts, {\"field\":…,\"ranges\":[…]} for range buckets (null for an open end), or a hierarchy dimension IRI for its first level under the filter. A range request's rows bind ?low and ?high instead of ?value. ?countMode \"sideways\" counts each field the filter selects on without its own clause; \"drilldown\" counts every field under the whole filter.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "fields": {
+        "kind": "string",
+        "required": true,
+        "description": "\"default\", or a JSON list of field IRIs to search"
+      },
+      "text": {
+        "kind": "string",
+        "required": true,
+        "description": "Lucene classic query string; \"*\" for every entity"
+      },
+      "facets": {
+        "kind": "string",
+        "required": true,
+        "description": "JSON list of facet requests: field IRIs, {\"field\":…,\"ranges\":[…]}, or hierarchy dimension IRIs"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object; \"\" for none"
+      },
+      "maxValues": {
+        "kind": "integer",
+        "required": true,
+        "description": "Values per field; 0 for all"
+      },
+      "minCount": {
+        "kind": "integer",
+        "required": true,
+        "description": "Least count a value needs"
+      },
+      "countMode": {
+        "kind": "string",
+        "required": true,
+        "description": "\"sideways\" or \"drilldown\""
+      }
+    },
+    "example": {
+      "index": "birds",
+      "fields": "default",
+      "text": "*",
+      "facets": "[\"https://example.org/birds/index/field#order\",\"https://example.org/birds/index/field#redList\"]",
+      "filter": "{\"op\":\"in\",\"args\":[{\"property\":\"https://example.org/birds/index/field#country\"},[\"https://example.org/birds/vocab/region/nz\"]]}",
+      "maxValues": 10,
+      "minCount": 1,
+      "countMode": "sideways"
+    },
+    "cases": [
+      {
+        "label": "drill-down count on migration",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "facets": "[\"https://example.org/birds/index/field#migration\"]",
+          "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#migration\"},\"https://example.org/birds/vocab/migration/migratory\"]}",
+          "maxValues": 20,
+          "minCount": 1,
+          "countMode": "drilldown"
+        }
+      },
+      {
+        "label": "range buckets on mass",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "facets": "[{\"field\":\"https://example.org/birds/index/field#mass\",\"ranges\":[null,100,1000,10000,null]}]",
+          "filter": "",
+          "maxValues": 0,
+          "minCount": 0,
+          "countMode": "sideways"
+        }
+      },
+      {
+        "label": "taxonomy hierarchy under Charadriiformes",
+        "arguments": {
+          "index": "birds",
+          "fields": "default",
+          "text": "*",
+          "facets": "[\"https://example.org/birds/index/dimension#taxonomy\"]",
+          "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#order\"},\"https://example.org/birds/vocab/taxon/charadriiformes\"]}",
+          "maxValues": 20,
+          "minCount": 1,
+          "countMode": "sideways"
+        }
+      }
+    ]
+  },
+  "search-page": {
+    "description": "A page of hits and the facet counts for the same search, in one call that runs one Lucene search. Hit rows bind ?entity to ?cursor; count rows bind ?field to ?count. The arguments are those of search and facets together.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "fields": {
+        "kind": "string",
+        "required": true,
+        "description": "\"default\", or a JSON list of field IRIs to search"
+      },
+      "text": {
+        "kind": "string",
+        "required": true,
+        "description": "Lucene classic query string; \"*\" for every entity"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object; \"\" for none"
+      },
+      "sort": {
+        "kind": "string",
+        "required": true,
+        "description": "JSON sort object or array; \"\" for relevance"
+      },
+      "limit": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits per page"
+      },
+      "offset": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits to skip"
+      },
+      "after": {
+        "kind": "string",
+        "required": true,
+        "description": "\"*\", or the ?cursor of the last hit on the previous page"
+      },
+      "facets": {
+        "kind": "string",
+        "required": true,
+        "description": "JSON list of facet requests: field IRIs, {\"field\":…,\"ranges\":[…]}, or hierarchy dimension IRIs"
+      },
+      "maxValues": {
+        "kind": "integer",
+        "required": true,
+        "description": "Values per field; 0 for all"
+      },
+      "minCount": {
+        "kind": "integer",
+        "required": true,
+        "description": "Least count a value needs"
+      },
+      "countMode": {
+        "kind": "string",
+        "required": true,
+        "description": "\"sideways\" or \"drilldown\""
+      }
+    },
+    "example": {
+      "index": "birds",
+      "fields": "default",
+      "text": "godwit",
+      "filter": "",
+      "sort": "",
+      "limit": 10,
+      "offset": 0,
+      "after": "*",
+      "facets": "[\"https://example.org/birds/index/field#country\",\"https://example.org/birds/index/field#species\"]",
+      "maxValues": 10,
+      "minCount": 1,
+      "countMode": "sideways"
+    }
+  },
+  "field-values": {
+    "description": "One stored field's values for a page of entities, read from the index with luc:fields and not from the graph. ?filter is a CQL2-JSON object that selects the entities, or \"\" for every entity.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object; \"\" for none"
+      },
+      "valueField": {
+        "kind": "iri",
+        "required": true,
+        "description": "A stored field"
+      },
+      "limit": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits per page"
+      },
+      "offset": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits to skip"
+      }
+    },
+    "example": {
+      "index": "birds",
+      "filter": "{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#siteType\"},\"https://example.org/birds/vocab/site-type/tidal-flat\"]}",
+      "valueField": "https://example.org/birds/index/field#label",
+      "limit": 20,
+      "offset": 0
+    }
+  },
+  "nested-records": {
+    "description": "Entities whose nested child records satisfy a CQL2-JSON filter, each returned with the records that made it match. Clauses on fields of one idx:nested block must hold on the same record. luc:nestedMatch returns those records; a filter with no nested clause selects no record, so it returns no rows.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      },
+      "filter": {
+        "kind": "string",
+        "required": true,
+        "description": "CQL2-JSON object with a clause on a nested field"
+      },
+      "limit": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits per page"
+      },
+      "offset": {
+        "kind": "integer",
+        "required": true,
+        "description": "Hits to skip"
+      }
+    },
+    "example": {
+      "index": "birds",
+      "filter": "{\"op\":\"and\",\"args\":[{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#recordCountry\"},\"https://example.org/birds/vocab/region/ke\"]},{\"op\":\"=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#recordMonth\"},3]},{\"op\":\">=\",\"args\":[{\"property\":\"https://example.org/birds/index/field#recordCount\"},1000]}]}",
+      "limit": 10,
+      "offset": 0
+    }
+  },
+  "index-config": {
+    "description": "An index's configuration as triples, from luc:config: its shapes, each shape's target class and property paths, and each field's type and settings such as idx:facetable and idx:sortable. A sort or facet selector reads its fields from here.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true,
+        "description": "Index id, such as birds"
+      }
+    },
+    "example": {
+      "index": "birds"
+    }
+  },
+  "index-stats": {
+    "description": "Figures about an index's contents from luc:stats: entity and document counts, size, and per field the documents, distinct terms, tokens or points. Page through them with the LIMIT and OFFSET parameters.",
+    "params": {
+      "index": {
+        "kind": "string",
+        "required": true
+      },
+      "1": {
+        "kind": "integer",
+        "description": "Rows per page"
+      },
+      "2": {
+        "kind": "integer",
+        "description": "Rows to skip"
+      }
+    },
+    "example": {
+      "index": "birds",
+      "1": 20,
+      "2": 0
+    }
+  }
+}

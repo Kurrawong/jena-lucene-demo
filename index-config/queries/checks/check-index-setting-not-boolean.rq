@@ -1,0 +1,14 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; ?property ?value .
+  FILTER((?property IN (text:splitOnWhitespace, text:autoGeneratePhraseQueries, text:exposeConfig)
+          && !(isLiteral(?value) && datatype(?value) = xsd:boolean))
+         || (?property = text:storeValues && !isLiteral(?value)))
+  BIND("indexSettingNotBoolean" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND(CONCAT(STR(?property), " must be true or false.") AS ?detail)
+}

@@ -1,0 +1,15 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/(idx:property|(idx:externalSource/idx:column))))/idx:field ?field .
+  ?field ?property ?analyzer .
+  FILTER(?property IN (idx:analyzer, idx:queryAnalyzer, idx:normalizer) && !isLiteral(?analyzer))
+  FILTER NOT EXISTS { ?analyzer a ?class FILTER(?class IN (text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer, text:LocalizedAnalyzer, text:ConfigurableAnalyzer, text:GenericAnalyzer, text:DefinedAnalyzer)) }
+  BIND("analyzerTypeUnknown" AS ?rule)
+  BIND(?field AS ?focus)
+  BIND(CONCAT(STR(?property), " names a resource with no text: analyzer class.") AS ?detail)
+}

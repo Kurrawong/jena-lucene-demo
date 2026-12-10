@@ -1,0 +1,53 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT ?owner ?occurrence ?field ?self ?position ?step ?inverse ?alternative
+WHERE {
+  { ?owner sh:property ?occurrence } UNION { ?owner idx:property ?occurrence }
+  ?occurrence idx:field ?field .
+  OPTIONAL { ?occurrence idx:self ?self }
+  OPTIONAL {
+    {
+      ?occurrence sh:path ?path .
+      FILTER(isIRI(?path))
+      BIND(?path AS ?step)
+      BIND(1 AS ?position)
+      BIND(false AS ?inverse)
+    } UNION {
+      ?occurrence sh:path ?path .
+      ?path sh:inversePath ?step .
+      BIND(1 AS ?position)
+      BIND(true AS ?inverse)
+    } UNION {
+      ?occurrence sh:path ?path .
+      {
+        SELECT ?path ?item (COUNT(?mid) AS ?position)
+        WHERE {
+          ?path rdf:first ?head .
+          ?path rdf:rest* ?mid .
+          ?mid rdf:rest* ?node .
+          ?node rdf:first ?item .
+        }
+        GROUP BY ?path ?node ?item
+      }
+      OPTIONAL { ?item sh:inversePath ?inverted }
+      BIND(COALESCE(?inverted, ?item) AS ?step)
+      BIND(BOUND(?inverted) AS ?inverse)
+    }
+    UNION {
+      ?occurrence sh:path ?path .
+      ?path sh:alternativePath ?alternatives .
+      {
+        SELECT ?alternatives ?alternative (COUNT(?mid) AS ?position)
+        WHERE {
+          ?alternatives rdf:rest* ?mid .
+          ?mid rdf:rest* ?node .
+          ?node rdf:first ?alternative .
+        }
+        GROUP BY ?alternatives ?node ?alternative
+      }
+    }
+  }
+}
+ORDER BY STR(?owner) STR(?occurrence) ?position

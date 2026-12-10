@@ -1,0 +1,50 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?listOwner ?listProperty ?cell .
+  ?cell rdf:first ?shape ; rdf:rest ?next .
+  ?shape ?shapeProperty ?shapeValue .
+  ?shapeValue ?occurrenceProperty ?occurrenceValue .
+  ?pathNode ?pathProperty ?pathValue .
+  ?nestedNode ?nestedProperty ?nestedValue .
+  ?node ?nodeProperty ?nodeValue .
+}
+INSERT {
+  ?listOwner ?listProperty ?next .
+}
+WHERE {
+  VALUES ?shape { UNDEF }
+  OPTIONAL {
+    ?cell rdf:first ?shape ; rdf:rest ?next .
+    ?listOwner ?listProperty ?cell .
+    FILTER(?listProperty IN (text:shapes, rdf:rest))
+  }
+  OPTIONAL {
+    ?shape ?shapeProperty ?shapeValue .
+    OPTIONAL {
+      ?shapeValue ?occurrenceProperty ?occurrenceValue .
+      FILTER(?shapeProperty = sh:property && isBlank(?shapeValue))
+      OPTIONAL {
+        ?shapeValue sh:path ?path .
+        ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?pathNode .
+        FILTER(isBlank(?pathNode))
+        ?pathNode ?pathProperty ?pathValue .
+      }
+    }
+  }
+  OPTIONAL {
+    ?shape (idx:nested|idx:nested/idx:property) ?nestedNode .
+    ?nestedNode ?nestedProperty ?nestedValue .
+  }
+  OPTIONAL {
+    ?shape (idx:facetHierarchy|idx:nested/idx:joinPath|idx:nested/idx:property/sh:path|idx:nested/idx:facetHierarchy) ?start .
+    ?start (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?node .
+    FILTER(isBlank(?node))
+    ?node ?nodeProperty ?nodeValue .
+  }
+  BIND(BOUND(?cell) AS ?ok_listed)
+  BIND(?ok_listed AS ?ok)
+  FILTER(?ok)
+}

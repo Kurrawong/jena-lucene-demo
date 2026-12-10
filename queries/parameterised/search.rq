@@ -1,0 +1,10 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?rank ?cursor
+WHERE {
+  VALUES (?index ?fields ?text ?filter ?sort ?limit ?offset ?after) { (UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF) }
+  (?hit ?entity ?score ?totalHits ?rank ?cursor)
+    luc:query
+  (?index ?fields ?text ?filter ?sort ?limit ?offset ?after) .
+}
+ORDER BY ?rank

@@ -1,0 +1,12 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; text:splitOnWhitespace ?split .
+  FILTER(?split = false)
+  FILTER NOT EXISTS { ?index text:autoGeneratePhraseQueries ?phrases FILTER(?phrases = false) }
+  BIND("phraseQueriesNeedWhitespaceSplit" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND("text:autoGeneratePhraseQueries true, the default, needs text:splitOnWhitespace true." AS ?detail)
+}

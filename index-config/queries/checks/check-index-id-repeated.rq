@@ -1,0 +1,12 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; text:indexId ?indexId .
+  ?otherIndex text:indexId ?indexId .
+  FILTER(?otherIndex != ?index)
+  BIND("indexIdRepeated" AS ?rule)
+  BIND(?otherIndex AS ?focus)
+  BIND("Another index has the same text:indexId; one dataset cannot hold both." AS ?detail)
+}

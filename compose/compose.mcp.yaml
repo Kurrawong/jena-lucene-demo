@@ -1,0 +1,15 @@
+# The index-design MCP server (mcp-app/), for designing an index in a chat. Local only:
+# its tools write index definitions to sqlib's store, so the hosted example does not run
+# it. The root justfile adds this file. MCP is at http://127.0.0.1:${INDEX_DESIGN_PORT:-3260}/mcp.
+services:
+  index-design:
+    build: ../mcp-app
+    restart: unless-stopped
+    depends_on: [sqlib]
+    environment:
+      SQLIB_URL: http://sqlib:3000
+      LIBRARY: index-config
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${INDEX_DESIGN_PORT:-3260}:3000"
+    cpuset: ${DEMO_CPUS:-0-9}

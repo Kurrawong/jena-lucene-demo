@@ -1,0 +1,12 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; text:maxFacetHits ?value .
+  FILTER(!isLiteral(?value) || datatype(?value) NOT IN (xsd:integer, xsd:int, xsd:long, xsd:short, xsd:byte, xsd:nonNegativeInteger, xsd:positiveInteger))
+  BIND("maxFacetHitsNotInteger" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND("text:maxFacetHits must be an integer." AS ?detail)
+}

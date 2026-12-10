@@ -1,0 +1,11 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ; text:directory ?directory1, ?directory2 .
+  FILTER(STR(?directory1) < STR(?directory2))
+  BIND("directoryRepeated" AS ?rule)
+  BIND(?index AS ?focus)
+  BIND("The index has more than one text:directory." AS ?detail)
+}

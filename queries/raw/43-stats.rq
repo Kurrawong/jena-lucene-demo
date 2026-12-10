@@ -1,0 +1,9 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?subject ?figure ?value
+WHERE {
+  (?subject ?figure ?value) luc:stats (
+      "birds"  # index
+  ) .
+}
+ORDER BY ?subject ?figure

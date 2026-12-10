@@ -1,0 +1,961 @@
+{
+  "library": {
+    "name": "Index definition builder",
+    "slug": "index-config",
+    "description": "Builds and checks a text:TextIndexShacl index definition for the Kurrawong/jena fork, and exports it as assembler RDF."
+  },
+  "backend": {
+    "name": "Index definitions",
+    "description": "Writable Oxigraph store that holds the index definitions built with this library.",
+    "backendType": "oxigraphMemory",
+    "oxigraphConfig": {
+      "storeType": "memory",
+      "mode": "durable",
+      "sources": []
+    }
+  },
+  "queries": [
+    {
+      "file": "queries/put-index.rq",
+      "name": "put-index",
+      "description": "Create a SHACL-mode index, or replace its text:directory, text:indexId and text:storeValues. A new index starts with an empty text:shapes list; add-shape fills it.",
+      "tool": {
+        "name": "put-index",
+        "description": "Create a SHACL-mode index definition, or replace its text:directory, text:indexId and text:storeValues. Call this first; then add-shape.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of the index resource"
+          },
+          "directory": {
+            "kind": "string",
+            "required": true,
+            "description": "text:directory: \"mem\" for in-memory, or a path"
+          },
+          "indexId": {
+            "kind": "string",
+            "description": "text:indexId, the indexSelector token, such as \"default\""
+          },
+          "storeValues": {
+            "kind": "boolean",
+            "description": "text:storeValues"
+          }
+        },
+        "refusals": {
+          "notOtherThing": "Refused: {index} is already used for something other than an index.",
+          "directory": "Refused: directory must be a non-empty string, such as \"mem\".",
+          "indexIdUnused": "Refused: another index already has text:indexId {indexId}."
+        }
+      }
+    },
+    {
+      "file": "queries/add-shape.rq",
+      "name": "add-shape",
+      "description": "Create a shape with one sh:targetClass and append it to the index's text:shapes list. add-target-class adds further classes.",
+      "tool": {
+        "name": "add-shape",
+        "description": "Create a SHACL shape for one class of entity and add it to the index's text:shapes list. Each shape is one document profile.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of an index made with put-index"
+          },
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI for the new shape"
+          },
+          "targetClass": {
+            "kind": "iri",
+            "required": true,
+            "description": "sh:targetClass: the class whose instances become documents"
+          }
+        },
+        "refusals": {
+          "index": "Refused: {index} is not an index; create it with put-index.",
+          "shapeNew": "Refused: {shape} is already in use.",
+          "targetClass": "Refused: targetClass must be an IRI."
+        }
+      }
+    },
+    {
+      "file": "queries/add-target-class.rq",
+      "name": "add-target-class",
+      "description": "Give a shape a further sh:targetClass.",
+      "tool": {
+        "name": "add-target-class",
+        "description": "Add a further sh:targetClass to a shape, so instances of that class are indexed by the same profile.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a shape made with add-shape"
+          },
+          "targetClass": {
+            "kind": "iri",
+            "required": true,
+            "description": "sh:targetClass to add"
+          }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "targetClass": "Refused: targetClass must be an IRI."
+        }
+      }
+    },
+    {
+      "file": "queries/put-field.rq",
+      "name": "put-field",
+      "description": "Create a canonical field, or replace every property of an existing one with the values given. A property left out is removed, so the assembler's default applies to it; with no idx:fieldType the field is checked as idx:TextField. An analyzer, query analyzer or normalizer is written as a resource typed with the given analyzer class, with no settings.",
+      "tool": {
+        "name": "put-field",
+        "description": "Create a field, or replace every property of an existing one: a property left out is removed and takes the assembler default. A field carries no path; bind it to a shape with bind-field.",
+        "params": {
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "Field IRI, used by queries, such as urn:jena:lucene:field#title"
+          },
+          "fieldName": {
+            "kind": "string",
+            "required": true,
+            "description": "idx:fieldName, the Lucene field name; unique in the graph"
+          },
+          "fieldType": {
+            "kind": "iri",
+            "description": "idx:fieldType: idx:TextField (default), idx:KeywordField, idx:IntField, idx:LongField, idx:DoubleField, idx:TemporalField or idx:LatLonField, as full IRIs in urn:jena:lucene:index#"
+          },
+          "stored": {
+            "kind": "boolean",
+            "description": "idx:stored (default false)"
+          },
+          "indexed": {
+            "kind": "boolean",
+            "description": "idx:indexed (default true)"
+          },
+          "facetable": {
+            "kind": "boolean",
+            "description": "idx:facetable (default false)"
+          },
+          "sortable": {
+            "kind": "boolean",
+            "description": "idx:sortable (default false)"
+          },
+          "multiValued": {
+            "kind": "boolean",
+            "description": "idx:multiValued (default false)"
+          },
+          "defaultSearch": {
+            "kind": "boolean",
+            "description": "idx:defaultSearch (default false)"
+          },
+          "analyzer": {
+            "kind": "iri",
+            "description": "idx:analyzer class: text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer or text:EdgeNGramAnalyzer, as full IRIs in http://jena.apache.org/text#"
+          },
+          "queryAnalyzer": {
+            "kind": "iri",
+            "description": "idx:queryAnalyzer class, from the same list as analyzer"
+          },
+          "normalizer": {
+            "kind": "iri",
+            "description": "idx:normalizer class, idx:KeywordField only, from the same list as analyzer"
+          }
+        },
+        "refusals": {
+          "fieldIri": "Refused: field must be an IRI.",
+          "fieldName": "Refused: fieldName must be a non-empty string.",
+          "fieldType": "Refused: {fieldType} is not an idx:fieldType.",
+          "normalizerKeyword": "Refused: normalizer is valid only on idx:KeywordField.",
+          "analyzerKnown": "Refused: analyzer, queryAnalyzer and normalizer must each be one of text:StandardAnalyzer, text:SimpleAnalyzer, text:KeywordAnalyzer, text:LowerCaseKeywordAnalyzer, text:EdgeNGramAnalyzer.",
+          "fieldNameFree": "Refused: another field already has idx:fieldName {fieldName}.",
+          "selfBindable": "Refused: {field} is fed by idx:self, so it must stay idx:TextField or idx:KeywordField."
+        }
+      }
+    },
+    {
+      "file": "queries/bind-field.rq",
+      "name": "bind-field",
+      "description": "Add an occurrence to a shape that feeds a field from a path, or from the focus node itself with self true. The path is one to three predicate steps, path1 to path3; an inverse step is written as a fresh [ sh:inversePath predicate ]. One step is the path itself; two or three are a sequence path, an RDF list ending in rdf:nil. sh:alternativePath is not offered: bind the field once for each alternative, which feeds the field from every path.",
+      "tool": {
+        "name": "bind-field",
+        "description": "Feed a field on a shape: add an sh:property occurrence with a path of one to three predicate steps (path1, path2, path3; each may be inverse), or with self true for the entity IRI itself. For an alternative path, bind the field once per alternative.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a shape made with add-shape"
+          },
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a field made with put-field"
+          },
+          "path1": {
+            "kind": "iri",
+            "description": "First predicate of sh:path"
+          },
+          "inverse1": {
+            "kind": "boolean",
+            "description": "Follow path1 backwards (sh:inversePath)"
+          },
+          "path2": {
+            "kind": "iri",
+            "description": "Second predicate; makes sh:path a sequence"
+          },
+          "inverse2": {
+            "kind": "boolean",
+            "description": "Follow path2 backwards"
+          },
+          "path3": {
+            "kind": "iri",
+            "description": "Third predicate"
+          },
+          "inverse3": {
+            "kind": "boolean",
+            "description": "Follow path3 backwards"
+          },
+          "self": {
+            "kind": "boolean",
+            "description": "idx:self: index the focus node instead of a path; give no path1"
+          },
+          "class": {
+            "kind": "iri",
+            "description": "sh:class: index only values of this class"
+          },
+          "datatype": {
+            "kind": "iri",
+            "description": "sh:datatype: index only literals of this datatype"
+          },
+          "nodeKind": {
+            "kind": "iri",
+            "description": "sh:nodeKind: sh:IRI, sh:BlankNode, sh:Literal, sh:BlankNodeOrIRI, sh:BlankNodeOrLiteral or sh:IRIOrLiteral"
+          }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "field": "Refused: {field} is not defined; create it with put-field.",
+          "pathOrSelf": "Refused: give path1 or self true, not both and not neither.",
+          "pathOrder": "Refused: fill path1, then path2, then path3, without gaps.",
+          "inverseHasStep": "Refused: an inverse flag is set for a step that has no predicate.",
+          "selfType": "Refused: a field fed by self must be idx:TextField or idx:KeywordField.",
+          "nodeKind": "Refused: {nodeKind} is not a sh:nodeKind value."
+        }
+      }
+    },
+    {
+      "file": "queries/unbind-field.rq",
+      "name": "unbind-field",
+      "description": "Remove every occurrence on a shape that feeds the given field, with its path. The field definition stays.",
+      "tool": {
+        "name": "unbind-field",
+        "description": "Remove every occurrence on the shape that feeds the field, with its path. The field definition stays.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "Shape IRI"
+          },
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "Field IRI"
+          }
+        },
+        "refusals": {
+          "bound": "Refused: {shape} has no occurrence of {field}."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-field.rq",
+      "name": "remove-field",
+      "description": "Delete a field definition that no occurrence uses.",
+      "tool": {
+        "name": "remove-field",
+        "description": "Delete a field definition. Unbind it from every shape first.",
+        "params": {
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "Field IRI"
+          }
+        },
+        "refusals": {
+          "defined": "Refused: {field} is not defined.",
+          "unused": "Refused: {field} is still bound on a shape; call unbind-field first."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-shape.rq",
+      "name": "remove-shape",
+      "description": "Take a shape out of its index's text:shapes list and delete it with its occurrences and their paths. Field definitions stay.",
+      "tool": {
+        "name": "remove-shape",
+        "description": "Remove a shape from its index's text:shapes list and delete it with its occurrences. Field definitions stay.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "Shape IRI"
+          }
+        },
+        "refusals": {
+          "listed": "Refused: {shape} is not in any index's text:shapes."
+        }
+      }
+    },
+    {
+      "file": "queries/bind-field-alternatives.rq",
+      "name": "bind-field-alternatives",
+      "description": "Add an occurrence whose path is sh:alternativePath over two to four predicates, so the field takes the values of each.",
+      "tool": {
+        "name": "bind-field-alternatives",
+        "description": "Feed a field on a shape from any of two to four predicates, as one sh:alternativePath occurrence, such as a label from skos:prefLabel, skos:altLabel and skos:hiddenLabel. unbind-field removes it.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a shape made with add-shape"
+          },
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a field made with put-field"
+          },
+          "alternative1": {
+            "kind": "iri",
+            "required": true,
+            "description": "First predicate"
+          },
+          "alternative2": {
+            "kind": "iri",
+            "required": true,
+            "description": "Second predicate"
+          },
+          "alternative3": {
+            "kind": "iri",
+            "description": "Third predicate"
+          },
+          "alternative4": {
+            "kind": "iri",
+            "description": "Fourth predicate"
+          }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "field": "Refused: {field} is not defined; create it with put-field.",
+          "two": "Refused: give alternative1 and alternative2.",
+          "order": "Refused: fill alternative3 before alternative4.",
+          "iris": "Refused: each alternative must be a predicate IRI."
+        }
+      }
+    },
+    {
+      "file": "queries/put-hierarchy.rq",
+      "name": "put-hierarchy",
+      "description": "Give a shape or nested block a facet hierarchy of two to five level fields, broadest first. With a dimension, the hierarchy is that IRI with idx:levels, replacing the dimension's levels; without, it is a bare list.",
+      "tool": {
+        "name": "put-hierarchy",
+        "description": "Declare a hierarchical facet on a shape or a nested block: its level fields, broadest first, such as order, family, genus. Name it with dimension to address it in luc:facet by that IRI; calling again with the same dimension replaces its levels.",
+        "params": {
+          "owner": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a shape, or of a nested block made with add-nested"
+          },
+          "dimension": {
+            "kind": "iri",
+            "description": "IRI naming the hierarchy; none for a bare list"
+          },
+          "level1": {
+            "kind": "iri",
+            "required": true,
+            "description": "Broadest level field"
+          },
+          "level2": {
+            "kind": "iri",
+            "required": true,
+            "description": "Next level field"
+          },
+          "level3": {
+            "kind": "iri",
+            "description": "Next level field"
+          },
+          "level4": {
+            "kind": "iri",
+            "description": "Next level field"
+          },
+          "level5": {
+            "kind": "iri",
+            "description": "Narrowest level field"
+          }
+        },
+        "refusals": {
+          "owner": "Refused: {owner} is neither a shape in an index nor a nested block of one.",
+          "dimension": "Refused: dimension must be an IRI.",
+          "two": "Refused: give level1 and level2.",
+          "order": "Refused: fill the levels in order, without gaps.",
+          "fields": "Refused: each level must be a field made with put-field."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-hierarchy.rq",
+      "name": "remove-hierarchy",
+      "description": "Remove a facet hierarchy from a shape or nested block: the one named dimension, or with no dimension every bare-list hierarchy. A dimension's levels go when no other owner uses it.",
+      "tool": {
+        "name": "remove-hierarchy",
+        "description": "Remove a facet hierarchy from a shape or nested block: the one named by dimension, or, with no dimension, its unnamed hierarchies.",
+        "params": {
+          "owner": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of the shape or nested block"
+          },
+          "dimension": {
+            "kind": "iri",
+            "description": "The hierarchy's IRI; none for unnamed hierarchies"
+          }
+        },
+        "refusals": {
+          "attached": "Refused: {owner} has no such hierarchy."
+        }
+      }
+    },
+    {
+      "file": "queries/add-nested.rq",
+      "name": "add-nested",
+      "description": "Add an idx:nested block to a shape, reaching child records by idx:joinPath: one to three steps, each of which may be inverse.",
+      "tool": {
+        "name": "add-nested",
+        "description": "Add a nested block to a shape: child records reached from each entity by a join path, such as the monthly counts that point at a species (path1 bird:species, inverse1 true). Bind fields to it with bind-nested-field; clauses on fields of one block must hold on the same child record.",
+        "params": {
+          "shape": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a shape made with add-shape"
+          },
+          "nested": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI for the new block"
+          },
+          "path1": {
+            "kind": "iri",
+            "required": true,
+            "description": "Predicate of step 1 (required)"
+          },
+          "inverse1": {
+            "kind": "boolean",
+            "description": "true when step 1 is followed backwards (sh:inversePath)"
+          },
+          "path2": {
+            "kind": "iri",
+            "description": "Predicate of step 2"
+          },
+          "inverse2": {
+            "kind": "boolean",
+            "description": "true when step 2 is followed backwards (sh:inversePath)"
+          },
+          "path3": {
+            "kind": "iri",
+            "description": "Predicate of step 3"
+          },
+          "inverse3": {
+            "kind": "boolean",
+            "description": "true when step 3 is followed backwards (sh:inversePath)"
+          }
+        },
+        "refusals": {
+          "shape": "Refused: {shape} is not in any index's text:shapes.",
+          "nestedNew": "Refused: {nested} must be a new IRI.",
+          "path": "Refused: give path1.",
+          "pathOrder": "Refused: fill path1, then path2, then path3, without gaps.",
+          "inverseHasStep": "Refused: an inverse flag is set for a step that has no predicate."
+        }
+      }
+    },
+    {
+      "file": "queries/bind-nested-field.rq",
+      "name": "bind-nested-field",
+      "description": "Add an idx:property occurrence to a nested block: the field fed from a path of one to three steps from the child record.",
+      "tool": {
+        "name": "bind-nested-field",
+        "description": "Feed a field from each child record of a nested block, by a path from the child of one to three steps.",
+        "params": {
+          "nested": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a block made with add-nested"
+          },
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of a field made with put-field"
+          },
+          "path1": {
+            "kind": "iri",
+            "required": true,
+            "description": "Predicate of step 1 (required)"
+          },
+          "inverse1": {
+            "kind": "boolean",
+            "description": "true when step 1 is followed backwards (sh:inversePath)"
+          },
+          "path2": {
+            "kind": "iri",
+            "description": "Predicate of step 2"
+          },
+          "inverse2": {
+            "kind": "boolean",
+            "description": "true when step 2 is followed backwards (sh:inversePath)"
+          },
+          "path3": {
+            "kind": "iri",
+            "description": "Predicate of step 3"
+          },
+          "inverse3": {
+            "kind": "boolean",
+            "description": "true when step 3 is followed backwards (sh:inversePath)"
+          }
+        },
+        "refusals": {
+          "nested": "Refused: {nested} is not a nested block of a shape.",
+          "field": "Refused: {field} is not defined; create it with put-field.",
+          "path": "Refused: give path1.",
+          "pathOrder": "Refused: fill path1, then path2, then path3, without gaps.",
+          "inverseHasStep": "Refused: an inverse flag is set for a step that has no predicate."
+        }
+      }
+    },
+    {
+      "file": "queries/unbind-nested-field.rq",
+      "name": "unbind-nested-field",
+      "description": "Remove every occurrence in a nested block that feeds the given field, with its path. The field definition stays.",
+      "tool": {
+        "name": "unbind-nested-field",
+        "description": "Remove a field's occurrences from a nested block, with their paths. The field definition stays.",
+        "params": {
+          "nested": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of the nested block"
+          },
+          "field": {
+            "kind": "iri",
+            "required": true,
+            "description": "Field IRI"
+          }
+        },
+        "refusals": {
+          "bound": "Refused: {nested} has no occurrence of {field}."
+        }
+      }
+    },
+    {
+      "file": "queries/remove-nested.rq",
+      "name": "remove-nested",
+      "description": "Remove a nested block from its shape with its join path, occurrences and unnamed hierarchies. Field definitions stay.",
+      "tool": {
+        "name": "remove-nested",
+        "description": "Remove a nested block from its shape, with its join path, its occurrences and its unnamed hierarchies. Field definitions stay.",
+        "params": {
+          "nested": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of the nested block"
+          }
+        },
+        "refusals": {
+          "nested": "Refused: {nested} is not a nested block of a shape."
+        }
+      }
+    },
+    {
+      "file": "queries/add-dataset-index.rq",
+      "name": "add-dataset-index",
+      "description": "Add an index to the text:TextDataset's text:indexes, as a list.",
+      "tool": {
+        "name": "add-dataset-index",
+        "description": "Add an index made with put-index to the dataset's text:indexes, so the dataset feeds it as well. A single index there becomes a list of both.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "IRI of an index made with put-index"
+          }
+        },
+        "refusals": {
+          "index": "Refused: {index} is not a text:TextIndexShacl.",
+          "dataset": "Refused: the store has no text:TextDataset.",
+          "notListed": "Refused: {index} is already in the dataset's text:indexes."
+        }
+      }
+    },
+    {
+      "file": "queries/export-definition.rq",
+      "name": "export-definition",
+      "description": "The index, its text:shapes list, the shapes, their occurrences and paths, and the fields they bind, as assembler RDF. Add a text:TextDataset that names the index to get a Fuseki configuration. The rows are DISTINCT because a field bound on several shapes is reached once for each binding.",
+      "tool": {
+        "name": "export-definition",
+        "description": "Return the index, its shapes, occurrences and fields as assembler RDF, ready to sit beside a text:TextDataset in a Fuseki configuration.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "Index to export"
+          }
+        }
+      }
+    },
+    {
+      "file": "queries/export-assembler.rq",
+      "name": "export-assembler",
+      "description": "A whole Fuseki configuration file for the index.",
+      "tool": {
+        "name": "export-assembler",
+        "description": "Return a whole Fuseki configuration for the index, to run with fuseki-server --config: the server, a service with query, update and Graph Store endpoints, a text:TextDataset over a TDB2 or in-memory dataset, and the index definition.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "required": true,
+            "description": "Index to export"
+          },
+          "serviceName": {
+            "kind": "string",
+            "required": true,
+            "description": "The service's name, the first segment of its URLs, such as \"ds\" for /ds/query"
+          },
+          "location": {
+            "kind": "string",
+            "description": "TDB2 database directory; none for an in-memory dataset"
+          },
+          "dataFile": {
+            "kind": "string",
+            "description": "For an in-memory dataset: an RDF file to load at start, as a file: IRI such as file:///data/books.ttl"
+          },
+          "buildOnStartup": {
+            "kind": "boolean",
+            "description": "Build the index from the data each time Fuseki starts; default true"
+          }
+        }
+      }
+    },
+    {
+      "file": "queries/definition-indexes.rq",
+      "name": "definition-indexes",
+      "description": "One row per text:TextIndexShacl with its text:directory, text:indexId and text:storeValues. position is the index's place in a dataset's text:indexes list, from 1, and unbound for an index no dataset lists; rows come in that order, listed indexes first.",
+      "tool": {
+        "name": "definition-indexes",
+        "description": "List the SHACL-mode indexes in the store with their settings.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "description": "Index to read; every index when left out"
+          }
+        }
+      }
+    },
+    {
+      "file": "queries/definition-shapes.rq",
+      "name": "definition-shapes",
+      "description": "One row per shape in an index's text:shapes list and target class: position is the shape's place in the list, from 1. A shape with no sh:targetClass has one row with targetClass unbound.",
+      "tool": {
+        "name": "definition-shapes",
+        "description": "List each index's shapes, in text:shapes order, with their target classes.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "description": "Index to read; every index when left out"
+          }
+        }
+      }
+    },
+    {
+      "file": "queries/definition-occurrences.rq",
+      "name": "definition-occurrences",
+      "description": "One row per field occurrence (sh:property of a shape, or idx:property of an idx:nested block) and path step. owner is the shape or nested block. A path of one predicate, one sh:inversePath or a sequence gives one row per step, with position from 1 and inverse true for an inverse step; an sh:alternativePath gives one row per alternative predicate in alternative, with position. An occurrence with no sh:path, such as one with idx:self true, has one row with no step.",
+      "tool": {
+        "name": "definition-occurrences",
+        "description": "List every field occurrence with its path, one row per step.",
+        "params": {}
+      }
+    },
+    {
+      "file": "queries/definition-nested.rq",
+      "name": "definition-nested",
+      "description": "One row per idx:nested block of a shape and step of its idx:joinPath, as definition-occurrences gives the steps of a path.",
+      "tool": {
+        "name": "definition-nested",
+        "description": "List each shape's nested blocks with their join paths.",
+        "params": {}
+      }
+    },
+    {
+      "file": "queries/definition-hierarchies.rq",
+      "name": "definition-hierarchies",
+      "description": "One row per idx:facetHierarchy level: owner is the shape or nested block, position the level's place from 1, broadest first. dimension is the hierarchy resource when it names its levels with idx:levels, and unbound when the hierarchy is the list itself.",
+      "tool": {
+        "name": "definition-hierarchies",
+        "description": "List the facet hierarchies of each shape and nested block, one row per level.",
+        "params": {}
+      }
+    },
+    {
+      "file": "queries/definition-fields.rq",
+      "name": "definition-fields",
+      "description": "One row per field: every resource with an idx:fieldName or bound by an occurrence's idx:field, with its idx:fieldName, idx:fieldType, flags, analyzers and each analyzer's class. A flag the definition leaves out is unbound; the fork's default applies.",
+      "tool": {
+        "name": "definition-fields",
+        "description": "List every field with its type, flags and analyzers.",
+        "params": {}
+      }
+    },
+    {
+      "file": "queries/definition-service.rq",
+      "name": "definition-service",
+      "description": "The Fuseki service name (fuseki:name) and TDB2 location (tdb2:location) of the configuration, at most one row; either is unbound when the file has none.",
+      "tool": {
+        "name": "definition-service",
+        "description": "Show the Fuseki service name and TDB2 location.",
+        "params": {}
+      }
+    }
+  ],
+  "checks": {
+    "directory": "queries/checks",
+    "tag": "check",
+    "combined": {
+      "name": "check-definition",
+      "description": "One row per breach of any rule in queries/checks/; built from those files by the loader.",
+      "tool": {
+        "name": "check-definition",
+        "description": "List the problems that would stop Fuseki loading the index: one row per breach, with the rule, the node and a description. No rows means none of the checked rules is broken. Call before export-definition.",
+        "params": {
+          "index": {
+            "kind": "iri",
+            "description": "Index to check; every index when left out"
+          }
+        }
+      }
+    },
+    "rules": {
+      "check-analyzer-type-unknown": {
+        "part": "field",
+        "description": "idx:analyzer, idx:queryAnalyzer or idx:normalizer names a resource with no analyzer class. Enforced at load by the Jena assembler, opening the analyzer in the Kurrawong/jena fork."
+      },
+      "check-column-field-missing": {
+        "part": "occurrence",
+        "description": "An idx:column has no idx:field. Enforced at load by ShaclIndexAssembler.parseColumnBinding in the Kurrawong/jena fork."
+      },
+      "check-column-field-type": {
+        "part": "occurrence",
+        "description": "An idx:column binds an idx:TemporalField or idx:LatLonField. Enforced at load by ShaclIndexMapping (ExternalSourceDef.validate) in the Kurrawong/jena fork."
+      },
+      "check-column-name-or-index": {
+        "part": "occurrence",
+        "description": "An idx:column has both or neither of idx:columnName and idx:columnIndex. Enforced at load by ShaclIndexAssembler.parseColumnBinding in the Kurrawong/jena fork."
+      },
+      "check-column-path-or-self": {
+        "part": "occurrence",
+        "description": "An idx:column carries sh:path, idx:path or idx:self. Enforced at load by ShaclIndexAssembler.parseColumnBinding in the Kurrawong/jena fork."
+      },
+      "check-directory-missing": {
+        "part": "index",
+        "description": "The index has no text:directory. Enforced at load by ShaclTextIndexAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-directory-repeated": {
+        "part": "index",
+        "description": "The index has more than one text:directory. Enforced at load by ShaclTextIndexAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-doc-id-field-differs": {
+        "part": "shape",
+        "description": "Two shapes of one index have different idx:docIdField values (default \"uri\"). Enforced at load by ShaclIndexMapping.validateDocIdFieldUniformity in the Kurrawong/jena fork."
+      },
+      "check-external-columns-missing": {
+        "part": "shape",
+        "description": "idx:externalSource has no idx:column. Enforced at load by ShaclIndexMapping (ExternalSourceDef.validate) in the Kurrawong/jena fork."
+      },
+      "check-external-format-invalid": {
+        "part": "shape",
+        "description": "idx:externalSource has no idx:format, or one other than idx:CsvFile and idx:TsvFile. Enforced at load by ShaclIndexAssembler.parseExternalFormat in the Kurrawong/jena fork."
+      },
+      "check-external-location-missing": {
+        "part": "shape",
+        "description": "idx:externalSource has no idx:location. Enforced at load by ShaclIndexAssembler.parseExternalSource in the Kurrawong/jena fork."
+      },
+      "check-external-nested-name-missing": {
+        "part": "shape",
+        "description": "An idx:nested block with idx:externalSource has no idx:nestedName. Enforced at load by ShaclIndexAssembler.parseExternalNestedDef in the Kurrawong/jena fork."
+      },
+      "check-external-subject-column-missing": {
+        "part": "shape",
+        "description": "idx:externalSource has no idx:subjectColumn, or with idx:headerless true no idx:subjectColumnIndex. Enforced at load by ShaclIndexMapping (ExternalSourceDef.validate) in the Kurrawong/jena fork."
+      },
+      "check-external-with-property": {
+        "part": "shape",
+        "description": "An idx:nested block has both idx:externalSource and idx:property. Enforced at load by ShaclIndexAssembler.parseExternalNestedDef in the Kurrawong/jena fork."
+      },
+      "check-field-has-occurrence-data": {
+        "part": "field",
+        "description": "A field carries sh:path, idx:path, sh:class, sh:nodeKind, sh:datatype or idx:field. Enforced at load by ShaclIndexAssembler.rejectOccurrencePropertiesOnCanonicalField in the Kurrawong/jena fork."
+      },
+      "check-field-name-missing": {
+        "part": "field",
+        "description": "A bound field has no idx:fieldName. Enforced at load by ShaclIndexAssembler.parseCanonicalField in the Kurrawong/jena fork."
+      },
+      "check-field-name-shared": {
+        "part": "field",
+        "description": "One idx:fieldName is claimed by two field IRIs in one index. Enforced at load by ShaclIndexMapping.validateFieldNameUniqueness in the Kurrawong/jena fork."
+      },
+      "check-field-type-unknown": {
+        "part": "field",
+        "description": "idx:fieldType is not one of the field types. Enforced at load by ShaclIndexAssembler.parseFieldType in the Kurrawong/jena fork."
+      },
+      "check-hierarchy-level-unknown": {
+        "part": "shape",
+        "description": "A facet hierarchy level is not the IRI of a field bound in the same scope: the shape for a shape's hierarchy, the block for an idx:nested hierarchy. A field reached only through a sh:node step is reported too. Enforced at load by ShaclIndexAssembler.parseHierarchies, ShaclIndexMapping.validateHierarchyScope in the Kurrawong/jena fork."
+      },
+      "check-hierarchy-not-list": {
+        "part": "shape",
+        "description": "idx:facetHierarchy, or the idx:levels it names, is a literal. Enforced at load by ShaclIndexAssembler.parseHierarchies in the Kurrawong/jena fork."
+      },
+      "check-hierarchy-too-short": {
+        "part": "shape",
+        "description": "A facet hierarchy has fewer than two levels. Enforced at load by ShaclIndexAssembler.parseHierarchies in the Kurrawong/jena fork."
+      },
+      "check-index-analyzer-not-resource": {
+        "part": "index",
+        "description": "text:analyzer or text:queryAnalyzer on the index is a literal. Enforced at load by ShaclTextIndexAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-index-analyzer-type-unknown": {
+        "part": "index",
+        "description": "text:analyzer or text:queryAnalyzer on the index has no analyzer class. Enforced at load by the Jena assembler, opening the analyzer in the Kurrawong/jena fork."
+      },
+      "check-index-id-repeated": {
+        "part": "index",
+        "description": "Two indexes have the same text:indexId. One dataset cannot hold both. Enforced at load by TextDatasetAssembler in the Kurrawong/jena fork."
+      },
+      "check-index-setting-not-boolean": {
+        "part": "index",
+        "description": "text:splitOnWhitespace, text:autoGeneratePhraseQueries or text:exposeConfig is not an xsd:boolean, or text:storeValues is not a literal. Enforced at load by ShaclTextIndexAssembler.booleanSetting in the Kurrawong/jena fork."
+      },
+      "check-join-path-unsupported": {
+        "part": "shape",
+        "description": "idx:joinPath uses an alternative, a repeated path, or an inverse of something other than a predicate. Enforced at load by ShaclIndexAssembler.collectJoinSteps in the Kurrawong/jena fork."
+      },
+      "check-legacy-shape-field": {
+        "part": "shape",
+        "description": "The shape carries idx:field, the old form of binding a field. Enforced at load by ShaclIndexAssembler.rejectLegacyShapeFieldList in the Kurrawong/jena fork."
+      },
+      "check-localized-language-not-string": {
+        "part": "field",
+        "description": "text:language on a field's analyzer is not a literal. Enforced at load by LocalizedAnalyzerAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-max-facet-hits-not-integer": {
+        "part": "index",
+        "description": "text:maxFacetHits is not an integer literal. Enforced at load by ShaclTextIndexAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-n-gram-setting-not-integer": {
+        "part": "field",
+        "description": "text:minGram or text:maxGram on a field's analyzer is not an integer literal. Enforced at load by EdgeNGramAnalyzerAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-nested-not-resource": {
+        "part": "shape",
+        "description": "idx:nested is a literal. Enforced at load by ShaclIndexAssembler.parseNestedDefs in the Kurrawong/jena fork."
+      },
+      "check-nested-property-missing": {
+        "part": "shape",
+        "description": "An idx:nested block with idx:joinPath has no idx:property. Enforced at load by ShaclIndexAssembler.parseNestedDefs in the Kurrawong/jena fork."
+      },
+      "check-nested-source-missing": {
+        "part": "shape",
+        "description": "An idx:nested block has neither idx:joinPath nor idx:externalSource. Enforced at load by ShaclIndexAssembler.parseNestedDefs in the Kurrawong/jena fork."
+      },
+      "check-nested-source-repeated": {
+        "part": "shape",
+        "description": "An idx:nested block has both idx:joinPath and idx:externalSource. Enforced at load by ShaclIndexAssembler.parseExternalNestedDef in the Kurrawong/jena fork."
+      },
+      "check-normalizer-not-keyword": {
+        "part": "field",
+        "description": "idx:normalizer is set on a field that is not idx:KeywordField. Enforced at load by ShaclIndexAssembler.parseCanonicalField in the Kurrawong/jena fork."
+      },
+      "check-normalizer-not-resource": {
+        "part": "field",
+        "description": "idx:normalizer on a keyword field is a literal. Enforced at load by ShaclIndexAssembler.parseCanonicalField in the Kurrawong/jena fork."
+      },
+      "check-occurrence-constraint-rejected": {
+        "part": "occurrence",
+        "description": "An occurrence carries a SHACL constraint that has no meaning for one value. Enforced at load by ShaclConstraints.valueCondition in the Kurrawong/jena fork."
+      },
+      "check-occurrence-field-missing": {
+        "part": "occurrence",
+        "description": "An occurrence has no idx:field and is not a sh:node step. Enforced at load by ShaclIndexAssembler.parseOccurrence in the Kurrawong/jena fork."
+      },
+      "check-occurrence-has-field-data": {
+        "part": "occurrence",
+        "description": "An occurrence carries a property that belongs on the field, or idx:path. Enforced at load by ShaclIndexAssembler.rejectCanonicalFieldPropertiesOnOccurrence in the Kurrawong/jena fork."
+      },
+      "check-occurrence-not-resource": {
+        "part": "occurrence",
+        "description": "sh:property or idx:property is a literal. Enforced at load by ShaclIndexAssembler.parseRootOccurrences, parseNestedDefs in the Kurrawong/jena fork."
+      },
+      "check-path-and-self": {
+        "part": "occurrence",
+        "description": "An occurrence has both sh:path and idx:self. Enforced at load by ShaclIndexAssembler.parseOccurrence in the Kurrawong/jena fork."
+      },
+      "check-path-missing": {
+        "part": "occurrence",
+        "description": "An occurrence has neither sh:path nor idx:self. Enforced at load by ShaclIndexAssembler.parseOccurrence in the Kurrawong/jena fork."
+      },
+      "check-path-unsupported": {
+        "part": "occurrence",
+        "description": "sh:path uses sh:zeroOrMorePath, sh:oneOrMorePath or sh:zeroOrOnePath. Enforced at load by ShaclIndexAssembler.parseShaclPath in the Kurrawong/jena fork."
+      },
+      "check-phrase-queries-need-whitespace-split": {
+        "part": "index",
+        "description": "text:splitOnWhitespace is false while text:autoGeneratePhraseQueries is true, its default. Enforced at load by ShaclTextIndexAssembler.open in the Kurrawong/jena fork."
+      },
+      "check-self-field-type": {
+        "part": "occurrence",
+        "description": "A field fed by idx:self is not idx:TextField or idx:KeywordField. Enforced at load by ShaclIndexAssembler.parseOccurrence in the Kurrawong/jena fork."
+      },
+      "check-self-not-true": {
+        "part": "occurrence",
+        "description": "idx:self is anything other than true. Enforced at load by ShaclIndexAssembler.isSelfBound in the Kurrawong/jena fork."
+      },
+      "check-shape-empty": {
+        "part": "shape",
+        "description": "The shape has no sh:property and no idx:nested. Enforced at load by ShaclIndexAssembler.parseProfile in the Kurrawong/jena fork."
+      },
+      "check-shape-not-resource": {
+        "part": "shape",
+        "description": "A text:shapes item is a literal. Enforced at load by ShaclIndexAssembler.parseShapes in the Kurrawong/jena fork."
+      },
+      "check-shapes-empty": {
+        "part": "index",
+        "description": "text:shapes is missing or an empty list. Enforced at load by ShaclTextIndexAssembler.open, ShaclIndexAssembler.parseShapes in the Kurrawong/jena fork."
+      },
+      "check-step-constraint": {
+        "part": "occurrence",
+        "description": "A sh:node step carries a SHACL constraint other than sh:node. Enforced at load by ShaclIndexAssembler.parseStep in the Kurrawong/jena fork."
+      },
+      "check-step-has-self": {
+        "part": "occurrence",
+        "description": "A sh:node step carries idx:self. Enforced at load by ShaclIndexAssembler.parseStep in the Kurrawong/jena fork."
+      },
+      "check-step-node-not-single": {
+        "part": "occurrence",
+        "description": "A sh:node step has more than one sh:node. Enforced at load by ShaclIndexAssembler.parseStep in the Kurrawong/jena fork."
+      },
+      "check-target-class-missing": {
+        "part": "shape",
+        "description": "The shape has no sh:targetClass. Enforced at load by ShaclIndexAssembler.parseProfile in the Kurrawong/jena fork."
+      }
+    }
+  }
+}

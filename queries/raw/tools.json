@@ -1,0 +1,143 @@
+{
+  "01-text-search": {
+    "description": "Full-text search over the index's default search fields, label and text: species names, site names and the species name on each occurrence, and species accounts and site descriptions. Returns each hit's entity, its BM25 relevance score, the total number of matching entities whatever the page size, and its rank. \"godwit\" matches 34 entities."
+  },
+  "02-field-restricted-search": {
+    "description": "Search one field only. The second argument names the field by IRI, so \"godwit\" is matched against species accounts and site descriptions and not against names. ?totalHits is 2, against 34 for the same word over the default fields in 01-text-search.rq."
+  },
+  "03-multi-field-search": {
+    "description": "Search two named fields at once. With more than one field the query string is parsed by Lucene's MultiFieldQueryParser, so each word may match in either field: \"wrybill\" in a name and \"river\" in a species account or site description."
+  },
+  "04-lucene-query-syntax": {
+    "description": "The query string uses Lucene's classic syntax: a required prefix term (+flock*), a second required prefix term (+migrat*) and an excluded phrase (-\"Yellow Sea\"). This finds species whose account mentions flocks and migration and does not mention the Yellow Sea: Amur Falcon and Swainson's Hawk. Red Knot also mentions flocks and migration, and the excluded phrase removes it."
+  },
+  "05-fuzzy-and-proximity": {
+    "description": "A fuzzy term (one edit away, so the misspelling \"wrybil\" finds \"wrybill\") OR'd with a proximity phrase (the two words within two positions of each other, so \"migrates flocks\"~2 matches \"migrates in large flocks\" in the Red Knot's account)."
+  },
+  "06-filter-equals": {
+    "description": "Text search narrowed by a CQL2-JSON equality filter on a keyword field: godwit entities in New Zealand. The filter restricts the result set and does not affect the score."
+  },
+  "07-filter-in": {
+    "description": "A CQL2-JSON \"in\" filter: every entity whose Red List category is critically endangered, endangered or vulnerable. Only species have a Red List category, so the 29 hits are species. The text query \"*\" matches every entity, so only the filter selects."
+  },
+  "08-filter-numeric-range": {
+    "description": "A numeric range on a double field: migratory species with a body mass of at least 1,000 g, combining a \">=\" comparison with an equality under \"and\"."
+  },
+  "09-filter-date-between": {
+    "description": "A date range on a temporal field with CQL2 \"between\": occurrences in New Zealand dated in 2021, newest first. The date field holds an occurrence's event date."
+  },
+  "10-filter-or-not": {
+    "description": "Boolean structure inside the filter: entities in Kenya or South Africa whose order is not Phoenicopteriformes, the flamingos."
+  },
+  "11-filter-text-query": {
+    "description": "CQL \"text_query\" runs its text through the field's analyzer, unlike \"=\", which compares exact terms. Here it finds entities whose text field contains \"horseshoe crab\" as a phrase: the description of Delaware Bay.\n\nThe query is \"*\", which matches every entity, so the filter alone decides the hits. Use text_query to search a field of a nested block, which the query text does not search, or to match text on the same nested record as another clause, such as an identifier value whose identifier type is a company ABN."
+  },
+  "12-filter-like": {
+    "description": "CQL \"like\" pattern matching on a keyword field: species whose scientific name starts with \"Calidris \". % matches any run of characters."
+  },
+  "13-filter-sequence-path-field": {
+    "description": "Filter on a field indexed through a SHACL sequence path (bird:country/skos:broader/skos:broader): occurrences and sites in Africa, although the region is two skos:broader steps above the country and not a property of the occurrence or site."
+  },
+  "14-nested-same-child-filter": {
+    "description": "Three clauses on one idx:nested block (a species' monthly GBIF record counts) are matched against the same child record: a species is returned only when ONE monthly count is for Kenya AND March AND at least 1,000 records. Two species match: Hadada Ibis (2,124) and Superb Starling (2,182). If the clauses could hold on different monthly counts, 8 species would match, such as Lilac-breasted Roller, with more than 1,000 records in Kenya in another month and fewer in March."
+  },
+  "15-typeahead-and-nested-filter": {
+    "description": "A type-ahead clause on the species itself combined with a same-child filter on its nested monthly counts: species whose name has a word starting with \"Sti\" and that have a month with at least 100 GBIF records in New Zealand, such as Black Stilt and Pied Stilt. text_query runs \"Sti\" through labelPrefix's edge-n-gram analyzer, so case does not matter. The two nested clauses must hold on one monthly count; the labelPrefix clause is on the species."
+  },
+  "16-spatial-bbox-intersects": {
+    "description": "Spatial filter: geometries that intersect a bounding box [west, south, east, north] in CRS84 degrees. The box is on the Firth of Thames, and the result includes the Firth of Thames site, whose polygon extends west of the box, and the occurrence points inside the box."
+  },
+  "17-spatial-within": {
+    "description": "s_within: the indexed geometry lies wholly inside the query box, here on the Canterbury Plains. The result has occurrence points and the Rakaia River site polygon."
+  },
+  "18-spatial-contains": {
+    "description": "s_contains: the indexed geometry encloses the query box. Only polygons can, so point occurrences are never returned. The small box lies inside the Farewell Spit site, which is returned."
+  },
+  "19-spatial-disjoint": {
+    "description": "s_disjoint: geometries sharing no point with a box around New Zealand. Entities with no geometry are in no spatial result, this one included."
+  },
+  "20-spatial-polygon-with-hole": {
+    "description": "A GeoJSON query polygon with an interior ring: the outer ring covers Auckland and the Firth of Thames, and the hole covers Auckland. Geometries inside the hole do not match: remove the second ring and ?totalHits rises from 61 to 85."
+  },
+  "21-spatial-dwithin": {
+    "description": "s_dwithin: geometries within a distance of a point. The third argument is metres, here 50 km around a point on the Canterbury Plains near the Rakaia River. This operator is an extension to CQL2."
+  },
+  "22-sort-descending": {
+    "description": "Sort by a sortable field instead of relevance: migratory species, heaviest first. Under a sort, ?score is 1/(1+rank) and carries no relevance; read ?rank for order."
+  },
+  "23-sort-multi-key-missing-last": {
+    "description": "A two-key sort: body mass descending, then date descending, with entities that have no body mass placed last. Over the genus Limosa, the two godwit species come first by mass, then the godwit records, which have no mass, newest first."
+  },
+  "24-sort-nested-selector": {
+    "description": "Sort by a value taken from nested child records: species recorded in Kenya, ordered by their monthly record count in Kenya, highest first. The selector picks the Kenya counts, and with \"desc\" the key is the species' largest one: Superb Starling (3,192) comes first, then Hadada Ibis (2,982). The selector does not remove entities; the filter keeps the 21 species with a count in Kenya."
+  },
+  "25-paging-second-page": {
+    "description": "Offset paging: the second page of ten Southern Royal Albatross records sorted by date. ?rank continues from 10, and ?totalHits gives the number of pages. Lucene collects offset + limit hits, so a deep page costs more than a shallow one; 45-cursor-paging.rq does not."
+  },
+  "26-facet-flat": {
+    "description": "Flat facet counts for a search: how the hits for \"godwit\" divide among countries, species and Red List categories. Flat facet rows bind ?value and leave ?low and ?high unbound. The last two arguments are the maximum values per field and the minimum count."
+  },
+  "27-facet-filtered": {
+    "description": "Facet counts under a filter, the drill-down step of a search page: after the user picks New Zealand, the order and migration counts are recounted within New Zealand."
+  },
+  "28-facet-all-fields": {
+    "description": "The wildcard facet request \"*\" counts every flat and hierarchical facetable field over the whole index. Hierarchy dimensions appear under their dimension IRI, such as https://example.org/birds/index/dimension#taxonomy, and the nested hierarchy under the name recordRegion_recordSubregion_recordCountry. Numeric fields are left out; 29-facet-numeric-ranges.rq counts them in ranges."
+  },
+  "29-facet-numeric-ranges": {
+    "description": "Range facets on an integer field and a double field. Each \"ranges\" array lists bucket boundaries, and null leaves an end open: year buckets are before 2020, 2020 to 2024 and 2025 on, and body mass buckets are in grams. Range rows bind ?low and ?high."
+  },
+  "30-facet-mixed-flat-and-range": {
+    "description": "Flat and range facets in one request: country counts and year buckets for \"godwit\"."
+  },
+  "31-facet-hierarchy-top-level": {
+    "description": "A hierarchical facet requested by its dimension IRI. With no filter on the first level, the taxonomy hierarchy (order, family, genus) returns its top level: counts per order."
+  },
+  "32-facet-hierarchy-drill-down": {
+    "description": "Drill down one level in the taxonomy hierarchy: a filter on the first level (order = Charadriiformes) makes the same request return the families within Charadriiformes."
+  },
+  "33-facet-nested-hierarchy": {
+    "description": "A hierarchy declared inside an idx:nested block: a monthly count's region, subregion and country. Filtering on the region Americas returns its subregions, Northern America and South America, with the number of species that have a monthly count in each."
+  },
+  "34-hits-and-facets-together": {
+    "description": "One request for a search page: a page of hits and the facet counts for the same search, joined by UNION. Both property functions share one Lucene execution, and the result has hit rows plus facet rows, not their cross product."
+  },
+  "35-match-details": {
+    "description": "luc:match reports, for each hit, which field the text query matched and the stored value it matched. It joins to luc:query through ?hit, and is computed only when a query asks for it."
+  },
+  "36-match-one-field": {
+    "description": "A field IRI in luc:match's field slot keeps only the matches on that field: here the label, for a search over the default fields. Hits that matched only in the text field are dropped."
+  },
+  "37-match-unstored-field": {
+    "description": "luc:match on a field declared idx:stored false: the row says which field matched the text query, here a species' protonym (the name in its original description) matched by \"scolopax\", and ?value is unbound because the index keeps no copy of the value. Bar-tailed Godwit, Hudsonian Godwit and Far Eastern Curlew were first described in the genus Scolopax."
+  },
+  "38-nested-match-records": {
+    "description": "luc:nestedMatch returns the nested child records that satisfied the filter, one ?record per child. Species with a monthly count for Kenya, March and at least 1,000 records, with the monthly count that made each one match: its country, month and record count."
+  },
+  "39-fields-of-hits": {
+    "description": "luc:fields reads stored field values for every hit from the index, with no join to the graph. One pattern per field gives one column per field. Here, the label of each tidal-flat site."
+  },
+  "40-config-fields": {
+    "description": "luc:config returns the index configuration as triples. This lists every field with its type and whether it can be faceted or sorted on, which is what a search page needs to build its controls."
+  },
+  "41-config-shape-paths": {
+    "description": "The SHACL shapes of the index and the path that feeds each field, read with luc:config. Blank nodes are stable across calls in one query, so the calls join."
+  },
+  "42-config-construct": {
+    "description": "The whole index configuration as RDF."
+  },
+  "43-stats": {
+    "description": "luc:stats reports figures about the index contents: entity and document counts, size on disk, and per field the documents, distinct terms, tokens or points."
+  },
+  "44-stats-joined-with-config": {
+    "description": "luc:stats and luc:config share subjects, so they join: the number of distinct values in each keyword field."
+  },
+  "45-cursor-paging": {
+    "description": "Cursor paging: the second page of five Bar-tailed Godwit records sorted by date, reached from the first page's last cursor. \"*\" as the eighth argument starts a walk and binds each hit's ?cursor; passing a hit's cursor continues after it. Here the subquery reads page one and keeps its last cursor, so ?rank on this page runs from 5 to 9."
+  },
+  "46-facet-sideways": {
+    "description": "Sideways and drill-down counts for the same filter, migration = migratory. Sideways, the default, counts the migration field without its own selection, so every migration status keeps its count and can be added to the selection. Drill-down counts under the full filter, so only migratory is left. The eighth argument chooses the mode."
+  },
+  "47-reference-search": {
+    "description": "Search over the vocab index, which holds the SKOS concepts (the controlled terms) rather than the records: the terms in the taxon scheme whose labels match \"kiwi*\", the family Apterygidae (Kiwis) and the North Island Brown Kiwi. The stack has two indexes, \"birds\" and \"vocab\"; the first argument chooses one."
+  }
+}

@@ -1,0 +1,12 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/idx:nested ?nested .
+  ?nested idx:joinPath ?joinPath ; idx:externalSource ?source .
+  BIND("nestedSourceRepeated" AS ?rule)
+  BIND(?nested AS ?focus)
+  BIND("The idx:nested block has both idx:joinPath and idx:externalSource." AS ?detail)
+}

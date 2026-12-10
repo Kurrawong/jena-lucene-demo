@@ -1,0 +1,17 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/idx:nested ?nested .
+  ?nested idx:joinPath ?joinPath .
+  ?joinPath (rdf:first|rdf:rest|sh:inversePath)* ?pathNode .
+  ?pathNode ?pathProperty ?pathValue .
+  FILTER(?pathProperty IN (sh:alternativePath, sh:zeroOrMorePath, sh:oneOrMorePath, sh:zeroOrOnePath)
+         || (?pathProperty = sh:inversePath && !isIRI(?pathValue)))
+  BIND("joinPathUnsupported" AS ?rule)
+  BIND(?nested AS ?focus)
+  BIND("idx:joinPath takes predicates, inverse predicates and sequences of them only." AS ?detail)
+}

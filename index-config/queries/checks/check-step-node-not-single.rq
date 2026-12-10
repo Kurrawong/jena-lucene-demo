@@ -1,0 +1,16 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh: <http://www.w3.org/ns/shacl#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index text:shapes/rdf:rest*/rdf:first/(sh:property|(idx:nested/idx:property)) ?occurrence .
+  ?occurrence sh:path ?path ; sh:node ?node1, ?node2 .
+  FILTER NOT EXISTS { ?occurrence idx:field ?field }
+  FILTER(?node1 != ?node2)
+  FILTER EXISTS { ?occurrence sh:node/sh:property/idx:field ?innerField }
+  BIND("stepNodeNotSingle" AS ?rule)
+  BIND(?occurrence AS ?focus)
+  BIND("A step must have exactly one sh:node shape." AS ?detail)
+}

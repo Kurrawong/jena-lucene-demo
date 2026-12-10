@@ -1,0 +1,57 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+CONSTRUCT { ?subject ?property ?value }
+WHERE {
+  VALUES ?index { UNDEF }
+  { SELECT DISTINCT ?index ?subject ?property ?value WHERE {
+  {
+    ?index a text:TextIndexShacl ; ?property ?value .
+    BIND(?index AS ?subject)
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest* ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property/sh:path ?path .
+    ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?subject .
+    FILTER(isBlank(?subject))
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/sh:property/idx:field ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/(idx:nested|idx:nested/idx:property) ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(idx:nested/idx:joinPath|idx:nested/idx:property/sh:path) ?path .
+    ?path (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?subject .
+    FILTER(isBlank(?subject))
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/idx:nested/idx:property/idx:field ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/(idx:facetHierarchy|idx:nested/idx:facetHierarchy) ?hierarchy .
+    ?hierarchy idx:levels? ?list .
+    ?list rdf:rest* ?subject .
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ; text:shapes/rdf:rest*/rdf:first/(idx:facetHierarchy|idx:nested/idx:facetHierarchy) ?subject .
+    FILTER(!isBlank(?subject))
+    ?subject ?property ?value .
+  } UNION {
+    ?index a text:TextIndexShacl ;
+           text:shapes/rdf:rest*/rdf:first/(sh:property|idx:nested/idx:property)/idx:field/(idx:analyzer|idx:queryAnalyzer|idx:normalizer) ?subject .
+    FILTER(isBlank(?subject))
+    ?subject ?property ?value .
+  }
+  } }
+}

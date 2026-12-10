@@ -1,0 +1,29 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+DELETE {
+  ?shape idx:nested ?nested .
+  ?nested ?nestedProperty ?nestedValue .
+  ?occurrence ?occurrenceProperty ?occurrenceValue .
+  ?node ?nodeProperty ?nodeValue .
+}
+WHERE {
+  VALUES ?nested { UNDEF }
+  OPTIONAL {
+    ?shape idx:nested ?nested .
+    ?nested ?nestedProperty ?nestedValue .
+    OPTIONAL {
+      ?nested idx:property ?occurrence .
+      ?occurrence ?occurrenceProperty ?occurrenceValue .
+    }
+    OPTIONAL {
+      ?nested (idx:joinPath|idx:property/sh:path|idx:facetHierarchy) ?start .
+      ?start (rdf:first|rdf:rest|sh:inversePath|sh:alternativePath)* ?node .
+      FILTER(isBlank(?node))
+      ?node ?nodeProperty ?nodeValue .
+    }
+  }
+  BIND(BOUND(?shape) AS ?ok_nested)
+  BIND(?ok_nested AS ?ok)
+  FILTER(?ok)
+}

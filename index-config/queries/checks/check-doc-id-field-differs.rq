@@ -1,0 +1,16 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX idx: <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+SELECT DISTINCT ?index ?rule ?focus ?detail
+WHERE {
+  VALUES ?index { UNDEF }
+  ?index a text:TextIndexShacl ;
+         text:shapes/rdf:rest*/rdf:first ?shape1, ?shape2 .
+  FILTER(STR(?shape1) < STR(?shape2))
+  OPTIONAL { ?shape1 idx:docIdField ?docId1 }
+  OPTIONAL { ?shape2 idx:docIdField ?docId2 }
+  FILTER(COALESCE(STR(?docId1), "uri") != COALESCE(STR(?docId2), "uri"))
+  BIND("docIdFieldDiffers" AS ?rule)
+  BIND(?shape2 AS ?focus)
+  BIND("Every shape in one index needs the same idx:docIdField." AS ?detail)
+}

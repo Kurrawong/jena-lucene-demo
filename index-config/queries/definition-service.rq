@@ -1,0 +1,9 @@
+PREFIX fuseki: <http://jena.apache.org/fuseki#>
+PREFIX tdb2:   <http://jena.apache.org/2016/tdb#>
+SELECT ?service ?name ?location
+WHERE {
+  OPTIONAL { ?service a fuseki:Service ; fuseki:name ?name }
+  OPTIONAL { ?database tdb2:location ?location }
+}
+ORDER BY STR(?service) STR(?location)
+LIMIT 1

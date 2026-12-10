@@ -1,0 +1,13 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?record ?field ?value
+WHERE {
+  VALUES (?index ?filter ?limit ?offset) { (UNDEF UNDEF UNDEF UNDEF) }
+  (?hit ?entity)
+    luc:query
+  (?index "default" "" ?filter "" ?limit ?offset) .
+  (?hit ?record ?field ?value)
+    luc:nestedMatch
+  () .
+}
+ORDER BY ?entity ?record ?field

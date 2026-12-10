@@ -1,0 +1,19 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits
+WHERE {
+  (
+      ?hit        # hit
+      ?entity     # entity
+      ?score      # score
+      ?totalHits  # total hits
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      "godwit"   # query
+      '{"op":"=","args":[{"property":"https://example.org/birds/index/field#country"},"https://example.org/birds/vocab/region/nz"]}'  # filter
+      ""         # sort
+      10         # limit
+      0          # offset
+  ) .
+}

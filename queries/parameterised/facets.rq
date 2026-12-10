@@ -1,0 +1,10 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?field ?value ?low ?high ?count
+WHERE {
+  VALUES (?index ?fields ?text ?facets ?filter ?maxValues ?minCount ?countMode) { (UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF) }
+  (?field ?value ?low ?high ?count)
+    luc:facet
+  (?index ?fields ?text ?facets ?filter ?maxValues ?minCount ?countMode) .
+}
+ORDER BY ?field DESC(?count) ?value ?low

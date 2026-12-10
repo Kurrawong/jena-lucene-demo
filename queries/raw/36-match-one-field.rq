@@ -1,0 +1,23 @@
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX field: <https://example.org/birds/index/field#>
+
+SELECT ?entity ?label
+WHERE {
+  (
+      ?hit     # hit
+      ?entity  # entity
+  ) luc:query (
+      "birds"    # index
+      "default"  # fields
+      "godwit"   # query
+      ""         # filter
+      ""         # sort
+      10         # limit
+      0          # offset
+  ) .
+  (
+      ?hit         # hit
+      field:label  # field
+      ?label       # value
+  ) luc:match () .
+}

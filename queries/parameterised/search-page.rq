@@ -1,0 +1,19 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?entity ?score ?totalHits ?rank ?cursor ?field ?value ?low ?high ?count
+WHERE {
+  VALUES (?index ?fields ?text ?filter ?sort ?limit ?offset ?after ?facets ?maxValues ?minCount ?countMode) { (UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF UNDEF) }
+  LATERAL {
+    {
+      (?hit ?entity ?score ?totalHits ?rank ?cursor)
+        luc:query
+      (?index ?fields ?text ?filter ?sort ?limit ?offset ?after) .
+    }
+    UNION
+    {
+      (?field ?value ?low ?high ?count)
+        luc:facet
+      (?index ?fields ?text ?facets ?filter ?maxValues ?minCount ?countMode) .
+    }
+  }
+}

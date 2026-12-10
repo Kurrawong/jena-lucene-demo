@@ -1,0 +1,12 @@
+PREFIX luc: <urn:jena:lucene:index#>
+
+SELECT ?subject ?figure ?value
+WHERE {
+  VALUES ?index { UNDEF }
+  (?subject ?figure ?value)
+    luc:stats
+  (?index) .
+}
+ORDER BY ?subject ?figure
+LIMIT 0001
+OFFSET 0002

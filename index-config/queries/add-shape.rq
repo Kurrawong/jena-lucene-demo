@@ -1,0 +1,29 @@
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX text: <http://jena.apache.org/text#>
+DELETE {
+  ?emptyIndex text:shapes rdf:nil .
+  ?last rdf:rest rdf:nil .
+}
+INSERT {
+  ?emptyIndex text:shapes ?cell .
+  ?last rdf:rest ?cell .
+  ?cell rdf:first ?shape ;
+        rdf:rest rdf:nil .
+  ?shape sh:targetClass ?targetClass .
+}
+WHERE {
+  VALUES ?index { UNDEF }
+  VALUES ?shape { UNDEF }
+  VALUES ?targetClass { UNDEF }
+  OPTIONAL { ?index text:shapes rdf:nil . BIND(?index AS ?emptyIndex) }
+  OPTIONAL { ?index text:shapes ?head . ?head rdf:rest* ?last . ?last rdf:rest rdf:nil }
+  BIND(BNODE() AS ?cell)
+  BIND(EXISTS { ?index a text:TextIndexShacl } AS ?ok_index)
+  BIND(COALESCE(isIRI(?shape), false)
+       && NOT EXISTS { ?shape ?p ?o }
+       && NOT EXISTS { ?s ?p2 ?shape } AS ?ok_shapeNew)
+  BIND(COALESCE(isIRI(?targetClass), false) AS ?ok_targetClass)
+  BIND(?ok_index && ?ok_shapeNew && ?ok_targetClass AS ?ok)
+  FILTER(?ok)
+}

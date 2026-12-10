@@ -1,0 +1,41 @@
+# The number of alternatives cannot be a parameter: the length of the RDF list is part of the
+# query text. This query takes two to four.
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX sh:   <http://www.w3.org/ns/shacl#>
+PREFIX idx:  <urn:jena:lucene:index#>
+PREFIX text: <http://jena.apache.org/text#>
+INSERT {
+  ?shape sh:property ?occurrence .
+  ?occurrence idx:field ?field ;
+              sh:path ?pathNode .
+  ?pathNode sh:alternativePath ?cell1 .
+  ?cell1 rdf:first ?alternative1 ; rdf:rest ?cell2 .
+  ?cell2 rdf:first ?alternative2 ; rdf:rest ?rest2 .
+  ?cell3 rdf:first ?alternative3 ; rdf:rest ?rest3 .
+  ?cell4 rdf:first ?alternative4 ; rdf:rest rdf:nil .
+}
+WHERE {
+  VALUES ?shape { UNDEF }
+  VALUES ?field { UNDEF }
+  VALUES ?alternative1 { UNDEF }
+  VALUES ?alternative2 { UNDEF }
+  VALUES ?alternative3 { UNDEF }
+  VALUES ?alternative4 { UNDEF }
+  BIND(BNODE() AS ?occurrence)
+  BIND(BNODE() AS ?pathNode)
+  BIND(BNODE() AS ?cell1)
+  BIND(BNODE() AS ?cell2)
+  BIND(IF(BOUND(?alternative3), BNODE(), rdf:nil) AS ?rest2)
+  BIND(IF(BOUND(?alternative3), ?rest2, ?unbound) AS ?cell3)
+  BIND(IF(BOUND(?alternative4), BNODE(), IF(BOUND(?alternative3), rdf:nil, ?unbound)) AS ?rest3)
+  BIND(IF(BOUND(?alternative4), ?rest3, ?unbound) AS ?cell4)
+
+  BIND(EXISTS { ?index text:shapes/rdf:rest*/rdf:first ?shape } AS ?ok_shape)
+  BIND(EXISTS { ?field idx:fieldName ?fieldName } AS ?ok_field)
+  BIND(BOUND(?alternative1) && BOUND(?alternative2) AS ?ok_two)
+  BIND(BOUND(?alternative3) || !BOUND(?alternative4) AS ?ok_order)
+  BIND(isIRI(?alternative1) && isIRI(?alternative2)
+       && (!BOUND(?alternative3) || isIRI(?alternative3)) && (!BOUND(?alternative4) || isIRI(?alternative4)) AS ?ok_iris)
+  BIND(?ok_shape && ?ok_field && ?ok_two && ?ok_order && ?ok_iris AS ?ok)
+  FILTER(?ok)
+}

@@ -1,0 +1,16 @@
+PREFIX luc: <urn:jena:lucene:index#>
+PREFIX idx: <urn:jena:lucene:index#>
+
+SELECT ?field ?type ?facetable ?sortable
+WHERE {
+  (?field idx:fieldType ?type) luc:config (
+      "birds"  # index
+  ) .
+  OPTIONAL { (?field idx:facetable ?facetable) luc:config (
+      "birds"  # index
+  ) . }
+  OPTIONAL { (?field idx:sortable ?sortable) luc:config (
+      "birds"  # index
+  ) . }
+}
+ORDER BY ?field

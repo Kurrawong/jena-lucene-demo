@@ -1,0 +1,12 @@
+# Pins the containers to some CPUs, so that a local run leaves the rest of
+# the machine usable. The root justfile adds this file; the VM does not use it.
+# DEMO_CPUS is a cpuset such as 0-9 (the default) or 0-3.
+services:
+  fuseki-load:
+    cpuset: ${DEMO_CPUS:-0-9}
+  fuseki:
+    cpuset: ${DEMO_CPUS:-0-9}
+  sqlib:
+    cpuset: ${DEMO_CPUS:-0-9}
+  caddy:
+    cpuset: ${DEMO_CPUS:-0-9}

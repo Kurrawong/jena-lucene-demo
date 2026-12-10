@@ -1,0 +1,24 @@
+# sqlib serving the index-config library, and, under the "test" profile,
+# Fuseki from the Kurrawong/jena fork loading an exported definition.
+name: index-config
+services:
+  sqlib:
+    image: ghcr.io/recalcitrantsupplant/sqlib:${SQLIB_TAG:-latest}
+    environment:
+      SQLIB_AUTH_MODE: disabled
+    ports:
+      - "127.0.0.1:${SQLIB_PORT:-3240}:3000"
+    volumes:
+      - sqlib-storage:/app/packages/api/storage
+    cpuset: "0-9"
+  fuseki:
+    profiles: ["test"]
+    image: ghcr.io/kurrawong/fuseki-lucene-shacl:${FUSEKI_TAG:-latest}
+    ports:
+      - "127.0.0.1:${FUSEKI_PORT:-3242}:3030"
+    volumes:
+      - ./test/out/config.ttl:/config.ttl:ro
+      - ./test/sample-books.ttl:/data/sample.ttl:ro
+    cpuset: "0-9"
+volumes:
+  sqlib-storage:
