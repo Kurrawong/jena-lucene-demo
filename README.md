@@ -25,7 +25,7 @@ https://kurrawong.github.io/jena-lucene-demo/ is this site on GitHub Pages. A pu
 
 ## Run the example locally
 
-Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, git, and, to build wrybill, Node 26 and pnpm. The build fetches [wrybill](https://github.com/recalcitrantsupplant/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) from GitHub, each at the commit the [justfile](justfile) pins, into `.build/`; no checkout of either is needed beside this one. wrybill is a private repository until it is published, so fetching it needs access to it. `WRYBILL_DIR` and `SQLIB_DIR` name a local checkout to fetch from instead, which must have the pinned commit. sqlib's runtime packages, which wrybill links, are built from sqlib at `sqlib_runtime_rev` because they are not on npm yet. sqlib's web UI is built from sqlib at `sqlib_ui_rev` with Docker.
+Requires Docker with the compose plugin, [`just`](https://github.com/casey/just), Python 3.10 or later, git, and, to build wrybill, Node 26 and pnpm. The build fetches [wrybill](https://github.com/Kurrawong/wrybill) and [sqlib](https://github.com/recalcitrantsupplant/sqlib) from GitHub, each at the commit the [justfile](justfile) pins, into `.build/`; no checkout of either is needed beside this one. `WRYBILL_DIR` and `SQLIB_DIR` name a local checkout to fetch from instead, which must have the pinned commit. sqlib's runtime packages, which wrybill links, are built from sqlib at `sqlib_runtime_rev` because they are not on npm yet. sqlib's web UI is built from sqlib at `sqlib_ui_rev` with Docker.
 
 ```bash
 just up

@@ -58,7 +58,7 @@ seed := compose + " -f compose/compose.seed.yaml"
 # actions that open Linked from, nest a class's linked resources, bind their fields and
 # close the open class card (Done), Import config.ttl in place of Open config.ttl, and a
 # Search intro that says a hit is one Lucene document and facet counts come from luc:facet.
-wrybill_rev := "4a6f89dec9080ccfee7c58a3c216c9c8fc70077f"
+wrybill_rev := "80e7654947d6f6d7b1ea2dc2a1c45b24e344090c"
 # sqlib's runtime packages, @sparql-query-lib/runtime and runtime-oxigraph, which wrybill links
 # from ../sqlib, are built from sqlib main at this commit, which has the runtime that runs a
 # library's exported updates (sqlib#232) and reads format-version-2 bundles. They are not on npm
@@ -68,9 +68,8 @@ sqlib_runtime_rev := "dc51cce4c59b7a63d8d8cfe22b0d199c1e0c0fe5"
 # sqlib-web image works only at the root of a host (sqlib docs/guides/deploying.md).
 sqlib_ui_rev := "d04ca2550ce1bf8dd894dd820ed73d43516f8600"
 # Where the sources are fetched from, each at its pinned commit: GitHub by default, or a local
-# checkout (WRYBILL_DIR, SQLIB_DIR) that has the commit. wrybill is a private repository until
-# it is published, so fetching it from GitHub needs access to it.
-wrybill_src := env("WRYBILL_DIR", "https://github.com/recalcitrantsupplant/wrybill.git")
+# checkout (WRYBILL_DIR, SQLIB_DIR) that has the commit.
+wrybill_src := env("WRYBILL_DIR", "https://github.com/Kurrawong/wrybill.git")
 sqlib_src := env("SQLIB_DIR", "https://github.com/recalcitrantsupplant/sqlib.git")
 build := justfile_directory() / ".build"
 # The path the site is served under: / for the compose stack, /jena-lucene-demo/ on GitHub Pages
